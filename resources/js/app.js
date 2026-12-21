@@ -1,0 +1,338 @@
+import Alpine from 'alpinejs';
+import Swal from 'sweetalert2';
+import {
+    createIcons,
+    Activity,
+    AlertCircle,
+    ArrowLeft,
+    ArrowRight,
+    ArrowUpRight,
+    Award,
+    BadgeCheck,
+    Building2,
+    Calendar,
+    CalendarClock,
+    Camera,
+    Check,
+    CheckCircle2,
+    ChevronDown,
+    ChevronLeft,
+    ChevronRight,
+    ClipboardCheck,
+    ClipboardList,
+    Clock,
+    Clock3,
+    Compass,
+    Copy,
+    Download,
+    Eye,
+    EyeOff,
+    FileCheck2,
+    FileText,
+    FolderDown,
+    IdCard,
+    Image,
+    KeyRound,
+    Layers,
+    LayoutDashboard,
+    Lock,
+    LogIn,
+    LogOut,
+    Mail,
+    MapPin,
+    Maximize2,
+    Menu,
+    Minus,
+    MonitorPlay,
+    Newspaper,
+    Pause,
+    Pencil,
+    Phone,
+    Play,
+    Plus,
+    Radio,
+    RefreshCw,
+    RotateCcw,
+    Save,
+    Search,
+    Settings,
+    Share2,
+    ShieldAlert,
+    ShieldCheck,
+    Sparkles,
+    Tent,
+    Trash2,
+    Trophy,
+    Tv,
+    Unlock,
+    Upload,
+    UserPlus,
+    UserRound,
+    UserRoundCheck,
+    Users,
+    X,
+    XCircle,
+} from 'lucide';
+
+const lt4Icons = {
+    Activity,
+    AlertCircle,
+    ArrowLeft,
+    ArrowRight,
+    ArrowUpRight,
+    Award,
+    BadgeCheck,
+    Building2,
+    Calendar,
+    CalendarClock,
+    Camera,
+    Check,
+    CheckCircle2,
+    ChevronDown,
+    ChevronLeft,
+    ChevronRight,
+    ClipboardCheck,
+    ClipboardList,
+    Clock,
+    Clock3,
+    Compass,
+    Copy,
+    Download,
+    Eye,
+    EyeOff,
+    FileCheck2,
+    FileText,
+    FolderDown,
+    IdCard,
+    Image,
+    KeyRound,
+    Layers,
+    LayoutDashboard,
+    Lock,
+    LogIn,
+    LogOut,
+    Mail,
+    MapPin,
+    Maximize2,
+    Menu,
+    Minus,
+    MonitorPlay,
+    Newspaper,
+    Pause,
+    Pencil,
+    Phone,
+    Play,
+    Plus,
+    Radio,
+    RefreshCw,
+    RotateCcw,
+    Save,
+    Search,
+    Settings,
+    Share2,
+    ShieldAlert,
+    ShieldCheck,
+    Sparkles,
+    Tent,
+    Trash2,
+    Trophy,
+    Tv,
+    Unlock,
+    Upload,
+    UserPlus,
+    UserRound,
+    UserRoundCheck,
+    Users,
+    X,
+    XCircle,
+};
+
+window.Alpine = Alpine;
+window.Swal = Swal;
+
+window.Lt4Swal = Swal.mixin({
+    customClass: {
+        popup: 'lt4-swal-popup',
+        title: 'lt4-swal-title',
+        htmlContainer: 'lt4-swal-html',
+        actions: 'lt4-swal-actions',
+        confirmButton: 'lt4-swal-confirm',
+        cancelButton: 'lt4-swal-cancel',
+    },
+    buttonsStyling: false,
+});
+
+window.Lt4Toast = Swal.mixin({
+    toast: true,
+    position: 'top-end',
+    showConfirmButton: false,
+    timer: 2600,
+    timerProgressBar: true,
+    customClass: {
+        popup: 'lt4-swal-toast',
+        title: 'lt4-swal-toast-title',
+    },
+});
+
+window.lt4ConfirmSubmit = (formOrEvent, options = {}) => {
+    const form = formOrEvent instanceof HTMLFormElement
+        ? formOrEvent
+        : formOrEvent?.target?.closest?.('form') || formOrEvent?.currentTarget?.closest?.('form');
+
+    if (!form) return;
+
+    window.Lt4Swal.fire({
+        title: options.title || 'Konfirmasi Tindakan',
+        text: options.text || 'Pastikan data sudah benar sebelum melanjutkan.',
+        icon: options.icon || 'question',
+        showCancelButton: true,
+        confirmButtonText: options.confirmText || 'Ya, Lanjutkan',
+        cancelButtonText: options.cancelText || 'Batal',
+        reverseButtons: true,
+    }).then((result) => {
+        if (result.isConfirmed) {
+            form.submit();
+        }
+    });
+};
+
+window.lt4RejectPrompt = (formOrEvent, noteFieldName = 'note', options = {}) => {
+    const form = formOrEvent instanceof HTMLFormElement
+        ? formOrEvent
+        : formOrEvent?.target?.closest?.('form') || formOrEvent?.currentTarget?.closest?.('form');
+
+    if (!form) return;
+
+    window.Lt4Swal.fire({
+        title: options.title || 'Catat Alasan Penolakan',
+        text: options.text || 'Tuliskan catatan perbaikan agar operator dapat langsung menindaklanjuti.',
+        icon: 'warning',
+        input: 'textarea',
+        inputPlaceholder: options.placeholder || 'Mis. Tanggal lahir belum sesuai atau foto dokumen kurang jelas...',
+        showCancelButton: true,
+        confirmButtonText: options.confirmText || 'Tolak & Simpan Catatan',
+        cancelButtonText: 'Batal',
+        reverseButtons: true,
+        inputValidator: (value) => {
+            if (!value || !value.trim()) {
+                return 'Catatan penolakan wajib diisi.';
+            }
+            return null;
+        },
+    }).then((result) => {
+        if (result.isConfirmed) {
+            const noteInput = form.querySelector(`[name="${noteFieldName}"]`);
+            if (noteInput) {
+                noteInput.value = result.value.trim();
+            }
+            form.submit();
+        }
+    });
+};
+
+window.lt4CompressFileInput = async (inputEl, maxDim = 1280, quality = 0.76) => {
+    const file = inputEl?.files?.[0];
+    if (!file) return;
+
+    const statusEl = inputEl.closest('form')?.querySelector('[data-upload-status]');
+    const formatSize = (bytes) => bytes >= 1048576 ? (bytes / 1048576).toFixed(2) + ' MB' : Math.max(1, Math.round(bytes / 1024)) + ' KB';
+
+    if (file.type === 'application/pdf') {
+        if (file.size > 2097152) {
+            window.Lt4Toast?.fire({ icon: 'error', title: 'Ukuran PDF maksimal 2 MB (' + formatSize(file.size) + ')' });
+            inputEl.value = '';
+            if (statusEl) statusEl.textContent = '';
+            return;
+        }
+        if (statusEl) statusEl.textContent = 'PDF siap unggah (' + formatSize(file.size) + ')';
+        return;
+    }
+
+    if (!file.type.startsWith('image/')) {
+        window.Lt4Toast?.fire({ icon: 'error', title: 'Format file wajib PDF, JPG, atau PNG.' });
+        inputEl.value = '';
+        return;
+    }
+
+    if (file.size <= 307200) {
+        if (statusEl) statusEl.textContent = 'Gambar siap unggah (' + formatSize(file.size) + ')';
+        return;
+    }
+
+    try {
+        const bitmap = await createImageBitmap(file);
+        const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
+        const width = Math.max(1, Math.round(bitmap.width * scale));
+        const height = Math.max(1, Math.round(bitmap.height * scale));
+
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(bitmap, 0, 0, width, height);
+
+        const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
+        if (blob && blob.size < file.size) {
+            const baseName = file.name.replace(/\.[^.]+$/, '');
+            const compressed = new File([blob], baseName + '.jpg', { type: 'image/jpeg' });
+            const dt = new DataTransfer();
+            dt.items.add(compressed);
+            inputEl.files = dt.files;
+
+            if (statusEl) {
+                statusEl.textContent = 'Terkompres: ' + formatSize(file.size) + ' → ' + formatSize(compressed.size);
+            }
+        } else if (statusEl) {
+            statusEl.textContent = 'Gambar siap (' + formatSize(file.size) + ')';
+        }
+    } catch (e) {
+        if (file.size > 2097152) {
+            window.Lt4Toast?.fire({ icon: 'error', title: 'Ukuran file maksimal 2 MB.' });
+            inputEl.value = '';
+        }
+    }
+};
+
+window.refreshLucide = () => {
+    createIcons({ icons: lt4Icons });
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+    window.refreshLucide();
+
+    const revealEls = document.querySelectorAll('[data-reveal]');
+    if (revealEls.length > 0) {
+        const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        if (reducedMotion || !('IntersectionObserver' in window)) {
+            revealEls.forEach((el) => el.classList.add('is-visible'));
+        } else {
+            const revealObserver = new IntersectionObserver((entries, observer) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.08, rootMargin: '0px 0px -32px 0px' });
+            revealEls.forEach((el) => revealObserver.observe(el));
+        }
+    }
+
+    const flashEl = document.getElementById('lt4-flash-data');
+    if (flashEl) {
+        try {
+            const flash = JSON.parse(flashEl.textContent || '{}');
+            if (flash.success) {
+                window.Lt4Toast.fire({ icon: 'success', title: flash.success });
+            } else if (flash.error) {
+                window.Lt4Toast.fire({ icon: 'error', title: flash.error });
+            }
+        } catch (e) {}
+    }
+
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+});
+
+Alpine.start();

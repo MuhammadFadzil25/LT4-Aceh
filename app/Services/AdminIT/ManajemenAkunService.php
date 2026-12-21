@@ -1,0 +1,434 @@
+<?php
+
+namespace App\Services\AdminIT;
+
+use App\Models\Competition;
+use App\Models\Event;
+use App\Models\JudgeAssignment;
+use App\Models\Kwarcab;
+use App\Models\User;
+use App\Services\Notifikasi\LogAktivitasService;
+use App\Services\Perlombaan\PapanSkorService;
+use Illuminate\Support\Facades\Hash;
+
+class ManajemenAkunService
+{
+    public function __construct(
+        private readonly LogAktivitasService $logAktivitasService,
+        private readonly PapanSkorService $papanSkorService,
+    ) {}
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function daftarAkunData(Event $event): array
+    {
+        $kwardaUsers = User::where('role', 'kwarda_panitia')
+            ->orderBy('id')
+            ->get()
+            ->map(fn (User $u) => [
+                'id' => $u->id,
+                'name' => $u->name,
+                'email' => $u->email,
+                'role' => $u->role,
+                'phone' => $u->phone,
+                'identity_number' => $u->identity_number,
+                'position' => $u->position,
+                'assigned_post' => $u->assigned_post,
+                'unit_name' => $u->unit_name,
+                'committee_type' => $u->committee_type ?? 'panitia',
+                'committee_label' => $u->committeeTypeLabel(),
+                'is_active' => (bool) $u->is_active,
+                'permissions' => $u->permissions ?? [],
+                'permission_labels' => array_values($u->kwardaPermissionLabels()),
+            ])->values()->all();
+
+        $judgeUsers = $this->papanSkorService->daftarJuri();
+
+        $kwarcabAccounts = Kwarcab::with(['users' => fn ($q) => $q->where('role', 'kwarcab')])
+            ->orderBy('code')
+            ->get()
+            ->map(function (Kwarcab $kw) {
+                $u = $kw->users->first();
+
+                return [
+                    'id' => $kw->id,
+                    'code' => $kw->code,
+                    'title' => $kw->displayTitle(),
+                    'region_type' => $kw->region_type,
+                    'contact_person' => $kw->contact_person ?: $kw->displayTitle(),
+                    'user' => $u ? [
+                        'id' => $u->id,
+                        'name' => $u->name,
+                        'email' => $u->email,
+                        'phone' => $u->phone,
+                        'identity_number' => $u->identity_number,
+                        'position' => $u->position,
+                        'is_active' => (bool) $u->is_active,
+                    ] : null,
+                ];
+            })->values()->all();
+
+        $adminUsers = User::where('role', 'admin_it')
+            ->orderBy('id')
+            ->get()
+            ->map(fn (User $u) => [
+                'id' => $u->id,
+                'name' => $u->name,
+                'email' => $u->email,
+                'role' => $u->role,
+                'phone' => $u->phone,
+                'identity_number' => $u->identity_number,
+                'position' => $u->position,
+                'assigned_post' => $u->assigned_post,
+                'is_active' => (bool) $u->is_active,
+            ])->values()->all();
+
+        $competitions = Competition::withCount('judgeAssignments')
+            ->where('event_id', $event->id)
+            ->orderBy('day_number')
+            ->orderBy('code')
+            ->get(['id', 'code', 'name', 'day_number'])
+            ->map(fn (Competition $c) => [
+                'id' => $c->id,
+                'code' => $c->code,
+                'name' => $c->name,
+                'day_number' => $c->day_number,
+                'judges_count' => (int) $c->judge_assignments_count,
+            ])->values()->all();
+
+        return [
+            'kwardaUsers' => $kwardaUsers,
+            'judgeUsers' => $judgeUsers,
+            'kwarcabAccounts' => $kwarcabAccounts,
+            'adminUsers' => $adminUsers,
+            'competitions' => $competitions,
+            'stats' => [
+                'kwarda_count' => count($kwardaUsers),
+                'juri_count' => count($judgeUsers),
+                'kwarcab_active_count' => collect($kwarcabAccounts)->whereNotNull('user')->count(),
+                'admin_count' => count($adminUsers),
+            ],
+        ];
+    }
+
+    public function generateTemporaryPassword(): string
+    {
+        $alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        $code = '';
+        $maxIdx = strlen($alphabet) - 1;
+        for ($i = 0; $i < 8; $i++) {
+            $code .= $alphabet[random_int(0, $maxIdx)];
+        }
+
+        return 'LT4-'.$code;
+    }
+
+    /**
+     * @param  array<string, mixed>  $validated
+     * @return array{ok: bool, error?: string, account?: User, credential?: array<string, mixed>, tab?: string}
+     */
+    public function simpanPengguna(array $validated, bool $mustChangePassword, User $actor): array
+    {
+        $validPermKeys = array_keys(User::KWARDA_PERMISSIONS);
+
+        if ($validated['role'] === 'kwarcab' && empty($validated['kwarcab_id'])) {
+            return ['ok' => false, 'error' => 'Pilih Kwarcab asal untuk akun role Kwarcab.'];
+        }
+
+        $targetComp = null;
+        if ($validated['role'] === 'juri' && ! empty($validated['competition_id'])) {
+            $targetComp = Competition::with('judgeAssignments')->findOrFail($validated['competition_id']);
+            if ($targetComp->judgeAssignments->count() >= 5) {
+                return ['ok' => false, 'error' => 'Cabang lomba '.$targetComp->code.' sudah penuh (maksimal 5 juri).'];
+            }
+        }
+
+        $permissions = match ($validated['role']) {
+            'admin_it' => $validPermKeys,
+            'kwarda_panitia' => array_values(array_unique($validated['permissions'] ?? [])),
+            default => null,
+        };
+
+        $defaultUnit = match ($validated['role']) {
+            'kwarcab' => Kwarcab::find($validated['kwarcab_id'])?->displayTitle() ?? 'Kontingen Cabang',
+            'juri' => 'Dewan Juri Kwarda Aceh',
+            default => 'Kwartir Daerah Gerakan Pramuka Aceh',
+        };
+
+        $plainPassword = ($validated['password'] ?? null) ?: $this->generateTemporaryPassword();
+
+        $account = User::create([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'password' => Hash::make($plainPassword),
+            'role' => $validated['role'],
+            'kwarcab_id' => $validated['role'] === 'kwarcab' ? $validated['kwarcab_id'] : null,
+            'phone' => ($validated['phone'] ?? null) ?: null,
+            'identity_number' => ($validated['identity_number'] ?? null) ?: null,
+            'position' => ($validated['position'] ?? null) ?: ($targetComp ? 'Dewan Juri '.$targetComp->code : $validated['role']),
+            'assigned_post' => ($validated['assigned_post'] ?? null) ?: null,
+            'unit_name' => ($validated['unit_name'] ?? null) ?: $defaultUnit,
+            'committee_type' => $validated['role'] === 'kwarda_panitia' ? ($validated['committee_type'] ?? 'panitia') : 'panitia',
+            'is_active' => true,
+            'must_change_password' => $mustChangePassword,
+            'permissions' => $permissions,
+        ]);
+
+        if ($targetComp) {
+            $nextIndex = ((int) $targetComp->judgeAssignments->max('judge_index')) + 1;
+            JudgeAssignment::create([
+                'competition_id' => $targetComp->id,
+                'user_id' => $account->id,
+                'judge_index' => $nextIndex,
+                'initial_label' => 'Juri '.$nextIndex,
+            ]);
+            $targetComp->update(['assigned_judges_count' => $targetComp->judgeAssignments()->count()]);
+        }
+
+        $tabRedirect = match ($validated['role']) {
+            'juri' => 'juri',
+            'kwarcab' => 'kwarcab',
+            'admin_it' => 'admin',
+            default => 'kwarda',
+        };
+
+        $this->logAktivitasService->catatLog(
+            'admin_buat_pengguna',
+            $actor->name.' membuat akun '.$account->roleLabel().': '.$account->name.' ('.$account->email.').',
+            'berhasil',
+            User::class,
+            $account->id,
+            actor: $actor
+        );
+
+        return [
+            'ok' => true,
+            'account' => $account,
+            'tab' => $tabRedirect,
+            'credential' => [
+                'name' => $account->name,
+                'email' => $account->email,
+                'password' => $plainPassword,
+                'role_label' => $account->roleLabel(),
+                'must_change_password' => $mustChangePassword,
+                'login_url' => route('login'),
+            ],
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $validated
+     * @return array{ok: bool, error?: string, tab?: string}
+     */
+    public function perbaruiPengguna(User $user, array $validated, bool $hasCompetitionId, bool $isActive, User $actor): array
+    {
+        if ($user->role === 'juri' && $hasCompetitionId) {
+            $currentAssignment = $user->judgeAssignments()->first();
+            $newCompId = ($validated['competition_id'] ?? null) ? (int) $validated['competition_id'] : null;
+
+            if ($currentAssignment?->competition_id !== $newCompId) {
+                if ($currentAssignment && $currentAssignment->scores()->exists()) {
+                    return ['ok' => false, 'error' => 'Juri '.$user->name.' sudah memiliki nilai tersimpan pada cabang lomba saat ini.'];
+                }
+
+                if ($newCompId) {
+                    $targetComp = Competition::with('judgeAssignments')->findOrFail($newCompId);
+                    if ($targetComp->judgeAssignments->count() >= 5) {
+                        return ['ok' => false, 'error' => 'Cabang lomba '.$targetComp->code.' sudah penuh (maksimal 5 juri).'];
+                    }
+
+                    $oldComp = $currentAssignment?->competition;
+                    $currentAssignment?->delete();
+                    if ($oldComp) {
+                        $oldComp->update(['assigned_judges_count' => $oldComp->judgeAssignments()->count()]);
+                    }
+
+                    $nextIndex = ((int) $targetComp->judgeAssignments->max('judge_index')) + 1;
+                    JudgeAssignment::create([
+                        'competition_id' => $targetComp->id,
+                        'user_id' => $user->id,
+                        'judge_index' => $nextIndex,
+                        'initial_label' => 'Juri '.$nextIndex,
+                    ]);
+                    $targetComp->update(['assigned_judges_count' => $targetComp->judgeAssignments()->count()]);
+                } elseif ($currentAssignment) {
+                    $oldComp = $currentAssignment->competition;
+                    $currentAssignment->delete();
+                    if ($oldComp) {
+                        $oldComp->update(['assigned_judges_count' => $oldComp->judgeAssignments()->count()]);
+                    }
+                }
+            }
+        }
+
+        $updatePayload = [
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'phone' => ($validated['phone'] ?? null) ?: null,
+            'identity_number' => ($validated['identity_number'] ?? null) ?: null,
+            'position' => ($validated['position'] ?? null) ?: $user->position,
+            'assigned_post' => ($validated['assigned_post'] ?? null) ?: null,
+            'unit_name' => ($validated['unit_name'] ?? null) ?: $user->unit_name,
+            'is_active' => $user->id === $actor->id ? true : $isActive,
+        ];
+
+        if (! empty($validated['password'])) {
+            $updatePayload['password'] = Hash::make($validated['password']);
+        }
+
+        if ($user->role === 'kwarda_panitia') {
+            $updatePayload['permissions'] = array_values(array_unique($validated['permissions'] ?? []));
+            $updatePayload['committee_type'] = $validated['committee_type'] ?? ($user->committee_type ?? 'panitia');
+        }
+
+        $user->update($updatePayload);
+
+        $tabRedirect = match ($user->role) {
+            'juri' => 'juri',
+            'kwarcab' => 'kwarcab',
+            'admin_it' => 'admin',
+            default => 'kwarda',
+        };
+
+        $this->logAktivitasService->catatLog(
+            'admin_ubah_pengguna',
+            $actor->name.' memperbarui akun & hak akses "'.$user->name.'" ('.$user->roleLabel().').',
+            'berhasil',
+            User::class,
+            $user->id,
+            actor: $actor
+        );
+
+        return ['ok' => true, 'tab' => $tabRedirect];
+    }
+
+    /**
+     * @param  array<string, mixed>  $validated
+     * @return array{kwarcab: Kwarcab, account: User, credential: array<string, mixed>}
+     */
+    public function simpanAkunKwarcab(array $validated, bool $mustChangePassword, User $actor): array
+    {
+        $plainPassword = ($validated['password'] ?? null) ?: $this->generateTemporaryPassword();
+        $kw = Kwarcab::findOrFail($validated['kwarcab_id']);
+
+        $account = User::create([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'password' => Hash::make($plainPassword),
+            'role' => 'kwarcab',
+            'kwarcab_id' => $kw->id,
+            'phone' => $validated['phone'] ?? null,
+            'position' => 'Sekretaris Kontingen '.$kw->displayTitle(),
+            'unit_name' => $kw->displayTitle(),
+            'is_active' => true,
+            'must_change_password' => $mustChangePassword,
+        ]);
+
+        $this->logAktivitasService->catatLog(
+            'admin_buat_akun_kwarcab',
+            $actor->name.' menerbitkan akun login '.$kw->displayTitle().' ('.$account->email.').',
+            'berhasil',
+            User::class,
+            $account->id,
+            actor: $actor
+        );
+
+        return [
+            'kwarcab' => $kw,
+            'account' => $account,
+            'credential' => [
+                'name' => $account->name,
+                'email' => $account->email,
+                'password' => $plainPassword,
+                'role_label' => $kw->displayTitle(),
+                'must_change_password' => $mustChangePassword,
+                'login_url' => route('login'),
+            ],
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function resetSandiPengguna(User $user, User $actor): array
+    {
+        $plainPassword = $this->generateTemporaryPassword();
+        $user->update([
+            'password' => Hash::make($plainPassword),
+            'must_change_password' => true,
+        ]);
+
+        $this->logAktivitasService->catatLog(
+            'admin_reset_password',
+            $actor->name.' mereset kata sandi akun '.$user->name.' ('.$user->email.').',
+            'berhasil',
+            User::class,
+            $user->id,
+            actor: $actor
+        );
+
+        return [
+            'name' => $user->name,
+            'email' => $user->email,
+            'password' => $plainPassword,
+            'role_label' => $user->roleLabel(),
+            'must_change_password' => true,
+            'login_url' => route('login'),
+        ];
+    }
+
+    public function ubahStatusAktif(User $user, User $actor): bool
+    {
+        $newState = ! (bool) $user->is_active;
+        $user->update(['is_active' => $newState]);
+
+        $this->logAktivitasService->catatLog(
+            'admin_toggle_akun',
+            $actor->name.($newState ? ' mengaktifkan kembali ' : ' menonaktifkan ').'akun '.$user->name.'.',
+            'berhasil',
+            User::class,
+            $user->id,
+            actor: $actor
+        );
+
+        return $newState;
+    }
+
+    /**
+     * @return array{ok: bool, error?: string, name?: string}
+     */
+    public function hapusPengguna(User $user, User $actor): array
+    {
+        if ($user->id === $actor->id) {
+            return ['ok' => false, 'error' => 'Anda tidak dapat mengarsipkan akun yang sedang digunakan.'];
+        }
+
+        if ($user->role === 'juri') {
+            if ($user->judgeAssignments()->whereHas('scores')->exists()) {
+                return ['ok' => false, 'error' => 'Akun juri '.$user->name.' sudah memiliki nilai tersimpan sehingga hanya boleh dinonaktifkan.'];
+            }
+            $compIds = $user->judgeAssignments()->pluck('competition_id')->all();
+            $user->judgeAssignments()->delete();
+            foreach ($compIds as $cid) {
+                $comp = Competition::find($cid);
+                $comp?->update(['assigned_judges_count' => $comp->judgeAssignments()->count()]);
+            }
+        }
+
+        $name = $user->name;
+        $user->update(['is_active' => false]);
+        $user->delete();
+
+        $this->logAktivitasService->catatLog(
+            'admin_arsip_pengguna',
+            $actor->name.' mengarsipkan akun pengguna (soft delete): '.$name.'.',
+            'berhasil',
+            User::class,
+            $user->id,
+            actor: $actor
+        );
+
+        return ['ok' => true, 'name' => $name];
+    }
+}

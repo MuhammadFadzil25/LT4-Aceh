@@ -1,0 +1,22 @@
+{
+  "name": "LT4 Aceh — Sistem Informasi & Live Scoring",
+  "short_name": "LT4 Aceh",
+  "description": "Platform resmi pendaftaran, verifikasi 2 tahap, dan live scoring LT-IV Pramuka Penggalang Aceh di Bumi Perkemahan Saree.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#4A2C1D",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/images/logos/logo-world-scout-emblem.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/images/logos/logo-world-scout-emblem.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
