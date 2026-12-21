@@ -38,6 +38,10 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        if (Event::where('slug', 'lt4-aceh-2027')->exists()) {
+            return;
+        }
+
         $pdfGen = app(PembuatPdfService::class);
         $identitasService = app(IdentitasKontingenService::class);
         $syncService = app(SinkronisasiStatusService::class);

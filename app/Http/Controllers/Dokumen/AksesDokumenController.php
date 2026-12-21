@@ -13,6 +13,7 @@ use App\Models\ScoreProtest;
 use App\Models\ScoreRevision;
 use App\Models\TeamAdvisor;
 use App\Services\Dokumen\AksesBerkasPrivatService;
+use App\Services\Dokumen\PembuatPdfService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 
@@ -20,13 +21,36 @@ class AksesDokumenController extends Controller
 {
     public function __construct(
         private readonly AksesBerkasPrivatService $aksesBerkasPrivatService,
+        private readonly PembuatPdfService $pembuatPdfService,
     ) {}
+
+    private function resolveOrHealDocumentDisk(Document $document)
+    {
+        $disk = $document->file_path ? $this->aksesBerkasPrivatService->resolveStoredDisk($document->file_path) : null;
+
+        if (! $disk && $document->file_path && str_starts_with($document->file_path, 'dokumen/standar/')) {
+            $label = $document->doc_label ?: 'Dokumen Administrasi';
+            $this->pembuatPdfService->ensureFile(
+                $document->file_path,
+                'BERKAS ADMINISTRASI: '.$label,
+                [
+                    'Jenis Dokumen: '.$label.' ('.$document->doc_type.')',
+                    'Status Arsip: Terarsip di Sistem Administrasi LT-IV Kwarda Aceh',
+                    'Lokasi Kegiatan: Seulawah Scout Camp, Pidie, Aceh',
+                ],
+                'local'
+            );
+            $disk = $this->aksesBerkasPrivatService->resolveStoredDisk($document->file_path);
+        }
+
+        return $disk;
+    }
 
     public function lihat(Document $document)
     {
         $this->aksesBerkasPrivatService->authorizeDocument(Auth::user(), $document);
 
-        $disk = $document->file_path ? $this->aksesBerkasPrivatService->resolveStoredDisk($document->file_path) : null;
+        $disk = $this->resolveOrHealDocumentDisk($document);
         if (! $disk) {
             abort(404, 'Berkas belum tersedia di server.');
         }
@@ -41,7 +65,7 @@ class AksesDokumenController extends Controller
     {
         $this->aksesBerkasPrivatService->authorizeDocument(Auth::user(), $document);
 
-        $disk = $document->file_path ? $this->aksesBerkasPrivatService->resolveStoredDisk($document->file_path) : null;
+        $disk = $this->resolveOrHealDocumentDisk($document);
         if (! $disk) {
             abort(404, 'Berkas belum tersedia di server.');
         }
@@ -116,6 +140,19 @@ class AksesDokumenController extends Controller
         }
 
         $disk = Storage::disk('public');
+        if ($template->file_path && ! $disk->exists($template->file_path) && str_starts_with($template->file_path, 'templates/')) {
+            $this->pembuatPdfService->ensureFile(
+                $template->file_path,
+                $template->title,
+                [
+                    'Kategori: '.ucfirst((string) $template->category),
+                    $template->description ?: 'Format resmi pendaftaran LT-IV Kwarda Aceh.',
+                    'Lokasi Kegiatan: Seulawah Scout Camp, Pidie, Aceh',
+                ],
+                'public'
+            );
+        }
+
         if (! $template->file_path || ! $disk->exists($template->file_path)) {
             abort(404, 'File template tidak ditemukan.');
         }
