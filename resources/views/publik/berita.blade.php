@@ -1,6 +1,7 @@
 @extends('layouts.layout')
 
 @section('title', 'LT4-Aceh | Berita')
+@section('meta_description', 'Berita resmi, pengumuman panitia, dan dokumentasi kegiatan Lomba Tingkat IV (LT-IV) Pramuka Penggalang Kwarda Aceh.')
 
 @section('content')
 @php

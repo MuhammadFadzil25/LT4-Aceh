@@ -1,6 +1,7 @@
 @extends('layouts.layout')
 
 @section('title', 'Live Score · LT-IV Aceh ' . $eventYear)
+@section('meta_description', 'Papan skor langsung dan klasemen medali resmi Lomba Tingkat IV (LT-IV) Pramuka Penggalang Aceh untuk Regu Putra dan Regu Putri.')
 @section('hide-chrome', true)
 
 @section('content')
@@ -11,9 +12,9 @@
         <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
             <div class="flex items-center gap-3">
                 <a href="{{ route('landing') }}" class="flex items-center gap-2 rounded-xl bg-white/95 px-2.5 py-1.5 shadow-sm">
-                    <img src="{{ asset('images/logos/logo-kwarda-aceh.png') }}" alt="Logo Kwarda Aceh" class="h-7 w-7 object-contain sm:h-8 sm:w-8">
+                    <img src="{{ asset('images/logos/logo-kwarda-aceh.webp') }}" alt="Logo Kwarda Aceh" width="26" height="32" decoding="async" class="h-7 w-7 object-contain sm:h-8 sm:w-8">
                     <span class="h-5 w-px bg-[#4A2C1D]/20"></span>
-                    <img src="{{ asset('images/logos/logo-lt4.png') }}" alt="Logo Resmi LT-IV Aceh" class="h-6 w-auto object-contain sm:h-7">
+                    <img src="{{ asset('images/logos/logo-lt4.webp') }}" alt="Logo Resmi LT-IV Aceh" width="35" height="28" decoding="async" class="h-6 w-auto object-contain sm:h-7">
                 </a>
                 <div class="min-w-0">
                     <h1 class="font-display text-base font-bold leading-tight tracking-tight text-white sm:text-lg">

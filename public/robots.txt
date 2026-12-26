@@ -1,2 +1,18 @@
 User-agent: *
-Disallow:
+Allow: /
+Disallow: /admin
+Disallow: /kwarda
+Disallow: /kwarcab
+Disallow: /juri
+Disallow: /dashboard
+Disallow: /profil
+Disallow: /login
+Disallow: /logout
+Disallow: /dokumen
+Disallow: /cetak
+Disallow: /verifikasi
+Disallow: /akses-pratinjau
+
+Content-Signal: search=yes, ai-train=no
+
+Sitemap: https://lt42027.pramukaaceh.id/sitemap.xml

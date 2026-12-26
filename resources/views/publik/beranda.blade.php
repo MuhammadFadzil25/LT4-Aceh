@@ -1,5 +1,6 @@
 @extends('layouts.layout')
 @section('title', 'LT4-Aceh | Beranda')
+@section('meta_description', 'Portal resmi Lomba Tingkat IV (LT-IV) Pramuka Penggalang Kwarda Aceh di Seulawah Scout Camp, Pidie: jadwal, pendaftaran kontingen, juknis lomba, berita, dan live score.')
 
 @push('head')
     <link rel="preload" as="image" type="image/webp" href="{{ asset('images/gallery/seulawah-drone-panorama.webp') }}" fetchpriority="high">

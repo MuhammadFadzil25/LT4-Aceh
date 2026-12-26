@@ -45,6 +45,7 @@ use App\Http\Controllers\Publik\JadwalController;
 use App\Http\Controllers\Publik\LiveSkorController;
 use App\Http\Controllers\Publik\PendaftaranController;
 use App\Http\Controllers\Publik\PerlombaanController;
+use App\Http\Controllers\Publik\SeoPublikController;
 use App\Http\Controllers\Publik\VerifikasiQrController;
 use Illuminate\Support\Facades\Route;
 
@@ -61,6 +62,8 @@ Route::get('/pendaftaran', [PendaftaranController::class, 'index'])->name('penda
 Route::get('/jadwal', [JadwalController::class, 'index'])->name('jadwal');
 Route::get('/berita', [BeritaController::class, 'index'])->name('berita');
 Route::get('/klasemen', [LiveSkorController::class, 'klasemen'])->name('klasemen');
+Route::get('/sitemap.xml', [SeoPublikController::class, 'sitemap'])->name('seo.sitemap');
+Route::get('/llms.txt', [SeoPublikController::class, 'llms'])->name('seo.llms');
 Route::get('/verifikasi/{code}', [VerifikasiQrController::class, 'index'])->middleware('throttle:60,1')->name('verifikasi.qr');
 Route::get('/template-pendaftaran/{template}/unduh', [AksesDokumenController::class, 'unduhTemplate'])->name('template.unduh');
 

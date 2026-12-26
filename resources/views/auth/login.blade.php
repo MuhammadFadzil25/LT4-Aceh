@@ -1,6 +1,8 @@
 @extends('layouts.layout')
 
 @section('title', 'Masuk Portal LT4 Aceh')
+@section('meta_description', 'Halaman masuk resmi panitia, Kwarda Aceh, Kwartir Cabang, dan Dewan Juri LT-IV Aceh.')
+@section('meta_robots', 'noindex, nofollow')
 @section('hide-chrome', true)
 
 @section('content')

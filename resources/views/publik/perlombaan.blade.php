@@ -1,5 +1,6 @@
 @extends('layouts.layout')
 @section('title', 'LT4-Aceh | Perlombaan & Rubrik')
+@section('meta_description', 'Daftar mata lomba, rubrik penilaian, dan dokumen juknis resmi Lomba Tingkat IV (LT-IV) Pramuka Penggalang Aceh di Seulawah Scout Camp, Pidie.')
 
 @section('content')
 <div x-data="lt4Perlombaan()" x-init="init()" class="bg-white">

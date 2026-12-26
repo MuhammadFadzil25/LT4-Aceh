@@ -11,13 +11,98 @@
     <link rel="shortcut icon" href="{{ asset('images/logos/logo-kwarda-aceh.png') }}">
     <link rel="apple-touch-icon" href="{{ asset('images/logos/logo-kwarda-aceh.png') }}">
 
-    <title>
-        @hasSection('title')
-            @yield('title') — LT4 Aceh
-        @else
-            LT4 Aceh — Seulawah Scout Camp, Pidie, Aceh
-        @endif
-    </title>
+    @php
+        $rawTitle = trim($__env->yieldContent('title'));
+        $seoTitle = $rawTitle !== ''
+            ? (str_contains($rawTitle, 'LT4') || str_contains($rawTitle, 'LT-IV') ? $rawTitle : $rawTitle.' — LT4 Aceh')
+            : 'LT4 Aceh — Seulawah Scout Camp, Pidie, Aceh';
+        $seoDescription = trim($__env->yieldContent('meta_description'))
+            ?: 'Portal resmi Lomba Tingkat IV (LT-IV) Pramuka Penggalang Aceh di Seulawah Scout Camp, Pidie, Aceh.';
+        $seoRobots = trim($__env->yieldContent('meta_robots')) ?: 'index, follow';
+        $seoCanonical = request()->routeIs('tv-mode') ? route('live-score') : url()->current();
+        $seoImage = asset('images/gallery/seulawah-drone-panorama.jpg');
+        $seoEvent = $activeEvent ?? null;
+        $seoEventStart = $seoEvent?->start_date?->copy()->timezone('Asia/Jakarta');
+        $seoEventEnd = $seoEvent?->end_date?->copy()->timezone('Asia/Jakarta');
+    @endphp
+
+    <title>{{ $seoTitle }}</title>
+    <meta name="description" content="{{ $seoDescription }}">
+    <meta name="robots" content="{{ $seoRobots }}">
+    <link rel="canonical" href="{{ $seoCanonical }}">
+
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="id_ID">
+    <meta property="og:site_name" content="LT4 Aceh — Kwarda Aceh">
+    <meta property="og:title" content="{{ $seoTitle }}">
+    <meta property="og:description" content="{{ $seoDescription }}">
+    <meta property="og:url" content="{{ $seoCanonical }}">
+    <meta property="og:image" content="{{ $seoImage }}">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ $seoTitle }}">
+    <meta name="twitter:description" content="{{ $seoDescription }}">
+    <meta name="twitter:image" content="{{ $seoImage }}">
+
+    @if (! str_contains($seoRobots, 'noindex'))
+        @php
+            $landingUrl = route('landing');
+            $orgNode = [
+                '@type' => 'Organization',
+                '@id' => $landingUrl.'#organization',
+                'name' => 'Kwartir Daerah Gerakan Pramuka Aceh',
+                'url' => 'https://pramukaaceh.id',
+                'logo' => asset('images/logos/logo-kwarda-aceh.png'),
+                'sameAs' => ['https://pramukaaceh.id'],
+                'address' => [
+                    '@type' => 'PostalAddress',
+                    'addressLocality' => 'Banda Aceh',
+                    'addressRegion' => 'Aceh',
+                    'addressCountry' => 'ID',
+                ],
+            ];
+            $websiteNode = [
+                '@type' => 'WebSite',
+                '@id' => $landingUrl.'#website',
+                'name' => 'LT4 Aceh',
+                'url' => $landingUrl,
+                'inLanguage' => 'id-ID',
+                'publisher' => ['@id' => $landingUrl.'#organization'],
+            ];
+            $eventNode = [
+                '@type' => 'Event',
+                '@id' => $landingUrl.'#event',
+                'name' => $seoEvent?->name ?: 'Lomba Tingkat IV Pramuka Penggalang Aceh',
+                'description' => $seoDescription,
+                'eventAttendanceMode' => 'https://schema.org/OfflineEventAttendanceMode',
+                'eventStatus' => 'https://schema.org/EventScheduled',
+                'location' => [
+                    '@type' => 'Place',
+                    'name' => $seoEvent?->location ?: 'Seulawah Scout Camp, Pidie, Aceh',
+                    'address' => [
+                        '@type' => 'PostalAddress',
+                        'addressLocality' => 'Pidie',
+                        'addressRegion' => 'Aceh',
+                        'addressCountry' => 'ID',
+                    ],
+                ],
+                'image' => [$seoImage],
+                'organizer' => ['@id' => $landingUrl.'#organization'],
+                'url' => $landingUrl,
+            ];
+            if ($seoEventStart) {
+                $eventNode['startDate'] = $seoEventStart->toIso8601String();
+            }
+            if ($seoEventEnd) {
+                $eventNode['endDate'] = $seoEventEnd->toIso8601String();
+            }
+            $jsonLd = [
+                '@context' => 'https://schema.org',
+                '@graph' => [$orgNode, $websiteNode, $eventNode],
+            ];
+        @endphp
+        <script type="application/ld+json">{!! json_encode($jsonLd, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+    @endif
 
     <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
     <link rel="preload" as="style" href="https://fonts.bunny.net/css?family=figtree:400,500,600,700|plus-jakarta-sans:700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
@@ -204,6 +289,7 @@
                         <ul class="mt-4 space-y-2.5 text-sm font-medium text-amber-100/75">
                             <li><a href="{{ route('tv-mode') }}" class="transition hover:text-white">Live Score</a></li>
                             <li><a href="{{ route('klasemen') }}" class="transition hover:text-white">Klasemen Medali</a></li>
+                            <li><a href="https://pramukaaceh.id" target="_blank" rel="noopener noreferrer" class="transition hover:text-white">Kwarda Aceh</a></li>
                             <li><a href="{{ route('login') }}" class="transition hover:text-white">Masuk Portal</a></li>
                         </ul>
                     </div>

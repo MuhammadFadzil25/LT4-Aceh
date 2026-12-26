@@ -1,5 +1,6 @@
 @extends('layouts.layout')
 @section('title', 'Akses Pratinjau · LT-IV Aceh')
+@section('meta_robots', 'noindex, nofollow')
 @section('hide-chrome', true)
 
 @section('content')

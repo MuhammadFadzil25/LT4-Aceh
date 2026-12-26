@@ -1,6 +1,7 @@
 @extends('layouts.layout')
 
 @section('title', 'LT4-Aceh | Jadwal Perlombaan')
+@section('meta_description', 'Jadwal resmi kegiatan dan rundown harian Lomba Tingkat IV (LT-IV) Pramuka Penggalang Aceh di Seulawah Scout Camp, Pidie.')
 
 @section('content')
 <div x-data="lt4Jadwal()" x-init="init()" class="bg-white">

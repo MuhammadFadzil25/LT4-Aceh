@@ -1,5 +1,6 @@
 @extends('layouts.layout')
 @section('title', 'LT4-Aceh | Pendaftaran')
+@section('meta_description', 'Ketentuan resmi pendaftaran kontingen Kwartir Cabang, alur pengiriman berkas regu, dan unduhan template administrasi LT-IV Aceh.')
 
 @section('content')
 @php
