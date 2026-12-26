@@ -10,41 +10,44 @@
 <div x-data="kwardaJadwalManager()" x-init="init()" class="space-y-6">
 
     {{-- SESSION PERTAMA: BANNER & 4 STATISTIK JADWAL --}}
-    <section class="overflow-hidden rounded-[24px] border border-black/[0.08] bg-gradient-to-r from-[#3B2114] via-[#4A2C1D] to-[#24130A] px-5 py-4 text-white shadow-[0_18px_42px_-26px_rgba(36,19,10,0.35)] sm:px-6 sm:py-5">
-        <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-            <div>
-                <h2 class="font-[Nunito] text-2xl font-black text-white sm:text-[1.75rem]">Manajemen Jadwal &amp; Rundown</h2>
-                <p class="mt-0.5 text-xs font-medium text-amber-100/80">Kelola jadwal umum (H-1 s.d. Hari 4) serta jam dan jendela nilai perlombaan berbasis waktu WIB.</p>
+    <section class="overflow-hidden rounded-[24px] border border-black/[0.08] bg-gradient-to-r from-[#3B2114] via-[#4A2C1D] to-[#24130A] text-white shadow-[0_18px_42px_-26px_rgba(36,19,10,0.35)]">
+        <div class="h-1 w-full" style="background: linear-gradient(90deg, #4A2C1D 0%, #B51F20 35%, #F59E0B 70%, #15803D 100%);"></div>
+        <div class="px-5 py-4 sm:px-6 sm:py-5">
+            <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                <div>
+                    <h2 class="font-display text-2xl font-bold tracking-tight text-white sm:text-[1.75rem]">Manajemen Jadwal &amp; Rundown</h2>
+                    <p class="mt-0.5 text-xs font-medium text-amber-100/80">Kelola jadwal umum (H-1 s.d. Hari 4) serta jam pelaksanaan perlombaan berbasis waktu WIB.</p>
+                </div>
+
+                @if ($canManageJadwal)
+                    <button
+                        type="button"
+                        @click="openCreateGeneral()"
+                        class="inline-flex h-10 shrink-0 items-center gap-2 rounded-xl bg-[#F59E0B] px-5 text-xs font-semibold text-[#24130A] shadow-md transition hover:bg-[#FCD34D]"
+                    >
+                        <i data-lucide="plus" class="h-4 w-4"></i>
+                        <span>Tambah Jadwal Umum</span>
+                    </button>
+                @endif
             </div>
 
-            @if ($canManageJadwal)
-                <button
-                    type="button"
-                    @click="openCreateGeneral()"
-                    class="inline-flex h-10 shrink-0 items-center gap-2 rounded-xl bg-[#F59E0B] px-5 text-xs font-bold text-[#24130A] shadow-md transition hover:bg-[#FCD34D]"
-                >
-                    <i data-lucide="plus" class="h-4 w-4"></i>
-                    <span>Tambah Jadwal Umum</span>
-                </button>
-            @endif
-        </div>
-
-        <div class="mt-4 grid grid-cols-2 gap-2.5 border-t border-white/10 pt-3.5 lg:grid-cols-4">
-            <div class="rounded-2xl border border-white/15 bg-white/[0.08] px-3.5 py-2.5 backdrop-blur-md">
-                <p class="text-[11px] font-bold text-amber-100/80">Hari Pelaksanaan</p>
-                <p class="mt-0.5 text-2xl font-extrabold leading-tight tabular-nums text-white">H-1 + 4 Hari</p>
-            </div>
-            <div class="rounded-2xl border border-white/15 bg-white/[0.08] px-3.5 py-2.5 backdrop-blur-md">
-                <p class="text-[11px] font-bold text-amber-100/80">Jadwal Umum</p>
-                <p class="mt-0.5 text-2xl font-extrabold leading-tight tabular-nums text-[#FCD34D]">{{ $stats['general_count'] }}</p>
-            </div>
-            <div class="rounded-2xl border border-white/15 bg-white/[0.08] px-3.5 py-2.5 backdrop-blur-md">
-                <p class="text-[11px] font-bold text-amber-100/80">Total Mata Lomba</p>
-                <p class="mt-0.5 text-2xl font-extrabold leading-tight tabular-nums text-white">{{ $stats['competitions_count'] }}</p>
-            </div>
-            <div class="rounded-2xl border border-white/15 bg-white/[0.08] px-3.5 py-2.5 backdrop-blur-md">
-                <p class="text-[11px] font-bold text-emerald-200">Lomba Selesai</p>
-                <p class="mt-0.5 text-2xl font-extrabold leading-tight tabular-nums text-white">{{ $stats['completed_count'] }}</p>
+            <div class="mt-4 grid grid-cols-2 gap-2.5 border-t border-white/10 pt-3.5 lg:grid-cols-4">
+                <div class="rounded-2xl border border-white/15 bg-white/[0.08] px-3.5 py-2.5 backdrop-blur-md">
+                    <p class="text-[11px] font-medium text-amber-100/80">Hari Pelaksanaan</p>
+                    <p class="mt-0.5 font-display text-2xl font-bold leading-tight tabular-nums text-white">H-1 + 4 Hari</p>
+                </div>
+                <div class="rounded-2xl border border-white/15 bg-white/[0.08] px-3.5 py-2.5 backdrop-blur-md">
+                    <p class="text-[11px] font-medium text-amber-100/80">Jadwal Umum</p>
+                    <p class="mt-0.5 font-display text-2xl font-bold leading-tight tabular-nums text-[#FCD34D]">{{ $stats['general_count'] }}</p>
+                </div>
+                <div class="rounded-2xl border border-white/15 bg-white/[0.08] px-3.5 py-2.5 backdrop-blur-md">
+                    <p class="text-[11px] font-medium text-amber-100/80">Total Mata Lomba</p>
+                    <p class="mt-0.5 font-display text-2xl font-bold leading-tight tabular-nums text-white">{{ $stats['competitions_count'] }}</p>
+                </div>
+                <div class="rounded-2xl border border-white/15 bg-white/[0.08] px-3.5 py-2.5 backdrop-blur-md">
+                    <p class="text-[11px] font-medium text-emerald-200">Lomba Selesai</p>
+                    <p class="mt-0.5 font-display text-2xl font-bold leading-tight tabular-nums text-white">{{ $stats['completed_count'] }}</p>
+                </div>
             </div>
         </div>
     </section>

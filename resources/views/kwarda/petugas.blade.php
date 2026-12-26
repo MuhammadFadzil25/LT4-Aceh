@@ -1,48 +1,47 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Panitia · Kwarda')
-@section('page-heading', 'Panitia')
+@section('title', 'Kwarda & Panitia')
+@section('page-heading', 'Kwarda & Panitia')
 
 @section('content')
 <div x-data="{ detailModalOpen: false, selectedOfficer: null, typeFilter: 'semua' }" class="space-y-6">
 
-    {{-- HERO TERINTEGRASI + 4 KPI --}}
-    <section class="overflow-hidden rounded-[24px] border border-black/[0.08] bg-gradient-to-r from-[#3B2114] via-[#4A2C1D] to-[#24130A] px-5 py-4 text-white shadow-[0_18px_42px_-26px_rgba(36,19,10,0.35)] sm:px-6 sm:py-5">
+    {{-- HERO TERINTEGRASI + 3 KPI (KWARDA vs PANITIA TERPISAH) --}}
+    <section class="overflow-hidden rounded-[24px] border border-black/[0.08] bg-gradient-to-br from-[#3B2114] via-[#4A2C1D] to-[#24130A] text-white shadow-[0_18px_42px_-26px_rgba(36,19,10,0.35)]">
+        <div class="h-[3px] w-full" style="background: linear-gradient(90deg, #4A2C1D 0%, #B51F20 35%, #F59E0B 70%, #15803D 100%);"></div>
+        <div class="px-5 py-4 sm:px-6 sm:py-5">
         <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div>
-                <h2 class="font-[Nunito] text-2xl font-black text-white sm:text-[1.75rem]">Daftar Panitia &amp; Unsur Kwarda</h2>
-                <p class="mt-0.5 text-xs font-medium text-amber-100/80">
+                <h2 class="font-display text-2xl font-bold text-white sm:text-[1.75rem]">Direktori Kwarda &amp; Panitia</h2>
+                <p class="mt-0.5 text-xs font-normal text-amber-100/80">
                     Pembuatan akun dan pengaturan hak akses dikendalikan terpusat melalui Admin IT.
                 </p>
             </div>
         </div>
 
-        <div class="mt-4 grid grid-cols-2 gap-2.5 border-t border-white/10 pt-3.5 lg:grid-cols-4">
-            <button type="button" @click="typeFilter = 'semua'" class="rounded-2xl border px-3.5 py-2.5 text-left backdrop-blur-md transition" :class="typeFilter === 'semua' ? 'border-[#F59E0B] bg-white/[0.16]' : 'border-white/15 bg-white/[0.08] hover:bg-white/[0.12]'">
-                <p class="text-[11px] font-bold text-amber-100/80">Total Terdaftar</p>
-                <p class="mt-0.5 text-2xl font-extrabold leading-tight tabular-nums text-white">{{ $stats['total'] }}</p>
+        <div class="mt-4 grid grid-cols-1 gap-2.5 border-t border-white/10 pt-3.5 sm:grid-cols-3">
+            <button type="button" @click="typeFilter = 'semua'" class="cursor-pointer rounded-2xl border px-3.5 py-2.5 text-left backdrop-blur-md transition" :class="typeFilter === 'semua' ? 'border-[#F59E0B] bg-white/[0.16]' : 'border-white/15 bg-white/[0.08] hover:bg-white/[0.12]'">
+                <p class="text-[11px] font-medium text-amber-100/80">Total Terdaftar</p>
+                <p class="mt-0.5 font-display text-2xl font-bold leading-tight tabular-nums text-white">{{ $stats['total'] }}</p>
             </button>
-            <button type="button" @click="typeFilter = 'kwarda'" class="rounded-2xl border px-3.5 py-2.5 text-left backdrop-blur-md transition" :class="typeFilter === 'kwarda' ? 'border-[#F59E0B] bg-white/[0.16]' : 'border-white/15 bg-white/[0.08] hover:bg-white/[0.12]'">
-                <p class="text-[11px] font-bold text-amber-100/80">Kwarda</p>
-                <p class="mt-0.5 text-2xl font-extrabold leading-tight tabular-nums text-[#FCD34D]">{{ $stats['kwarda'] }}</p>
+            <button type="button" @click="typeFilter = 'kwarda'" class="cursor-pointer rounded-2xl border px-3.5 py-2.5 text-left backdrop-blur-md transition" :class="typeFilter === 'kwarda' ? 'border-[#F59E0B] bg-white/[0.16]' : 'border-white/15 bg-white/[0.08] hover:bg-white/[0.12]'">
+                <p class="text-[11px] font-medium text-amber-100/80">Kwarda Aceh</p>
+                <p class="mt-0.5 font-display text-2xl font-bold leading-tight tabular-nums text-[#FCD34D]">{{ $stats['kwarda'] }}</p>
             </button>
-            <button type="button" @click="typeFilter = 'panitia'" class="rounded-2xl border px-3.5 py-2.5 text-left backdrop-blur-md transition" :class="typeFilter === 'panitia' ? 'border-[#F59E0B] bg-white/[0.16]' : 'border-white/15 bg-white/[0.08] hover:bg-white/[0.12]'">
-                <p class="text-[11px] font-bold text-amber-100/80">Panitia</p>
-                <p class="mt-0.5 text-2xl font-extrabold leading-tight tabular-nums text-white">{{ $stats['panitia'] }}</p>
+            <button type="button" @click="typeFilter = 'panitia'" class="cursor-pointer rounded-2xl border px-3.5 py-2.5 text-left backdrop-blur-md transition" :class="typeFilter === 'panitia' ? 'border-[#F59E0B] bg-white/[0.16]' : 'border-white/15 bg-white/[0.08] hover:bg-white/[0.12]'">
+                <p class="text-[11px] font-medium text-amber-100/80">Panitia LT-IV</p>
+                <p class="mt-0.5 font-display text-2xl font-bold leading-tight tabular-nums text-white">{{ $stats['panitia'] }}</p>
             </button>
-            <button type="button" @click="typeFilter = 'kwarda_panitia'" class="rounded-2xl border px-3.5 py-2.5 text-left backdrop-blur-md transition" :class="typeFilter === 'kwarda_panitia' ? 'border-emerald-300 bg-emerald-500/20' : 'border-white/15 bg-white/[0.08] hover:bg-white/[0.12]'">
-                <p class="text-[11px] font-bold text-emerald-200">Kwarda &amp; Panitia</p>
-                <p class="mt-0.5 text-2xl font-extrabold leading-tight tabular-nums text-white">{{ $stats['keduanya'] }}</p>
-            </button>
+        </div>
         </div>
     </section>
 
-    <section class="overflow-hidden rounded-[26px] border border-black/[0.08] bg-white shadow-xs">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-black/[0.06] bg-[#FAF8F5] px-5 py-3 sm:px-6">
-            <h3 class="text-sm font-extrabold text-[#4A2C1D]">Direktori Panitia</h3>
+    <section class="overflow-hidden rounded-[24px] border border-[#E7DDD3] bg-white shadow-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#EFE6DC] bg-[#FAF8F5] px-5 py-3 sm:px-6">
+            <h3 class="text-sm font-semibold text-[#2E1A0F]">Daftar Kwarda &amp; Panitia</h3>
             <div class="inline-flex rounded-xl border border-black/10 bg-white p-0.5 text-[11px]">
-                @foreach (['semua' => 'Semua', 'kwarda' => 'Kwarda', 'panitia' => 'Panitia', 'kwarda_panitia' => 'Keduanya'] as $fKey => $fLabel)
-                    <button type="button" @click="typeFilter = '{{ $fKey }}'" class="rounded-lg px-2.5 py-1 font-bold transition" :class="typeFilter === '{{ $fKey }}' ? 'bg-[#4A2C1D] text-white' : 'text-slate-600 hover:text-[#4A2C1D]'">
+                @foreach (['semua' => 'Semua', 'kwarda' => 'Kwarda', 'panitia' => 'Panitia'] as $fKey => $fLabel)
+                    <button type="button" @click="typeFilter = '{{ $fKey }}'" class="cursor-pointer rounded-lg px-3 py-1 font-semibold transition" :class="typeFilter === '{{ $fKey }}' ? 'bg-[#4A2C1D] text-white' : 'text-slate-600 hover:text-[#4A2C1D]'">
                         {{ $fLabel }}
                     </button>
                 @endforeach
@@ -51,33 +50,31 @@
 
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
-                <thead class="border-b border-black/[0.06] bg-white text-[10px] font-bold uppercase tracking-[0.14em] text-[#7A523B]">
+                <thead class="border-b border-[#EFE6DC] bg-white text-[10px] font-semibold uppercase tracking-[0.12em] text-[#7A523B]">
                     <tr>
                         <th class="px-5 py-3">Nama &amp; NTA</th>
-                        <th class="px-4 py-3">Afiliasi</th>
+                        <th class="px-4 py-3">Peran</th>
                         <th class="px-4 py-3">Email Login</th>
                         <th class="px-4 py-3">Tugas &amp; Izin Modul</th>
                         <th class="px-4 py-3">Status</th>
                         <th class="px-5 py-3 text-right">Aksi</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-black/[0.05]">
+                <tbody class="divide-y divide-[#F1EAE1]">
                     @foreach ($officers as $officer)
                         @php
-                            $cType = $officer->committee_type ?? 'panitia';
-                            $cLabel = $officer->committeeTypeLabel();
-                            $cBadge = match ($cType) {
-                                'kwarda' => 'bg-amber-50 text-[#B45309] ring-1 ring-amber-200',
-                                'kwarda_panitia' => 'bg-emerald-50 text-[#15803D] ring-1 ring-emerald-200',
-                                default => 'bg-slate-100 text-slate-700 ring-1 ring-slate-200',
-                            };
+                            $cType = ($officer->role === 'kwarda' || ($officer->role === 'kwarda_panitia' && $officer->committee_type === 'kwarda')) ? 'kwarda' : 'panitia';
+                            $cLabel = $cType === 'kwarda' ? 'Kwarda' : 'Panitia';
+                            $cBadge = $cType === 'kwarda'
+                                ? 'bg-amber-50 text-[#B45309] ring-1 ring-amber-200'
+                                : 'bg-[#FEF2F2] text-[#B51F20] ring-1 ring-red-200';
                             $permLabels = $officer->kwardaPermissionLabels();
                             $officerPayload = [
                                 'name' => $officer->name,
                                 'email' => $officer->email,
                                 'identity_number' => $officer->identity_number ?: '-',
                                 'phone' => $officer->phone ?: '-',
-                                'position' => $officer->position ?: 'Panitia',
+                                'position' => $officer->position ?: $cLabel,
                                 'committee_label' => $cLabel,
                                 'unit_name' => $officer->unit_name ?: 'Kwartir Daerah Aceh',
                                 'is_active' => (bool) $officer->is_active,

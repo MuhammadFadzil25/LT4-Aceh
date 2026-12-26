@@ -12,6 +12,12 @@ class User extends Authenticatable
 {
     use Notifiable, SoftDeletes;
 
+    public const STAFF_ROLES = [
+        'kwarda',
+        'panitia',
+        'kwarda_panitia',
+    ];
+
     public const COMMITTEE_TYPES = [
         'kwarda' => 'Kwarda',
         'panitia' => 'Panitia',
@@ -25,7 +31,7 @@ class User extends Authenticatable
         ],
         'kelola_pendaftaran' => [
             'label' => 'Pendaftaran & Template',
-            'desc' => 'Kelola template berkas resmi dan putusan sanggahan Kwarcab (jadwal buka/tutup pendaftaran diatur Admin IT).',
+            'desc' => 'Kelola template berkas dan dokumen panduan resmi pendaftaran (jadwal buka/tutup diatur Admin IT).',
         ],
         'kelola_lomba' => [
             'label' => 'Manajemen Lomba, PIC & Rubrik',
@@ -43,15 +49,16 @@ class User extends Authenticatable
             'label' => 'Berita & Publikasi',
             'desc' => 'Tulis, edit, dan hapus artikel berita serta dokumentasi publik.',
         ],
-        'kelola_operasional' => [
-            'label' => 'Operasional Hari-H',
-            'desc' => 'Absensi pos anti-joki, embargo hasil penutupan, dan putusan protes nilai.',
-        ],
         'lihat_penilaian_juri' => [
             'label' => 'Penilaian Dewan Juri (Nama Asli)',
             'desc' => 'Melihat rincian skor per indikator, foto lembar fisik, tanda tangan, dan nama asli setiap Dewan Juri.',
         ],
     ];
+
+    public static function isStaffRole(?string $role): bool
+    {
+        return in_array($role, self::STAFF_ROLES, true);
+    }
 
     protected $fillable = [
         'name',
@@ -94,7 +101,7 @@ class User extends Authenticatable
             return true;
         }
 
-        if ($this->role !== 'kwarda_panitia') {
+        if (! self::isStaffRole($this->role)) {
             return false;
         }
 
@@ -134,7 +141,7 @@ class User extends Authenticatable
     {
         if ($this->role === 'admin_it') {
             $switched = session('role_admin_it');
-            if (in_array($switched, ['kwarda_panitia', 'kwarcab', 'juri'], true)) {
+            if (in_array($switched, ['kwarda', 'panitia', 'kwarda_panitia', 'kwarcab', 'juri'], true)) {
                 return $switched;
             }
         }
@@ -146,7 +153,7 @@ class User extends Authenticatable
     {
         return match ($this->effectiveRole()) {
             'admin_it' => 'admin.dashboard',
-            'kwarda_panitia' => 'kwarda.dashboard',
+            'kwarda', 'panitia', 'kwarda_panitia' => 'kwarda.dashboard',
             'kwarcab' => 'kwarcab.dashboard',
             'juri' => 'juri.dashboard',
             default => 'landing',
@@ -155,6 +162,14 @@ class User extends Authenticatable
 
     public function committeeTypeLabel(): string
     {
+        if ($this->role === 'kwarda') {
+            return 'Kwarda';
+        }
+
+        if ($this->role === 'panitia') {
+            return 'Panitia';
+        }
+
         return self::COMMITTEE_TYPES[$this->committee_type ?? 'panitia'] ?? 'Panitia';
     }
 
@@ -163,8 +178,10 @@ class User extends Authenticatable
         $role = $roleOverride ?? $this->role;
 
         return match ($role) {
-            'admin_it' => 'Admin IT (Pusat Kendali)',
-            'kwarda_panitia' => 'Panitia & Kwarda',
+            'admin_it' => 'Admin IT',
+            'kwarda' => 'Kwarda Aceh',
+            'panitia' => 'Panitia LT-IV',
+            'kwarda_panitia' => 'Kwarda & Panitia',
             'kwarcab' => 'Kontingen Kwarcab',
             'juri' => 'Dewan Juri',
             default => ucfirst($role),

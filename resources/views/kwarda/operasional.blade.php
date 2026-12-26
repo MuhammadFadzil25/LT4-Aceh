@@ -17,7 +17,7 @@
                     <i data-lucide="activity" class="h-3.5 w-3.5"></i>
                     <span>Operasional Hari-H Seulawah Scout Camp, Pidie · {{ $activeEvent->short_name ?? 'LT4' }}</span>
                 </span>
-                <h2 class="mt-2 font-[Nunito] text-2xl font-black text-white sm:text-3xl">
+                <h2 class="mt-2 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
                     Pantauan 32 Lomba, Absensi Pos &amp; Dewan Hakim
                 </h2>
                 <p class="mt-1 text-xs font-medium text-amber-100/85">

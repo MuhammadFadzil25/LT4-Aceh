@@ -13,7 +13,7 @@
         ->map(fn ($part) => strtoupper(mb_substr($part, 0, 1)))
         ->implode('');
     $forcePasswordFirst = (bool) $user->must_change_password;
-    $activePermissions = $effectiveRole === 'kwarda_panitia' ? array_values($user->kwardaPermissionLabels()) : [];
+    $activePermissions = in_array($effectiveRole, ['kwarda', 'panitia', 'kwarda_panitia'], true) ? array_values($user->kwardaPermissionLabels()) : [];
 @endphp
 
 <div x-data="{ showCurrent: false, showNew: false, showConfirm: false }" class="space-y-6">
@@ -29,32 +29,30 @@
     @endif
 
     {{-- HERO RINGKAS PROFIL --}}
-    <section class="overflow-hidden rounded-[26px] border border-black/[0.08] bg-gradient-to-r from-[#3B2114] via-[#4A2C1D] to-[#24130A] px-5 py-5 text-white shadow-[0_18px_45px_-26px_rgba(36,19,10,0.4)] sm:px-7 sm:py-6">
+    <section class="overflow-hidden rounded-[24px] border border-black/[0.08] bg-gradient-to-br from-[#3B2114] via-[#4A2C1D] to-[#24130A] text-white shadow-[0_18px_45px_-26px_rgba(36,19,10,0.4)]">
+        <div class="h-[3px] w-full" style="background: linear-gradient(90deg, #4A2C1D 0%, #B51F20 35%, #F59E0B 70%, #15803D 100%);"></div>
+        <div class="px-5 py-5 sm:px-7 sm:py-6">
         <div class="flex flex-col justify-between gap-4 border-b border-white/10 pb-4 lg:flex-row lg:items-center">
             <div class="flex items-center gap-4">
-                <div class="flex h-15 w-15 shrink-0 items-center justify-center rounded-2xl border border-white/20 bg-[#F59E0B] text-xl font-black text-[#24130A] shadow-md">
+                <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-white/20 bg-[#F59E0B] font-display text-xl font-bold text-[#24130A] shadow-md">
                     {{ $initials }}
                 </div>
                 <div class="min-w-0">
                     <div class="flex flex-wrap items-center gap-2">
-                        <span class="inline-flex rounded-full bg-white/15 px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#FCD34D]">
+                        <span class="inline-flex rounded-full bg-white/15 px-3 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#FCD34D]">
                             {{ $roleLabel }}
                         </span>
-                        @if ($effectiveRole === 'kwarda_panitia')
-                            <span class="inline-flex rounded-full bg-[#F59E0B]/20 px-2.5 py-0.5 text-[10px] font-bold text-[#FCD34D]">
-                                {{ $user->committeeTypeLabel() }}
-                            </span>
-                        @elseif ($effectiveRole === 'kwarcab' && $kwarcab)
-                            <span class="inline-flex rounded-full bg-[#F59E0B]/20 px-2.5 py-0.5 text-[10px] font-bold text-[#FCD34D]">
+                        @if ($effectiveRole === 'kwarcab' && $kwarcab)
+                            <span class="inline-flex rounded-full bg-[#F59E0B]/20 px-2.5 py-0.5 text-[10px] font-semibold text-[#FCD34D]">
                                 Kode {{ $kwarcab->code }}
                             </span>
                         @elseif ($effectiveRole === 'juri' && $judgeAssignment?->competition)
-                            <span class="inline-flex rounded-full bg-[#F59E0B]/20 px-2.5 py-0.5 text-[10px] font-bold text-[#FCD34D]">
+                            <span class="inline-flex rounded-full bg-[#F59E0B]/20 px-2.5 py-0.5 text-[10px] font-semibold text-[#FCD34D]">
                                 {{ $judgeAssignment->competition->code }} · {{ $judgeAssignment->initial_label }}
                             </span>
                         @endif
                     </div>
-                    <h2 class="mt-1.5 truncate font-[Nunito] text-2xl font-black text-white">
+                    <h2 class="mt-1.5 truncate font-display text-2xl font-bold text-white">
                         {{ $user->name }}
                     </h2>
                     <p class="mt-0.5 truncate text-xs font-medium text-amber-100/80">
@@ -80,13 +78,14 @@
                 <p class="mt-0.5 truncate text-xs font-bold text-[#FCD34D]">{{ $user->identity_number ?: 'Belum diisi' }}</p>
             </div>
             <div class="rounded-2xl border border-white/12 bg-black/20 px-4 py-2.5">
-                <p class="text-[10px] font-bold uppercase tracking-wider text-amber-100/70">Telepon / WhatsApp</p>
-                <p class="mt-0.5 truncate text-xs font-bold text-white">{{ $user->phone ?: 'Belum diisi' }}</p>
+                <p class="text-[10px] font-medium uppercase tracking-wider text-amber-100/70">Telepon / WhatsApp</p>
+                <p class="mt-0.5 truncate text-xs font-semibold text-white">{{ $user->phone ?: 'Belum diisi' }}</p>
             </div>
+        </div>
         </div>
     </section>
 
-    @if ($effectiveRole === 'kwarda_panitia')
+    @if (in_array($effectiveRole, ['kwarda', 'panitia', 'kwarda_panitia'], true))
         <section class="rounded-[22px] border border-black/[0.08] bg-white px-6 py-4 shadow-xs">
             <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
                 <div>

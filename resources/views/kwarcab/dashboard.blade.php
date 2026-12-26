@@ -53,7 +53,7 @@
         <div class="px-4 py-5 sm:px-7 sm:py-6">
             <div class="flex flex-col justify-between gap-4 border-b border-white/15 pb-4 lg:flex-row lg:items-center lg:pb-5">
                 <div class="min-w-0">
-                    <h2 class="font-[Nunito] text-2xl font-black leading-tight tracking-tight text-white sm:text-[1.95rem]">
+                    <h2 class="font-display text-2xl font-bold leading-tight tracking-tight text-white sm:text-[1.95rem]">
                         Kontingen {{ $cleanName }}
                     </h2>
                     <p class="mt-1.5 text-sm font-medium text-amber-100/90">

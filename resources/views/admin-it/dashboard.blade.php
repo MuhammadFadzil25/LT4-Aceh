@@ -14,7 +14,7 @@
                     <i data-lucide="shield-check" class="h-3.5 w-3.5"></i>
                     <span>Pusat Kendali Penuh · {{ $activeEvent?->short_name ?? 'LT4' }} Aceh</span>
                 </span>
-                <h2 class="mt-2 font-[Nunito] text-2xl font-black text-white sm:text-3xl">
+                <h2 class="mt-2 font-display text-2xl font-bold text-white sm:text-3xl">
                     {{ $user->name }}
                 </h2>
                 <p class="mt-1 text-xs font-medium text-amber-100/85">
@@ -136,7 +136,7 @@
             <h3 class="text-base font-bold text-[#4A2C1D]">Role Switcher Admin IT</h3>
             <p class="mt-1 text-xs text-slate-500">Masuk ke tampilan operasional peran lain secara instan untuk membantu tim di lapangan:</p>
             <div class="mt-4 flex flex-wrap gap-2">
-                @foreach(['kwarda_panitia' => 'Kwarda / Panitia', 'kwarcab' => 'Kwarcab', 'juri' => 'Dewan Juri', 'reset' => 'Admin IT (Default)'] as $rKey => $rLabel)
+                @foreach(['kwarda' => 'Kwarda Aceh', 'panitia' => 'Panitia LT-IV', 'kwarcab' => 'Kwarcab', 'juri' => 'Dewan Juri', 'reset' => 'Admin IT (Default)'] as $rKey => $rLabel)
                     <form method="POST" action="{{ route('dashboard.switch-role') }}">
                         @csrf
                         <input type="hidden" name="role" value="{{ $rKey }}">

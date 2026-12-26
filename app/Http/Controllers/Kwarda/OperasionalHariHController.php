@@ -57,7 +57,7 @@ class OperasionalHariHController extends Controller
             ->orderBy('gender')
             ->get();
 
-        $officers = User::whereIn('role', ['kwarda_panitia', 'admin_it'])
+        $officers = User::whereIn('role', [...User::STAFF_ROLES, 'admin_it'])
             ->where('is_active', true)
             ->orderBy('name')
             ->get(['id', 'name', 'role', 'position', 'assigned_post', 'phone']);

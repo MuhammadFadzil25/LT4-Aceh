@@ -55,7 +55,7 @@ class NotifikasiSistemService
             'target_url' => $targetUrl,
             'actor_user_id' => $user?->id,
             'actor_name' => $user?->name ?? 'Panitia Kwarda Aceh',
-            'actor_role' => $user?->effectiveRole() ?? 'kwarda_panitia',
+            'actor_role' => $user?->effectiveRole() ?? 'kwarda',
             'is_read' => false,
         ]);
     }

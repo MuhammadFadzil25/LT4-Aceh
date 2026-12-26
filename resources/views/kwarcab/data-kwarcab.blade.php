@@ -24,7 +24,7 @@
         <div class="px-4 py-5 sm:px-7 sm:py-6">
             <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
                 <div class="min-w-0">
-                    <h2 class="font-[Nunito] text-xl font-black leading-tight tracking-tight text-white sm:text-[1.95rem]">
+                    <h2 class="font-display text-xl font-bold leading-tight tracking-tight text-white sm:text-[1.95rem]">
                         Data Kwarcab {{ $cleanName }}
                     </h2>
                     <p class="mt-1.5 text-sm font-medium text-amber-100/90">

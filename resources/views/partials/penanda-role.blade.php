@@ -1,7 +1,9 @@
 @if (auth()->check() && auth()->user()->role === 'admin_it' && session('role_admin_it'))
     @php
         $roleNames = [
-            'kwarda_panitia' => 'Tim Kwarda / Panitia',
+            'kwarda' => 'Kwarda Aceh',
+            'panitia' => 'Panitia LT-IV',
+            'kwarda_panitia' => 'Kwarda & Panitia',
             'kwarcab' => 'Operator Kwarcab',
             'juri' => 'Dewan Juri',
         ];

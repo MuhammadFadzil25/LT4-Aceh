@@ -16,7 +16,7 @@
         <div class="px-4 py-5 sm:px-7 sm:py-6">
             <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                 <div class="min-w-0">
-                    <h2 class="font-[Nunito] text-xl font-black tracking-tight text-white sm:text-[1.95rem]">Data Regu Peserta</h2>
+                    <h2 class="font-display text-xl font-bold tracking-tight text-white sm:text-[1.95rem]">Data Regu Peserta</h2>
                     <p class="mt-1 text-xs font-medium text-amber-100/90 sm:text-sm">
                         Daftar Regu Putra &amp; Putri beserta rincian anggota peserta LT-IV Aceh.
                     </p>

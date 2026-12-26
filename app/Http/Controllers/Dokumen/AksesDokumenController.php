@@ -133,7 +133,7 @@ class AksesDokumenController extends Controller
     public function unduhTemplate(RegistrationTemplate $template)
     {
         $user = Auth::user();
-        $isStaff = $user && in_array($user->effectiveRole(), ['admin_it', 'kwarda_panitia'], true);
+        $isStaff = $user && in_array($user->effectiveRole(), ['admin_it', 'kwarda', 'panitia', 'kwarda_panitia'], true);
 
         if (! $template->is_active && ! $isStaff) {
             abort(404);
@@ -202,7 +202,7 @@ class AksesDokumenController extends Controller
         }
 
         $role = $user->effectiveRole();
-        $isAllowedKwarda = $role === 'kwarda_panitia' && $user->hasKwardaPermission('lihat_penilaian_juri');
+        $isAllowedKwarda = in_array($role, ['kwarda', 'panitia', 'kwarda_panitia'], true) && $user->hasKwardaPermission('lihat_penilaian_juri');
 
         if ($role !== 'admin_it' && ! $isAllowedKwarda) {
             abort(403, 'Anda tidak berwenang mengakses bukti audit perubahan nilai ini.');

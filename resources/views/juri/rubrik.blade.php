@@ -10,7 +10,7 @@
 <div x-data="juriRubrikSimulator()" class="space-y-6">
     @if (! $competition)
         <section class="rounded-[26px] border border-black/[0.08] bg-white p-8 text-center shadow-xs">
-            <h2 class="font-[Nunito] text-xl font-black text-[#4A2C1D]">Belum Ada Penugasan Mata Lomba</h2>
+            <h2 class="font-display text-xl font-bold text-[#4A2C1D]">Belum Ada Penugasan Mata Lomba</h2>
             <p class="mt-2 text-xs font-medium text-slate-500">
                 Hubungi Admin IT atau Koordinator Kwarda untuk penugasan akun Anda ke salah satu cabang lomba LT-IV Aceh.
             </p>
@@ -23,7 +23,7 @@
                         <i data-lucide="layers" class="h-3.5 w-3.5"></i>
                         <span>Standar Penilaian Resmi</span>
                     </span>
-                    <h2 class="mt-2.5 font-[Nunito] text-2xl font-black text-white">
+                    <h2 class="mt-2.5 font-display text-2xl font-bold text-white">
                         {{ $competition->code }} — {{ $competition->name }}
                     </h2>
                     <p class="mt-1 text-xs font-medium text-amber-100/85">

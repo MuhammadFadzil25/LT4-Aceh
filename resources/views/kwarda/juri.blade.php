@@ -10,33 +10,36 @@
 <div x-data="kwardaJuriManager()" class="space-y-6">
 
     {{-- SESSION PERTAMA: BANNER & 4 STATISTIK JURI --}}
-    <section class="overflow-hidden rounded-[24px] border border-black/[0.08] bg-gradient-to-r from-[#3B2114] via-[#4A2C1D] to-[#24130A] px-5 py-4 text-white shadow-[0_18px_42px_-26px_rgba(36,19,10,0.35)] sm:px-6 sm:py-5">
+    <section class="overflow-hidden rounded-[24px] border border-black/[0.08] bg-gradient-to-br from-[#3B2114] via-[#4A2C1D] to-[#24130A] text-white shadow-[0_18px_42px_-26px_rgba(36,19,10,0.35)]">
+        <div class="h-[3px] w-full" style="background: linear-gradient(90deg, #4A2C1D 0%, #B51F20 35%, #F59E0B 70%, #15803D 100%);"></div>
+        <div class="px-5 py-4 sm:px-6 sm:py-5">
         <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
             <div>
-                <h2 class="font-[Nunito] text-2xl font-black text-white sm:text-[1.75rem]">Manajemen Dewan Juri</h2>
-                <p class="mt-0.5 text-xs font-medium text-amber-100/80">
-                    Pembuatan akun dilakukan Admin IT. Aturan penugasan: 1 juri untuk 1 cabang lomba.
+                <h2 class="font-display text-2xl font-bold text-white sm:text-[1.75rem]">Manajemen Dewan Juri</h2>
+                <p class="mt-0.5 text-xs font-normal text-amber-100/80">
+                    Pembuatan akun dilakukan Admin IT. Atur penugasan dewan juri pada setiap cabang lomba di bawah ini.
                 </p>
             </div>
         </div>
 
         <div class="mt-4 grid grid-cols-2 gap-2.5 border-t border-white/10 pt-3.5 lg:grid-cols-4">
             <div class="rounded-2xl border border-white/15 bg-white/[0.08] px-3.5 py-2.5 backdrop-blur-md">
-                <p class="text-[11px] font-bold text-amber-100/80">Total Akun Juri</p>
-                <p class="mt-0.5 text-2xl font-extrabold leading-tight tabular-nums text-white">{{ $stats['total_judges'] }}</p>
+                <p class="text-[11px] font-medium text-amber-100/80">Total Akun Juri</p>
+                <p class="mt-0.5 font-display text-2xl font-bold leading-tight tabular-nums text-white">{{ $stats['total_judges'] }}</p>
             </div>
             <div class="rounded-2xl border border-white/15 bg-white/[0.08] px-3.5 py-2.5 backdrop-blur-md">
-                <p class="text-[11px] font-bold text-emerald-200">Juri Aktif</p>
-                <p class="mt-0.5 text-2xl font-extrabold leading-tight tabular-nums text-white">{{ $stats['active_judges'] }}</p>
+                <p class="text-[11px] font-medium text-emerald-200">Juri Aktif</p>
+                <p class="mt-0.5 font-display text-2xl font-bold leading-tight tabular-nums text-white">{{ $stats['active_judges'] }}</p>
             </div>
             <div class="rounded-2xl border border-white/15 bg-white/[0.08] px-3.5 py-2.5 backdrop-blur-md">
-                <p class="text-[11px] font-bold text-amber-100/80">Sudah Ditugaskan</p>
-                <p class="mt-0.5 text-2xl font-extrabold leading-tight tabular-nums text-[#FCD34D]">{{ $stats['assigned_judges'] }}</p>
+                <p class="text-[11px] font-medium text-amber-100/80">Sudah Ditugaskan</p>
+                <p class="mt-0.5 font-display text-2xl font-bold leading-tight tabular-nums text-[#FCD34D]">{{ $stats['assigned_judges'] }}</p>
             </div>
             <div class="rounded-2xl border border-white/15 bg-white/[0.08] px-3.5 py-2.5 backdrop-blur-md">
-                <p class="text-[11px] font-bold text-emerald-200">Tersedia / Standby</p>
-                <p class="mt-0.5 text-2xl font-extrabold leading-tight tabular-nums text-white">{{ $stats['standby_judges'] }}</p>
+                <p class="text-[11px] font-medium text-emerald-200">Tersedia / Standby</p>
+                <p class="mt-0.5 font-display text-2xl font-bold leading-tight tabular-nums text-white">{{ $stats['standby_judges'] }}</p>
             </div>
+        </div>
         </div>
     </section>
 

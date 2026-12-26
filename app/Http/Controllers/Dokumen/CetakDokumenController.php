@@ -23,7 +23,7 @@ class CetakDokumenController extends Controller
         }
 
         $role = $user->effectiveRole();
-        if (in_array($role, ['admin_it', 'kwarda_panitia'], true)) {
+        if (in_array($role, ['admin_it', 'kwarda', 'panitia', 'kwarda_panitia'], true)) {
             return;
         }
 
@@ -43,7 +43,7 @@ class CetakDokumenController extends Controller
 
         $role = $user->effectiveRole();
         $isAssignedJudge = $role === 'juri' && $competition->judgeAssignments()->where('user_id', $user->id)->exists();
-        if (! in_array($role, ['admin_it', 'kwarda_panitia'], true) && ! $isAssignedJudge) {
+        if (! in_array($role, ['admin_it', 'kwarda', 'panitia', 'kwarda_panitia'], true) && ! $isAssignedJudge) {
             abort(403, 'Anda tidak berwenang mengakses form penilaian mata lomba ini.');
         }
 
@@ -77,7 +77,7 @@ class CetakDokumenController extends Controller
             if (! $isAssignedJudge || $competition->status !== 'selesai') {
                 abort(403, 'Berita Acara panel baru dapat diakses setelah seluruh Dewan Juri menyelesaikan penilaian.');
             }
-        } elseif ($role === 'kwarda_panitia') {
+        } elseif (in_array($role, ['kwarda', 'panitia', 'kwarda_panitia'], true)) {
             if (! $user->hasKwardaPermission('lihat_penilaian_juri') && ! $user->hasKwardaPermission('kelola_operasional')) {
                 abort(403, 'Anda tidak berwenang mencetak Berita Acara mata lomba ini.');
             }
@@ -108,7 +108,7 @@ class CetakDokumenController extends Controller
             'teamsByGender' => $this->cetakDokumenService->anonymousCompetitionTeams($competition),
             'schema' => $schema,
             'assignment' => $role === 'juri' ? $competition->judgeAssignments->firstWhere('user_id', Auth::id()) : null,
-            'isCommitteeMode' => in_array($role, ['admin_it', 'kwarda_panitia'], true),
+            'isCommitteeMode' => in_array($role, ['admin_it', 'kwarda', 'panitia', 'kwarda_panitia'], true),
             'qrGrid' => $this->cetakDokumenService->makeQrGrid('FORM-JURI|'.$competition->id.'|'.$competition->code.'|'.$schema),
             'verificationCode' => strtoupper(substr(hash('sha1', 'LT4-FORM-'.$competition->id.'-'.$competition->code), 0, 10)),
         ]);
@@ -140,7 +140,7 @@ class CetakDokumenController extends Controller
             if (! $assignment) {
                 abort(403, 'Anda tidak ditugaskan pada mata lomba ini.');
             }
-        } elseif ($role === 'admin_it' || ($role === 'kwarda_panitia' && $user->hasKwardaPermission('lihat_penilaian_juri'))) {
+        } elseif ($role === 'admin_it' || (in_array($role, ['kwarda', 'panitia', 'kwarda_panitia'], true) && $user->hasKwardaPermission('lihat_penilaian_juri'))) {
             $requestedId = (int) $request->query('assignment_id');
             $assignment = $requestedId
                 ? $competition->judgeAssignments->firstWhere('id', $requestedId)

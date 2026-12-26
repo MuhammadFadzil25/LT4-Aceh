@@ -24,7 +24,7 @@
 
     @if (! $competition)
         <section class="rounded-[24px] border border-slate-200 bg-white p-10 text-center shadow-xs">
-            <h2 class="font-[Nunito] text-xl font-black text-[#4A2C1D]">Belum Ada Penugasan Mata Lomba</h2>
+            <h2 class="font-display text-xl font-bold text-[#4A2C1D]">Belum Ada Penugasan Mata Lomba</h2>
             <p class="mt-2 text-sm font-medium text-slate-600">
                 Hubungi Admin IT atau Koordinator Kwarda untuk penugasan akun Anda ke mata lomba LT-IV Aceh.
             </p>
@@ -38,7 +38,7 @@
                 <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-center lg:gap-5">
                     {{-- Kiri: Nama Lomba + Lokasi / Waktu / PIC (Tanpa Ikon & Tanpa 4 Indikator) --}}
                     <div class="min-w-0 flex-1">
-                        <h2 class="font-[Nunito] text-xl font-black leading-tight tracking-tight text-white sm:text-[1.95rem]">
+                        <h2 class="font-display text-xl font-bold leading-tight tracking-tight text-white sm:text-[1.95rem]">
                             {{ $competition->name }}
                         </h2>
 

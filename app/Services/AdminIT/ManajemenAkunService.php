@@ -23,25 +23,30 @@ class ManajemenAkunService
      */
     public function daftarAkunData(Event $event): array
     {
-        $kwardaUsers = User::where('role', 'kwarda_panitia')
-            ->orderBy('id')
-            ->get()
-            ->map(fn (User $u) => [
-                'id' => $u->id,
-                'name' => $u->name,
-                'email' => $u->email,
-                'role' => $u->role,
-                'phone' => $u->phone,
-                'identity_number' => $u->identity_number,
-                'position' => $u->position,
-                'assigned_post' => $u->assigned_post,
-                'unit_name' => $u->unit_name,
-                'committee_type' => $u->committee_type ?? 'panitia',
-                'committee_label' => $u->committeeTypeLabel(),
-                'is_active' => (bool) $u->is_active,
-                'permissions' => $u->permissions ?? [],
-                'permission_labels' => array_values($u->kwardaPermissionLabels()),
-            ])->values()->all();
+        $mapStaff = fn (User $u) => [
+            'id' => $u->id,
+            'name' => $u->name,
+            'email' => $u->email,
+            'role' => $u->role === 'kwarda_panitia' ? (($u->committee_type === 'kwarda') ? 'kwarda' : 'panitia') : $u->role,
+            'phone' => $u->phone,
+            'identity_number' => $u->identity_number,
+            'position' => $u->position,
+            'assigned_post' => $u->assigned_post,
+            'unit_name' => $u->unit_name,
+            'committee_type' => $u->committee_type ?? ($u->role === 'kwarda' ? 'kwarda' : 'panitia'),
+            'committee_label' => $u->committeeTypeLabel(),
+            'is_active' => (bool) $u->is_active,
+            'permissions' => $u->permissions ?? [],
+            'permission_labels' => array_values($u->kwardaPermissionLabels()),
+        ];
+
+        $allStaff = User::whereIn('role', User::STAFF_ROLES)->orderBy('id')->get();
+        $kwardaUsers = $allStaff
+            ->filter(fn (User $u) => $u->role === 'kwarda' || ($u->role === 'kwarda_panitia' && $u->committee_type === 'kwarda'))
+            ->map($mapStaff)->values()->all();
+        $panitiaUsers = $allStaff
+            ->filter(fn (User $u) => $u->role === 'panitia' || ($u->role === 'kwarda_panitia' && $u->committee_type !== 'kwarda'))
+            ->map($mapStaff)->values()->all();
 
         $judgeUsers = $this->papanSkorService->daftarJuri();
 
@@ -99,12 +104,14 @@ class ManajemenAkunService
 
         return [
             'kwardaUsers' => $kwardaUsers,
+            'panitiaUsers' => $panitiaUsers,
             'judgeUsers' => $judgeUsers,
             'kwarcabAccounts' => $kwarcabAccounts,
             'adminUsers' => $adminUsers,
             'competitions' => $competitions,
             'stats' => [
                 'kwarda_count' => count($kwardaUsers),
+                'panitia_count' => count($panitiaUsers),
                 'juri_count' => count($judgeUsers),
                 'kwarcab_active_count' => collect($kwarcabAccounts)->whereNotNull('user')->count(),
                 'admin_count' => count($adminUsers),
@@ -146,15 +153,18 @@ class ManajemenAkunService
 
         $permissions = match ($validated['role']) {
             'admin_it' => $validPermKeys,
-            'kwarda_panitia' => array_values(array_unique($validated['permissions'] ?? [])),
+            'kwarda', 'panitia', 'kwarda_panitia' => array_values(array_unique($validated['permissions'] ?? [])),
             default => null,
         };
 
         $defaultUnit = match ($validated['role']) {
             'kwarcab' => Kwarcab::find($validated['kwarcab_id'])?->displayTitle() ?? 'Kontingen Cabang',
             'juri' => 'Dewan Juri Kwarda Aceh',
+            'panitia' => 'Panitia Pelaksana LT-IV Aceh',
             default => 'Kwartir Daerah Gerakan Pramuka Aceh',
         };
+
+        $committeeType = $validated['role'] === 'kwarda' ? 'kwarda' : 'panitia';
 
         $plainPassword = ($validated['password'] ?? null) ?: $this->generateTemporaryPassword();
 
@@ -169,7 +179,7 @@ class ManajemenAkunService
             'position' => ($validated['position'] ?? null) ?: ($targetComp ? 'Dewan Juri '.$targetComp->code : $validated['role']),
             'assigned_post' => ($validated['assigned_post'] ?? null) ?: null,
             'unit_name' => ($validated['unit_name'] ?? null) ?: $defaultUnit,
-            'committee_type' => $validated['role'] === 'kwarda_panitia' ? ($validated['committee_type'] ?? 'panitia') : 'panitia',
+            'committee_type' => $committeeType,
             'is_active' => true,
             'must_change_password' => $mustChangePassword,
             'permissions' => $permissions,
@@ -190,6 +200,7 @@ class ManajemenAkunService
             'juri' => 'juri',
             'kwarcab' => 'kwarcab',
             'admin_it' => 'admin',
+            'panitia' => 'panitia',
             default => 'kwarda',
         };
 
@@ -277,9 +288,16 @@ class ManajemenAkunService
             $updatePayload['password'] = Hash::make($validated['password']);
         }
 
-        if ($user->role === 'kwarda_panitia') {
+        $targetRole = $user->role;
+        if (User::isStaffRole($user->role) && in_array($validated['role'] ?? null, ['kwarda', 'panitia'], true)) {
+            $targetRole = $validated['role'];
+            $updatePayload['role'] = $targetRole;
+            $updatePayload['committee_type'] = $targetRole;
+        }
+
+        if (User::isStaffRole($targetRole)) {
             $updatePayload['permissions'] = array_values(array_unique($validated['permissions'] ?? []));
-            $updatePayload['committee_type'] = $validated['committee_type'] ?? ($user->committee_type ?? 'panitia');
+            $updatePayload['committee_type'] = $targetRole === 'kwarda' ? 'kwarda' : 'panitia';
         }
 
         $user->update($updatePayload);
@@ -288,6 +306,7 @@ class ManajemenAkunService
             'juri' => 'juri',
             'kwarcab' => 'kwarcab',
             'admin_it' => 'admin',
+            'panitia' => 'panitia',
             default => 'kwarda',
         };
 

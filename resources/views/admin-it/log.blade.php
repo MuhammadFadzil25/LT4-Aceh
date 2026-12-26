@@ -10,13 +10,9 @@
     <section class="overflow-hidden rounded-[26px] border border-black/[0.08] bg-gradient-to-r from-[#3B2114] via-[#4A2C1D] to-[#24130A] p-6 text-white shadow-[0_20px_50px_-28px_rgba(36,19,10,0.35)] sm:p-7">
         <div class="flex flex-col justify-between gap-4 border-b border-white/10 pb-5 lg:flex-row lg:items-center">
             <div>
-                <span class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#FCD34D]">
-                    <i data-lucide="activity" class="h-3.5 w-3.5"></i>
-                    <span>Audit Trail Lintas Role · Admin IT</span>
-                </span>
-                <h2 class="mt-2 font-[Nunito] text-2xl font-black text-white">Log Aktivitas Sistem (Khusus Admin IT)</h2>
-                <p class="mt-0.5 text-xs font-medium text-amber-100/85">
-                    Rekaman lengkap setiap aksi Admin IT, Petugas Kwarda, Kwarcab, dan Dewan Juri beserta waktu WIB dan status berhasil atau error.
+                <h2 class="font-display text-2xl font-bold text-white">Log Aktivitas Sistem</h2>
+                <p class="mt-0.5 text-xs font-medium text-amber-100/80">
+                    Rekaman setiap aksi Admin IT, Kwarda, Panitia, Kwarcab, dan Dewan Juri beserta waktu WIB dan status.
                 </p>
             </div>
 
@@ -26,22 +22,26 @@
             </div>
         </div>
 
-        <div class="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div class="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-5">
             <div class="rounded-2xl border border-white/12 bg-black/20 px-4 py-3">
-                <p class="text-[11px] font-bold text-[#FCD34D]">Aktivitas Admin IT</p>
-                <p class="mt-1 text-xl font-extrabold tabular-nums text-white">{{ $roleCounts['admin_it'] ?? 0 }}</p>
+                <p class="text-[11px] font-medium text-[#FCD34D]">Admin IT</p>
+                <p class="mt-1 font-display text-xl font-bold tabular-nums text-white">{{ $roleCounts['admin_it'] ?? 0 }}</p>
             </div>
             <div class="rounded-2xl border border-white/12 bg-black/20 px-4 py-3">
-                <p class="text-[11px] font-bold text-amber-100/80">Aktivitas Kwarda</p>
-                <p class="mt-1 text-xl font-extrabold tabular-nums text-white">{{ $roleCounts['kwarda_panitia'] ?? 0 }}</p>
+                <p class="text-[11px] font-medium text-amber-100/80">Kwarda</p>
+                <p class="mt-1 font-display text-xl font-bold tabular-nums text-white">{{ $roleCounts['kwarda'] ?? 0 }}</p>
             </div>
             <div class="rounded-2xl border border-white/12 bg-black/20 px-4 py-3">
-                <p class="text-[11px] font-bold text-emerald-200">Aktivitas Kwarcab</p>
-                <p class="mt-1 text-xl font-extrabold tabular-nums text-white">{{ $roleCounts['kwarcab'] ?? 0 }}</p>
+                <p class="text-[11px] font-medium text-red-200">Panitia</p>
+                <p class="mt-1 font-display text-xl font-bold tabular-nums text-white">{{ $roleCounts['panitia'] ?? 0 }}</p>
             </div>
             <div class="rounded-2xl border border-white/12 bg-black/20 px-4 py-3">
-                <p class="text-[11px] font-bold text-sky-200">Aktivitas Dewan Juri</p>
-                <p class="mt-1 text-xl font-extrabold tabular-nums text-white">{{ $roleCounts['juri'] ?? 0 }}</p>
+                <p class="text-[11px] font-medium text-emerald-200">Kwarcab</p>
+                <p class="mt-1 font-display text-xl font-bold tabular-nums text-white">{{ $roleCounts['kwarcab'] ?? 0 }}</p>
+            </div>
+            <div class="rounded-2xl border border-white/12 bg-black/20 px-4 py-3">
+                <p class="text-[11px] font-medium text-sky-200">Dewan Juri</p>
+                <p class="mt-1 font-display text-xl font-bold tabular-nums text-white">{{ $roleCounts['juri'] ?? 0 }}</p>
             </div>
         </div>
     </section>
@@ -79,11 +79,12 @@
             </div>
 
             <div class="inline-flex flex-wrap gap-1 rounded-xl border border-black/10 bg-white p-1 text-[11px]">
-                <button type="button" @click="roleFilter = 'all'" class="rounded-lg px-3 py-1.5 font-bold transition" :class="roleFilter === 'all' ? 'bg-[#4A2C1D] text-white' : 'text-slate-600'">Semua Role</button>
-                <button type="button" @click="roleFilter = 'admin_it'" class="rounded-lg px-3 py-1.5 font-bold transition" :class="roleFilter === 'admin_it' ? 'bg-[#4A2C1D] text-white' : 'text-slate-600'">Admin IT</button>
-                <button type="button" @click="roleFilter = 'kwarda_panitia'" class="rounded-lg px-3 py-1.5 font-bold transition" :class="roleFilter === 'kwarda_panitia' ? 'bg-[#4A2C1D] text-white' : 'text-slate-600'">Kwarda</button>
-                <button type="button" @click="roleFilter = 'kwarcab'" class="rounded-lg px-3 py-1.5 font-bold transition" :class="roleFilter === 'kwarcab' ? 'bg-[#4A2C1D] text-white' : 'text-slate-600'">Kwarcab</button>
-                <button type="button" @click="roleFilter = 'juri'" class="rounded-lg px-3 py-1.5 font-bold transition" :class="roleFilter === 'juri' ? 'bg-[#4A2C1D] text-white' : 'text-slate-600'">Dewan Juri</button>
+                <button type="button" @click="roleFilter = 'all'" class="rounded-lg px-3 py-1.5 font-semibold transition" :class="roleFilter === 'all' ? 'bg-[#4A2C1D] text-white' : 'text-slate-600'">Semua</button>
+                <button type="button" @click="roleFilter = 'admin_it'" class="rounded-lg px-3 py-1.5 font-semibold transition" :class="roleFilter === 'admin_it' ? 'bg-[#4A2C1D] text-white' : 'text-slate-600'">Admin IT</button>
+                <button type="button" @click="roleFilter = 'kwarda'" class="rounded-lg px-3 py-1.5 font-semibold transition" :class="roleFilter === 'kwarda' ? 'bg-[#4A2C1D] text-white' : 'text-slate-600'">Kwarda</button>
+                <button type="button" @click="roleFilter = 'panitia'" class="rounded-lg px-3 py-1.5 font-semibold transition" :class="roleFilter === 'panitia' ? 'bg-[#4A2C1D] text-white' : 'text-slate-600'">Panitia</button>
+                <button type="button" @click="roleFilter = 'kwarcab'" class="rounded-lg px-3 py-1.5 font-semibold transition" :class="roleFilter === 'kwarcab' ? 'bg-[#4A2C1D] text-white' : 'text-slate-600'">Kwarcab</button>
+                <button type="button" @click="roleFilter = 'juri'" class="rounded-lg px-3 py-1.5 font-semibold transition" :class="roleFilter === 'juri' ? 'bg-[#4A2C1D] text-white' : 'text-slate-600'">Juri</button>
             </div>
         </div>
 

@@ -41,8 +41,8 @@
         <div class="px-4 py-5 sm:px-7 sm:py-6">
             <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
                 <div class="min-w-0">
-                    <h2 class="font-[Nunito] text-xl font-black leading-tight tracking-tight text-white sm:text-[1.95rem]">
-                        Regu {{ $genderLabel }} Kuartir Cabang {{ $cleanName }}
+                    <h2 class="font-display text-xl font-bold leading-tight tracking-tight text-white sm:text-[1.95rem]">
+                        Regu {{ $genderLabel }} Kwartir Cabang {{ $cleanName }}
                     </h2>
                     <div class="mt-2.5 flex flex-col gap-1 text-sm text-amber-100/95 sm:flex-row sm:flex-wrap sm:gap-x-5 sm:gap-y-1">
                         <p>

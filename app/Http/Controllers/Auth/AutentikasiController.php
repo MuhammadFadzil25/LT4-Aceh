@@ -194,7 +194,7 @@ class AutentikasiController extends Controller
         }
 
         $target = $request->input('role');
-        if ($target === 'reset' || ! in_array($target, ['kwarda_panitia', 'kwarcab', 'juri'], true)) {
+        if ($target === 'reset' || ! in_array($target, ['kwarda', 'panitia', 'kwarda_panitia', 'kwarcab', 'juri'], true)) {
             $request->session()->forget('role_admin_it');
 
             return redirect()

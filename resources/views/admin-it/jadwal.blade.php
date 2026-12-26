@@ -10,11 +10,7 @@
     <section class="overflow-hidden rounded-[26px] border border-black/[0.08] bg-gradient-to-r from-[#3B2114] via-[#4A2C1D] to-[#24130A] p-6 text-white shadow-[0_20px_50px_-28px_rgba(36,19,10,0.35)] sm:p-7">
         <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
             <div>
-                <span class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#FCD34D]">
-                    <i data-lucide="calendar-clock" class="h-3.5 w-3.5"></i>
-                    <span>Kendali Jadwal &amp; Tayangan Publik · Admin IT</span>
-                </span>
-                <h2 class="mt-2 font-[Nunito] text-2xl font-black text-white">Manajemen Jadwal H-1 s.d. Hari 4 &amp; Embargo Skor</h2>
+                <h2 class="font-display text-2xl font-bold tracking-tight text-white">Manajemen Jadwal H-1 s.d. Hari 4 &amp; Embargo Skor</h2>
                 <p class="mt-0.5 text-xs font-medium text-amber-100/85">
                     Kelola jadwal umum (administrasi, masuk camp, upacara, pentas seni) serta jam lomba, lokasi pos, dan embargo Live Score secara instan.
                 </p>

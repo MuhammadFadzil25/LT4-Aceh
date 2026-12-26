@@ -42,63 +42,68 @@
         </section>
     @endif
 
-    {{-- SESSION 1: HEADER + 4 KPI + TAB ROLE + FILTER PENCARIAN & STATUS --}}
-    <section class="overflow-hidden rounded-[26px] border border-black/[0.08] bg-gradient-to-r from-[#3B2114] via-[#4A2C1D] to-[#24130A] p-6 text-white shadow-[0_20px_50px_-28px_rgba(36,19,10,0.35)] sm:p-7">
-        <div class="flex flex-col justify-between gap-4 border-b border-white/10 pb-5 lg:flex-row lg:items-center">
+    {{-- SESSION 1: HEADER + 5 KPI + TAB ROLE + FILTER PENCARIAN & STATUS --}}
+    <section class="overflow-hidden rounded-[24px] border border-black/[0.08] bg-gradient-to-br from-[#3B2114] via-[#4A2C1D] to-[#24130A] text-white shadow-[0_20px_50px_-28px_rgba(36,19,10,0.35)]">
+        <div class="h-[3px] w-full" style="background: linear-gradient(90deg, #4A2C1D 0%, #B51F20 35%, #F59E0B 70%, #15803D 100%);"></div>
+        <div class="p-5 sm:p-6">
+        <div class="flex flex-col justify-between gap-4 border-b border-white/10 pb-4 lg:flex-row lg:items-center">
             <div>
-                <span class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#FCD34D]">
-                    <i data-lucide="shield-check" class="h-3.5 w-3.5"></i>
-                    <span>Kendali Akun &amp; Role Access Admin IT</span>
-                </span>
-                <h2 class="mt-2 font-[Nunito] text-2xl font-black text-white sm:text-3xl">Buat Akun &amp; Atur Hak Akses Modul</h2>
-                <p class="mt-0.5 text-xs font-medium text-amber-100/85">
-                    Terbitkan akun Petugas Kwarda, Dewan Juri, 23 Kwarcab, dan Admin IT langsung dari panel serta kendalikan izin per modul termasuk akses Penilaian Dewan Juri.
+                <h2 class="font-display text-2xl font-bold text-white sm:text-3xl">Manajemen Akun &amp; Hak Akses</h2>
+                <p class="mt-0.5 text-xs font-normal text-amber-100/80">
+                    Kelola akun terpisah untuk Kwarda, Panitia, Dewan Juri, 23 Kwarcab, dan Admin IT.
                 </p>
             </div>
 
-            <button type="button" @click="openCreateUser()" class="inline-flex h-10 w-fit shrink-0 items-center justify-center gap-2 rounded-xl bg-[#F59E0B] px-4 text-xs font-bold text-[#24130A] shadow-sm transition hover:bg-[#FCD34D]">
+            <button type="button" @click="openCreateUser()" class="inline-flex h-10 w-fit shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#F59E0B] px-4 text-xs font-semibold text-[#24130A] shadow-sm transition hover:bg-[#FCD34D]">
                 <i data-lucide="user-plus" class="h-4 w-4"></i>
                 <span>Tambah Akun Baru</span>
             </button>
         </div>
 
-        <div class="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <button type="button" @click="tab = 'kwarda'" class="rounded-2xl border p-3.5 text-left transition" :class="tab === 'kwarda' ? 'border-[#F59E0B]/60 bg-black/30' : 'border-white/12 bg-black/20 hover:bg-black/25'">
-                <p class="text-[11px] font-bold text-amber-100/80">Panitia &amp; Kwarda</p>
-                <p class="mt-1 text-2xl font-extrabold tabular-nums text-white">{{ $stats['kwarda_count'] }}</p>
+        <div class="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
+            <button type="button" @click="tab = 'kwarda'" class="cursor-pointer rounded-2xl border p-3.5 text-left transition" :class="tab === 'kwarda' ? 'border-[#F59E0B]/70 bg-black/30' : 'border-white/12 bg-black/20 hover:bg-black/25'">
+                <p class="text-[11px] font-medium text-amber-100/80">Kwarda Aceh</p>
+                <p class="mt-1 font-display text-2xl font-bold tabular-nums text-white">{{ $stats['kwarda_count'] }}</p>
             </button>
-            <button type="button" @click="tab = 'juri'" class="rounded-2xl border p-3.5 text-left transition" :class="tab === 'juri' ? 'border-[#F59E0B]/60 bg-black/30' : 'border-white/12 bg-black/20 hover:bg-black/25'">
-                <p class="text-[11px] font-bold text-amber-100/80">Dewan Juri</p>
-                <p class="mt-1 text-2xl font-extrabold tabular-nums text-[#FCD34D]">{{ $stats['juri_count'] }}</p>
+            <button type="button" @click="tab = 'panitia'" class="cursor-pointer rounded-2xl border p-3.5 text-left transition" :class="tab === 'panitia' ? 'border-[#F59E0B]/70 bg-black/30' : 'border-white/12 bg-black/20 hover:bg-black/25'">
+                <p class="text-[11px] font-medium text-red-200">Panitia LT-IV</p>
+                <p class="mt-1 font-display text-2xl font-bold tabular-nums text-white">{{ $stats['panitia_count'] }}</p>
             </button>
-            <button type="button" @click="tab = 'kwarcab'" class="rounded-2xl border p-3.5 text-left transition" :class="tab === 'kwarcab' ? 'border-[#F59E0B]/60 bg-black/30' : 'border-white/12 bg-black/20 hover:bg-black/25'">
-                <p class="text-[11px] font-bold text-amber-100/80">Akun Kwarcab</p>
-                <p class="mt-1 text-2xl font-extrabold tabular-nums text-white">{{ $stats['kwarcab_active_count'] }}<span class="text-sm text-amber-100/60">/23</span></p>
+            <button type="button" @click="tab = 'juri'" class="cursor-pointer rounded-2xl border p-3.5 text-left transition" :class="tab === 'juri' ? 'border-[#F59E0B]/70 bg-black/30' : 'border-white/12 bg-black/20 hover:bg-black/25'">
+                <p class="text-[11px] font-medium text-amber-100/80">Dewan Juri</p>
+                <p class="mt-1 font-display text-2xl font-bold tabular-nums text-[#FCD34D]">{{ $stats['juri_count'] }}</p>
             </button>
-            <button type="button" @click="tab = 'admin'" class="rounded-2xl border p-3.5 text-left transition" :class="tab === 'admin' ? 'border-[#F59E0B]/60 bg-black/30' : 'border-white/12 bg-black/20 hover:bg-black/25'">
-                <p class="text-[11px] font-bold text-amber-100/80">Admin IT</p>
-                <p class="mt-1 text-2xl font-extrabold tabular-nums text-white">{{ $stats['admin_count'] }}</p>
+            <button type="button" @click="tab = 'kwarcab'" class="cursor-pointer rounded-2xl border p-3.5 text-left transition" :class="tab === 'kwarcab' ? 'border-[#F59E0B]/70 bg-black/30' : 'border-white/12 bg-black/20 hover:bg-black/25'">
+                <p class="text-[11px] font-medium text-amber-100/80">Akun Kwarcab</p>
+                <p class="mt-1 font-display text-2xl font-bold tabular-nums text-white">{{ $stats['kwarcab_active_count'] }}<span class="text-sm font-normal text-amber-100/60">/23</span></p>
+            </button>
+            <button type="button" @click="tab = 'admin'" class="cursor-pointer rounded-2xl border p-3.5 text-left transition" :class="tab === 'admin' ? 'border-[#F59E0B]/70 bg-black/30' : 'border-white/12 bg-black/20 hover:bg-black/25'">
+                <p class="text-[11px] font-medium text-amber-100/80">Admin IT</p>
+                <p class="mt-1 font-display text-2xl font-bold tabular-nums text-white">{{ $stats['admin_count'] }}</p>
             </button>
         </div>
 
         <div class="mt-4 flex flex-col justify-between gap-3 lg:flex-row lg:items-center">
             <div class="inline-flex flex-wrap gap-1 rounded-2xl border border-white/15 bg-black/25 p-1">
-                <button type="button" @click="tab = 'kwarda'" class="rounded-xl px-4 py-2 text-xs font-bold transition" :class="tab === 'kwarda' ? 'bg-[#F59E0B] text-[#24130A]' : 'text-amber-100/85 hover:text-white'">
-                    Panitia &amp; Kwarda ({{ $stats['kwarda_count'] }})
+                <button type="button" @click="tab = 'kwarda'" class="cursor-pointer rounded-xl px-3.5 py-2 text-xs font-semibold transition" :class="tab === 'kwarda' ? 'bg-[#F59E0B] text-[#24130A]' : 'text-amber-100/85 hover:text-white'">
+                    Kwarda ({{ $stats['kwarda_count'] }})
                 </button>
-                <button type="button" @click="tab = 'juri'" class="rounded-xl px-4 py-2 text-xs font-bold transition" :class="tab === 'juri' ? 'bg-[#F59E0B] text-[#24130A]' : 'text-amber-100/85 hover:text-white'">
+                <button type="button" @click="tab = 'panitia'" class="cursor-pointer rounded-xl px-3.5 py-2 text-xs font-semibold transition" :class="tab === 'panitia' ? 'bg-[#F59E0B] text-[#24130A]' : 'text-amber-100/85 hover:text-white'">
+                    Panitia ({{ $stats['panitia_count'] }})
+                </button>
+                <button type="button" @click="tab = 'juri'" class="cursor-pointer rounded-xl px-3.5 py-2 text-xs font-semibold transition" :class="tab === 'juri' ? 'bg-[#F59E0B] text-[#24130A]' : 'text-amber-100/85 hover:text-white'">
                     Dewan Juri ({{ $stats['juri_count'] }})
                 </button>
-                <button type="button" @click="tab = 'kwarcab'" class="rounded-xl px-4 py-2 text-xs font-bold transition" :class="tab === 'kwarcab' ? 'bg-[#F59E0B] text-[#24130A]' : 'text-amber-100/85 hover:text-white'">
+                <button type="button" @click="tab = 'kwarcab'" class="cursor-pointer rounded-xl px-3.5 py-2 text-xs font-semibold transition" :class="tab === 'kwarcab' ? 'bg-[#F59E0B] text-[#24130A]' : 'text-amber-100/85 hover:text-white'">
                     23 Kwarcab ({{ $stats['kwarcab_active_count'] }}/23)
                 </button>
-                <button type="button" @click="tab = 'admin'" class="rounded-xl px-4 py-2 text-xs font-bold transition" :class="tab === 'admin' ? 'bg-[#F59E0B] text-[#24130A]' : 'text-amber-100/85 hover:text-white'">
+                <button type="button" @click="tab = 'admin'" class="cursor-pointer rounded-xl px-3.5 py-2 text-xs font-semibold transition" :class="tab === 'admin' ? 'bg-[#F59E0B] text-[#24130A]' : 'text-amber-100/85 hover:text-white'">
                     Admin IT ({{ $stats['admin_count'] }})
                 </button>
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
-                <select x-model="statusFilter" class="h-9 rounded-xl border border-white/15 bg-black/25 px-3 text-xs font-bold text-white focus:border-[#F59E0B] focus:outline-none">
+                <select x-model="statusFilter" class="h-9 rounded-xl border border-white/15 bg-black/25 px-3 text-xs font-semibold text-white focus:border-[#F59E0B] focus:outline-none">
                     <option value="all" class="text-slate-900">Semua Status</option>
                     <option value="active" class="text-slate-900">Aktif Saja</option>
                     <option value="inactive" class="text-slate-900">Nonaktif Saja</option>
@@ -106,47 +111,45 @@
 
                 <div class="relative w-full sm:w-64">
                     <i data-lucide="search" class="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-amber-100/60"></i>
-                    <input type="text" x-model="search" placeholder="Cari nama, email, kwarcab..." class="h-9 w-full rounded-xl border border-white/15 bg-black/25 pl-8.5 pr-3 text-xs font-semibold text-white placeholder:text-amber-100/60 focus:border-[#F59E0B] focus:outline-none">
+                    <input type="text" x-model="search" placeholder="Cari nama, email, kwarcab..." class="h-9 w-full rounded-xl border border-white/15 bg-black/25 pl-8.5 pr-3 text-xs font-medium text-white placeholder:text-amber-100/60 focus:border-[#F59E0B] focus:outline-none">
                 </div>
             </div>
         </div>
+        </div>
     </section>
 
-    {{-- TAB 1: PETUGAS KWARDA & HAK AKSES GRANULAR --}}
-    <section x-show="tab === 'kwarda'" class="overflow-hidden rounded-[26px] border border-black/[0.08] bg-white shadow-xs">
-        <div class="h-1 w-full bg-gradient-to-r from-[#15803D] via-[#F59E0B] to-[#C81E1E]"></div>
+    {{-- TAB 1 & TAB 2: KWARD & PANITIA --}}
+    <section x-show="tab === 'kwarda' || tab === 'panitia'" class="overflow-hidden rounded-[24px] border border-[#E7DDD3] bg-white shadow-xs">
+        <div class="h-1 w-full bg-gradient-to-r from-[#4A2C1D] via-[#B51F20] to-[#F59E0B]"></div>
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
-                <thead class="border-b border-black/[0.06] bg-[#FAF8F5] text-[10px] font-bold uppercase tracking-[0.14em] text-[#7A523B]">
+                <thead class="border-b border-[#EFE6DC] bg-[#FAF8F5] text-[10px] font-semibold uppercase tracking-[0.12em] text-[#7A523B]">
                     <tr>
-                        <th class="px-6 py-3.5">Petugas &amp; Surat Tugas</th>
+                        <th class="px-6 py-3.5">Nama &amp; Jabatan</th>
                         <th class="px-4 py-3.5">Email &amp; Kontak</th>
                         <th class="px-4 py-3.5">Hak Akses Modul Aktif</th>
                         <th class="px-4 py-3.5">Status</th>
                         <th class="px-6 py-3.5 text-right">Aksi Admin IT</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-black/[0.05]">
-                    <template x-for="u in filteredKwarda" :key="'akw-'+u.id">
+                <tbody class="divide-y divide-[#F1EAE1]">
+                    <template x-for="u in (tab === 'kwarda' ? filteredKwarda : filteredPanitia)" :key="'ast-'+u.id">
                         <tr class="hover:bg-[#FAF8F5]/70">
                             <td class="px-6 py-4">
-                                <p class="text-sm font-bold text-[#1E293B]" x-text="u.name"></p>
-                                <div class="mt-0.5 flex flex-wrap items-center gap-1.5">
-                                    <span class="rounded-full bg-[#FAF8F5] px-2 py-0.5 text-[10px] font-bold text-[#B45309] ring-1 ring-amber-200/80" x-text="u.committee_label || 'Panitia'"></span>
-                                    <span class="text-[11px] font-medium text-[#4A2C1D]" x-text="u.position || 'Panitia'"></span>
-                                </div>
+                                <p class="text-sm font-semibold text-[#2E1A0F]" x-text="u.name"></p>
+                                <p class="mt-0.5 text-[11px] font-medium text-[#6B5B4E]" x-text="u.position || (tab === 'kwarda' ? 'Pengurus Kwarda' : 'Panitia LT-IV')"></p>
                             </td>
                             <td class="px-4 py-4">
-                                <p class="font-semibold text-slate-700" x-text="u.email"></p>
+                                <p class="font-medium text-slate-700" x-text="u.email"></p>
                                 <p class="mt-0.5 text-[11px] text-slate-400" x-text="(u.identity_number || '-') + (u.phone ? ' · ' + u.phone : '')"></p>
                             </td>
                             <td class="px-4 py-4">
                                 <div class="flex flex-wrap gap-1">
                                     <template x-for="pl in u.permission_labels" :key="'pl-'+u.id+'-'+pl">
-                                        <span class="rounded-full bg-[#FAF8F5] px-2.5 py-0.5 text-[10px] font-bold text-[#4A2C1D] ring-1 ring-black/[0.08]" x-text="pl"></span>
+                                        <span class="rounded-full bg-[#FAF8F5] px-2.5 py-0.5 text-[10px] font-semibold text-[#4A2C1D] ring-1 ring-black/[0.08]" x-text="pl"></span>
                                     </template>
                                     <template x-if="u.permission_labels.length === 0">
-                                        <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-semibold text-slate-500">Hanya Lihat Data</span>
+                                        <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-medium text-slate-500">Hanya Lihat Data</span>
                                     </template>
                                 </div>
                             </td>
@@ -155,22 +158,27 @@
                             </td>
                             <td class="px-6 py-4 text-right">
                                 <div class="inline-flex flex-wrap items-center justify-end gap-1.5">
-                                    <button type="button" @click="openEditUser(u)" class="inline-flex h-8 items-center rounded-full border border-black/15 bg-white px-3.5 text-[11px] font-bold text-[#4A2C1D] hover:bg-[#4A2C1D] hover:text-white">
+                                    <button type="button" @click="openEditUser(u)" class="inline-flex h-8 cursor-pointer items-center rounded-full border border-black/15 bg-white px-3.5 text-[11px] font-semibold text-[#4A2C1D] hover:bg-[#4A2C1D] hover:text-white">
                                         Edit &amp; Hak Akses
                                     </button>
                                     <form method="POST" :action="'/admin/akun/' + u.id + '/reset-password'" @submit.prevent="lt4ConfirmSubmit($event, { title: 'Reset Kata Sandi?', text: 'Sistem akan membuat kata sandi sementara acak baru untuk ' + u.email + ' dan mewajibkan ganti sandi saat login berikutnya.' })">
                                         @csrf
-                                        <button type="submit" class="inline-flex h-8 items-center rounded-full border border-black/10 bg-[#FAF8F5] px-3 text-[11px] font-bold text-slate-700">Reset Sandi</button>
+                                        <button type="submit" class="inline-flex h-8 cursor-pointer items-center rounded-full border border-black/10 bg-[#FAF8F5] px-3 text-[11px] font-semibold text-slate-700">Reset Sandi</button>
                                     </form>
-                                    <form method="POST" :action="'/admin/akun/' + u.id" @submit.prevent="lt4ConfirmSubmit($event, { title: 'Arsipkan Akun Petugas?', text: 'Akun ' + u.name + ' akan dipindahkan ke Arsip / Sampah.', confirmText: 'Ya, Arsipkan' })">
+                                    <form method="POST" :action="'/admin/akun/' + u.id" @submit.prevent="lt4ConfirmSubmit($event, { title: 'Arsipkan Akun?', text: 'Akun ' + u.name + ' akan dipindahkan ke Arsip / Sampah.', confirmText: 'Ya, Arsipkan' })">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="inline-flex h-8 items-center rounded-full border border-red-200 bg-red-50 px-3 text-[11px] font-bold text-red-700 hover:bg-red-600 hover:text-white">Arsipkan</button>
+                                        <button type="submit" class="inline-flex h-8 cursor-pointer items-center rounded-full border border-red-200 bg-red-50 px-3 text-[11px] font-semibold text-red-700 hover:bg-red-600 hover:text-white">Arsipkan</button>
                                     </form>
                                 </div>
                             </td>
                         </tr>
                     </template>
+                    <tr x-show="(tab === 'kwarda' ? filteredKwarda : filteredPanitia).length === 0" x-cloak>
+                        <td colspan="5" class="px-6 py-10 text-center text-xs font-medium text-slate-500">
+                            Belum ada akun pada kategori ini. Klik <strong>Tambah Akun Baru</strong> di atas untuk membuat akun.
+                        </td>
+                    </tr>
                 </tbody>
             </table>
         </div>
@@ -329,31 +337,33 @@
                 @csrf
                 <template x-if="editMode"><input type="hidden" name="_method" value="PUT"></template>
 
-                {{-- Step 1: Visual Role Selector --}}
-                <template x-if="!editMode">
-                    <div>
-                        <input type="hidden" name="role" :value="form.role">
-                        <label class="block text-xs font-extrabold uppercase tracking-wider text-[#7A523B]">1. Pilih Peran Akun (Role)</label>
-                        <div class="mt-2 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
-                            <button type="button" @click="selectRole('kwarda_panitia')" class="rounded-2xl border p-3 text-left transition" :class="form.role === 'kwarda_panitia' ? 'border-[#4A2C1D] bg-[#FAF8F5] ring-2 ring-[#4A2C1D]/20' : 'border-black/10 bg-white hover:border-[#D97706]'">
-                                <p class="font-bold text-[#4A2C1D]">Panitia &amp; Kwarda</p>
-                                <p class="mt-0.5 text-[10px] leading-snug text-slate-500">Kwarda / Panitia dengan izin modul kustom.</p>
-                            </button>
-                            <button type="button" @click="selectRole('juri')" class="rounded-2xl border p-3 text-left transition" :class="form.role === 'juri' ? 'border-[#4A2C1D] bg-[#FAF8F5] ring-2 ring-[#4A2C1D]/20' : 'border-black/10 bg-white hover:border-[#D97706]'">
-                                <p class="font-bold text-[#4A2C1D]">Dewan Juri</p>
-                                <p class="mt-0.5 text-[10px] leading-snug text-slate-500">Penilai lapangan (Multi-Lomba · 3–5 Juri).</p>
-                            </button>
-                            <button type="button" @click="selectRole('kwarcab')" class="rounded-2xl border p-3 text-left transition" :class="form.role === 'kwarcab' ? 'border-[#4A2C1D] bg-[#FAF8F5] ring-2 ring-[#4A2C1D]/20' : 'border-black/10 bg-white hover:border-[#D97706]'">
-                                <p class="font-bold text-[#4A2C1D]">Kontingen Kwarcab</p>
-                                <p class="mt-0.5 text-[10px] leading-snug text-slate-500">Operator cabang 23 kab/kota (Putra &amp; Putri).</p>
-                            </button>
-                            <button type="button" @click="selectRole('admin_it')" class="rounded-2xl border p-3 text-left transition" :class="form.role === 'admin_it' ? 'border-[#4A2C1D] bg-[#FAF8F5] ring-2 ring-[#4A2C1D]/20' : 'border-black/10 bg-white hover:border-[#D97706]'">
-                                <p class="font-bold text-[#4A2C1D]">Admin IT</p>
-                                <p class="mt-0.5 text-[10px] leading-snug text-slate-500">Kendali penuh sistem, arsip, &amp; override.</p>
-                            </button>
-                        </div>
+                {{-- Step 1: Visual Role Selector (5 Role Terpisah) --}}
+                <div>
+                    <input type="hidden" name="role" :value="form.role">
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-[#7A523B]">1. Pilih Peran Akun (Role)</label>
+                    <div class="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5" x-show="!editMode || form.role === 'kwarda' || form.role === 'panitia'">
+                        <button type="button" @click="selectRole('kwarda')" class="cursor-pointer rounded-2xl border p-3 text-left transition" :class="form.role === 'kwarda' ? 'border-[#4A2C1D] bg-[#FAF8F5] ring-2 ring-[#4A2C1D]/20' : 'border-black/10 bg-white hover:border-[#D97706]'">
+                            <p class="font-semibold text-[#4A2C1D]">Kwarda Aceh</p>
+                            <p class="mt-0.5 text-[10px] leading-snug text-slate-500">Pengurus &amp; pemantau Kwarda.</p>
+                        </button>
+                        <button type="button" @click="selectRole('panitia')" class="cursor-pointer rounded-2xl border p-3 text-left transition" :class="form.role === 'panitia' ? 'border-[#B51F20] bg-[#FEF7F6] ring-2 ring-[#B51F20]/20' : 'border-black/10 bg-white hover:border-[#D97706]'">
+                            <p class="font-semibold text-[#B51F20]">Panitia LT-IV</p>
+                            <p class="mt-0.5 text-[10px] leading-snug text-slate-500">Pelaksana teknis &amp; verifikator.</p>
+                        </button>
+                        <button type="button" x-show="!editMode" @click="selectRole('juri')" class="cursor-pointer rounded-2xl border p-3 text-left transition" :class="form.role === 'juri' ? 'border-[#4A2C1D] bg-[#FAF8F5] ring-2 ring-[#4A2C1D]/20' : 'border-black/10 bg-white hover:border-[#D97706]'">
+                            <p class="font-semibold text-[#4A2C1D]">Dewan Juri</p>
+                            <p class="mt-0.5 text-[10px] leading-snug text-slate-500">Penilai lapangan multi-lomba.</p>
+                        </button>
+                        <button type="button" x-show="!editMode" @click="selectRole('kwarcab')" class="cursor-pointer rounded-2xl border p-3 text-left transition" :class="form.role === 'kwarcab' ? 'border-[#4A2C1D] bg-[#FAF8F5] ring-2 ring-[#4A2C1D]/20' : 'border-black/10 bg-white hover:border-[#D97706]'">
+                            <p class="font-semibold text-[#4A2C1D]">Kwarcab</p>
+                            <p class="mt-0.5 text-[10px] leading-snug text-slate-500">Operator 23 cabang (Pa &amp; Pi).</p>
+                        </button>
+                        <button type="button" x-show="!editMode" @click="selectRole('admin_it')" class="cursor-pointer rounded-2xl border p-3 text-left transition" :class="form.role === 'admin_it' ? 'border-[#4A2C1D] bg-[#FAF8F5] ring-2 ring-[#4A2C1D]/20' : 'border-black/10 bg-white hover:border-[#D97706]'">
+                            <p class="font-semibold text-[#4A2C1D]">Admin IT</p>
+                            <p class="mt-0.5 text-[10px] leading-snug text-slate-500">Kendali penuh sistem &amp; arsip.</p>
+                        </button>
                     </div>
-                </template>
+                </div>
 
                 {{-- Step 2: Identitas & Kredensial --}}
                 <div class="rounded-2xl border border-black/[0.08] bg-[#FCFBF9] p-4">
@@ -395,17 +405,9 @@
                                 <span>Wajib ganti kata sandi saat login pertama</span>
                             </label>
                         </div>
-                        <div class="sm:col-span-2" x-show="form.role === 'kwarda_panitia'">
-                            <label class="block font-bold text-slate-700">Afiliasi Panitia / Kwarda</label>
-                            <select name="committee_type" x-model="form.committee_type" class="mt-1 h-10 w-full rounded-xl border border-black/15 bg-white px-3 font-semibold text-[#1E293B]">
-                                <option value="kwarda">Kwarda</option>
-                                <option value="panitia">Panitia</option>
-                                <option value="kwarda_panitia">Kwarda &amp; Panitia (Keduanya)</option>
-                            </select>
-                        </div>
-                        <div class="sm:col-span-2" x-show="form.role === 'kwarda_panitia' || form.role === 'admin_it'">
-                            <label class="block font-bold text-slate-700">Penugasan Pos Hari-H (Opsional)</label>
-                            <input name="assigned_post" x-model="form.assigned_post" placeholder="mis. Posko Utama Pidie / Pos Kesehatan & Kedatangan / Lapangan Upacara" class="mt-1 h-10 w-full rounded-xl border border-black/15 bg-white px-3 font-semibold text-[#1E293B]">
+                        <div class="sm:col-span-2" x-show="form.role === 'kwarda' || form.role === 'panitia' || form.role === 'admin_it'">
+                            <label class="block font-semibold text-slate-700">Penugasan Pos Hari-H (Opsional)</label>
+                            <input name="assigned_post" x-model="form.assigned_post" placeholder="mis. Posko Utama Pidie / Lapangan Upacara" class="mt-1 h-10 w-full rounded-xl border border-black/15 bg-white px-3 font-medium text-[#1E293B]">
                         </div>
                     </div>
                 </div>
@@ -436,25 +438,25 @@
                     </div>
                 </template>
 
-                {{-- Step 3: Matriks Hak Akses Modul + Preset Tugas Cepat (Khusus Petugas Kwarda) --}}
-                <template x-if="form.role === 'kwarda_panitia'">
+                {{-- Step 3: Matriks Hak Akses Modul + Preset Tugas Cepat (Kwarda / Panitia) --}}
+                <template x-if="form.role === 'kwarda' || form.role === 'panitia'">
                     <div class="rounded-2xl border border-black/[0.08] bg-[#FAF8F5] p-4">
                         <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
                             <div>
-                                <p class="font-bold text-[#4A2C1D]">Hak Akses Modul Kwarda</p>
+                                <p class="font-semibold text-[#4A2C1D]" x-text="'Hak Akses Modul ' + (form.role === 'kwarda' ? 'Kwarda' : 'Panitia')"></p>
                                 <p class="text-[11px] text-slate-500">Pilih preset tugas atau centang manual izin akses modul untuk akun ini.</p>
                             </div>
-                            <span class="inline-flex w-fit rounded-full bg-[#4A2C1D] px-3 py-1 text-[10px] font-bold text-[#FCD34D]" x-text="form.permissions.length + ' / {{ count($permissionCatalog) }} Modul Aktif'"></span>
+                            <span class="inline-flex w-fit rounded-full bg-[#4A2C1D] px-3 py-1 text-[10px] font-semibold text-[#FCD34D]" x-text="form.permissions.length + ' / {{ count($permissionCatalog) }} Modul Aktif'"></span>
                         </div>
 
                         <div class="mt-3 flex flex-wrap gap-1.5">
-                            <button type="button" @click="applyPreset('verifikasi')" class="rounded-full border border-black/10 bg-white px-3 py-1 text-[10px] font-bold text-[#4A2C1D] hover:bg-[#4A2C1D] hover:text-white">Verifikasi Online</button>
-                            <button type="button" @click="applyPreset('lapangan')" class="rounded-full border border-black/10 bg-white px-3 py-1 text-[10px] font-bold text-[#4A2C1D] hover:bg-[#4A2C1D] hover:text-white">Lapangan Hari-H</button>
-                            <button type="button" @click="applyPreset('rundown')" class="rounded-full border border-black/10 bg-white px-3 py-1 text-[10px] font-bold text-[#B45309] hover:bg-[#4A2C1D] hover:text-[#FCD34D]">Penanggung Jawab Rundown</button>
-                            <button type="button" @click="applyPreset('koordinator')" class="rounded-full border border-black/10 bg-white px-3 py-1 text-[10px] font-bold text-[#4A2C1D] hover:bg-[#4A2C1D] hover:text-white">Koordinator Lomba &amp; Juri</button>
-                            <button type="button" @click="applyPreset('hakim')" class="rounded-full border border-black/10 bg-white px-3 py-1 text-[10px] font-bold text-[#15803D] hover:bg-[#15803D] hover:text-white">Dewan Hakim (Lihat Nama Juri)</button>
-                            <button type="button" @click="applyPreset('all')" class="rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-[10px] font-bold text-[#92400E] hover:bg-[#F59E0B] hover:text-[#24130A]">Semua Akses</button>
-                            <button type="button" @click="applyPreset('readonly')" class="rounded-full border border-black/10 bg-white px-3 py-1 text-[10px] font-bold text-slate-600 hover:bg-slate-200">Hanya Lihat</button>
+                            <button type="button" @click="applyPreset('verifikasi')" class="cursor-pointer rounded-full border border-black/10 bg-white px-3 py-1 text-[10px] font-semibold text-[#4A2C1D] hover:bg-[#4A2C1D] hover:text-white">Verifikasi Online</button>
+                            <button type="button" @click="applyPreset('lapangan')" class="cursor-pointer rounded-full border border-black/10 bg-white px-3 py-1 text-[10px] font-semibold text-[#4A2C1D] hover:bg-[#4A2C1D] hover:text-white">Lapangan Hari-H</button>
+                            <button type="button" @click="applyPreset('rundown')" class="cursor-pointer rounded-full border border-black/10 bg-white px-3 py-1 text-[10px] font-semibold text-[#B45309] hover:bg-[#4A2C1D] hover:text-[#FCD34D]">Penanggung Jawab Rundown</button>
+                            <button type="button" @click="applyPreset('koordinator')" class="cursor-pointer rounded-full border border-black/10 bg-white px-3 py-1 text-[10px] font-semibold text-[#4A2C1D] hover:bg-[#4A2C1D] hover:text-white">Koordinator Lomba &amp; Juri</button>
+                            <button type="button" @click="applyPreset('hakim')" class="cursor-pointer rounded-full border border-black/10 bg-white px-3 py-1 text-[10px] font-semibold text-[#15803D] hover:bg-[#15803D] hover:text-white">Dewan Hakim (Lihat Nama Juri)</button>
+                            <button type="button" @click="applyPreset('all')" class="cursor-pointer rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-[10px] font-semibold text-[#92400E] hover:bg-[#F59E0B] hover:text-[#24130A]">Semua Akses</button>
+                            <button type="button" @click="applyPreset('readonly')" class="cursor-pointer rounded-full border border-black/10 bg-white px-3 py-1 text-[10px] font-semibold text-slate-600 hover:bg-slate-200">Hanya Lihat</button>
                         </div>
 
                         <div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -509,6 +511,7 @@
             search: '',
             statusFilter: 'all',
             kwardaUsers: @json($kwardaUsers),
+            panitiaUsers: @json($panitiaUsers),
             judgeUsers: @json($judgeUsers),
             kwarcabAccounts: @json($kwarcabAccounts),
 
@@ -517,7 +520,7 @@
             showModalPass: false,
             form: {
                 id: null,
-                role: 'kwarda_panitia',
+                role: 'kwarda',
                 name: '',
                 email: '',
                 identity_number: '',
@@ -546,6 +549,15 @@
                 });
             },
 
+            get filteredPanitia() {
+                const q = this.search.trim().toLowerCase();
+                return this.panitiaUsers.filter((u) => {
+                    if (!this.matchesStatus(!!u.is_active)) return false;
+                    if (!q) return true;
+                    return (u.name || '').toLowerCase().includes(q) || (u.email || '').toLowerCase().includes(q) || (u.position || '').toLowerCase().includes(q);
+                });
+            },
+
             get filteredJudges() {
                 const q = this.search.trim().toLowerCase();
                 return this.judgeUsers.filter((j) => {
@@ -567,7 +579,7 @@
 
             selectRole(role) {
                 this.form.role = role;
-                if (role === 'kwarda_panitia' && this.form.permissions.length === 0) {
+                if ((role === 'kwarda' || role === 'panitia') && this.form.permissions.length === 0) {
                     this.form.permissions = ['kelola_administrasi'];
                 }
             },
@@ -575,10 +587,10 @@
             applyPreset(preset) {
                 const map = {
                     verifikasi: ['kelola_administrasi', 'kelola_pendaftaran', 'kelola_publikasi'],
-                    lapangan: ['kelola_administrasi', 'kelola_operasional'],
+                    lapangan: ['kelola_administrasi'],
                     rundown: ['kelola_jadwal'],
-                    koordinator: ['kelola_lomba', 'kelola_juri', 'kelola_jadwal', 'kelola_operasional', 'lihat_penilaian_juri'],
-                    hakim: ['kelola_operasional', 'lihat_penilaian_juri'],
+                    koordinator: ['kelola_lomba', 'kelola_juri', 'kelola_jadwal', 'lihat_penilaian_juri'],
+                    hakim: ['lihat_penilaian_juri'],
                     all: [...allPermKeys],
                     readonly: [],
                 };
@@ -598,7 +610,7 @@
             openCreateUser() {
                 this.editMode = false;
                 this.showModalPass = false;
-                const defaultRole = this.tab === 'juri' ? 'juri' : (this.tab === 'kwarcab' ? 'kwarcab' : (this.tab === 'admin' ? 'admin_it' : 'kwarda_panitia'));
+                const defaultRole = this.tab === 'juri' ? 'juri' : (this.tab === 'kwarcab' ? 'kwarcab' : (this.tab === 'admin' ? 'admin_it' : (this.tab === 'panitia' ? 'panitia' : 'kwarda')));
                 this.form = {
                     id: null,
                     role: defaultRole,
@@ -607,12 +619,11 @@
                     identity_number: '',
                     phone: '',
                     position: '',
-                    committee_type: 'panitia',
                     assigned_post: '',
                     password: '',
                     kwarcab_id: '',
                     competition_id: '',
-                    permissions: defaultRole === 'kwarda_panitia' ? ['kelola_administrasi'] : [],
+                    permissions: (defaultRole === 'kwarda' || defaultRole === 'panitia') ? ['kelola_administrasi'] : [],
                     is_active: true,
                 };
                 this.userModalOpen = true;

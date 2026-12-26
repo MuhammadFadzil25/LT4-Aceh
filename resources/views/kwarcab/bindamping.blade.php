@@ -31,7 +31,7 @@
         <div class="px-4 py-5 sm:px-7 sm:py-6">
             <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
                 <div class="min-w-0">
-                    <h2 class="font-[Nunito] text-xl font-black leading-tight tracking-tight text-white sm:text-[1.95rem]">
+                    <h2 class="font-display text-xl font-bold leading-tight tracking-tight text-white sm:text-[1.95rem]">
                         Data Pembina Pendamping
                     </h2>
                     <p class="mt-1.5 text-sm font-medium text-amber-100/90">
@@ -62,12 +62,11 @@
                             : 'border-white/25 bg-[#2B170D]/90 text-amber-50 hover:border-[#FCD34D]/60 hover:bg-[#3F2315]'"
                     >
                         <div class="min-w-0">
-                            <p class="text-sm font-extrabold leading-tight sm:text-base" :class="activeTab === 'putra' ? 'text-[#24130A]' : 'text-white'">Bindamping Putra</p>
-                            <p class="mt-0.5 text-[11px] font-semibold sm:text-xs" :class="activeTab === 'putra' ? 'text-[#24130A]/80' : 'text-amber-200/85'">
+                            <p class="text-sm font-semibold leading-tight sm:text-base" :class="activeTab === 'putra' ? 'text-[#24130A]' : 'text-white'">Bindamping Putra</p>
+                            <p class="mt-0.5 text-[11px] font-medium sm:text-xs" :class="activeTab === 'putra' ? 'text-[#24130A]/80' : 'text-amber-200/85'">
                                 {{ (int) ($putraData['advisor_summary']['uploaded'] ?? 0) }}/{{ (int) ($putraData['advisor_summary']['total'] ?? 4) }} berkas
                             </p>
                         </div>
-                        <span class="shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider sm:px-3 sm:py-1" :class="activeTab === 'putra' ? 'bg-[#24130A] text-[#FCD34D]' : 'bg-white/15 text-[#FCD34D]'" x-text="activeTab === 'putra' ? 'AKTIF' : 'PILIH'"></span>
                     </button>
 
                     <button
@@ -79,12 +78,11 @@
                             : 'border-white/25 bg-[#2B170D]/90 text-amber-50 hover:border-[#FCD34D]/60 hover:bg-[#3F2315]'"
                     >
                         <div class="min-w-0">
-                            <p class="text-sm font-extrabold leading-tight sm:text-base" :class="activeTab === 'putri' ? 'text-[#4A2C1D]' : 'text-white'">Bindamping Putri</p>
-                            <p class="mt-0.5 text-[11px] font-semibold sm:text-xs" :class="activeTab === 'putri' ? 'text-slate-600' : 'text-amber-200/85'">
+                            <p class="text-sm font-semibold leading-tight sm:text-base" :class="activeTab === 'putri' ? 'text-[#4A2C1D]' : 'text-white'">Bindamping Putri</p>
+                            <p class="mt-0.5 text-[11px] font-medium sm:text-xs" :class="activeTab === 'putri' ? 'text-slate-600' : 'text-amber-200/85'">
                                 {{ (int) ($putriData['advisor_summary']['uploaded'] ?? 0) }}/{{ (int) ($putriData['advisor_summary']['total'] ?? 4) }} berkas
                             </p>
                         </div>
-                        <span class="shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider sm:px-3 sm:py-1" :class="activeTab === 'putri' ? 'bg-[#B51F20] text-white' : 'bg-white/15 text-[#FCD34D]'" x-text="activeTab === 'putri' ? 'AKTIF' : 'PILIH'"></span>
                     </button>
                 </div>
             </div>

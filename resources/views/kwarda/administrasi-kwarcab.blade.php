@@ -33,7 +33,9 @@
 <div x-data="kwardaKwarcabDetail()" class="space-y-5">
 
     {{-- SECTION 1: HERO RINGKAS SCOUT BROWN + 2 TAB REGU --}}
-    <section class="overflow-hidden rounded-[24px] border border-black/[0.08] bg-gradient-to-br from-[#3B2114] via-[#4A2C1D] to-[#24130A] px-5 py-4 text-white shadow-[0_16px_40px_-24px_rgba(36,19,10,0.45)] sm:px-6 sm:py-5">
+    <section class="overflow-hidden rounded-[24px] border border-black/[0.08] bg-gradient-to-br from-[#3B2114] via-[#4A2C1D] to-[#24130A] text-white shadow-[0_16px_40px_-24px_rgba(36,19,10,0.45)]">
+        <div class="h-[3px] w-full" style="background: linear-gradient(90deg, #4A2C1D 0%, #B51F20 35%, #F59E0B 70%, #15803D 100%);"></div>
+        <div class="px-5 py-4 sm:px-6 sm:py-5">
         <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
             <div class="min-w-0">
                 <div class="flex items-center gap-2.5">
@@ -42,7 +44,7 @@
                         <i data-lucide="arrow-left" class="h-4 w-4"></i>
                     </a>
                     <div class="min-w-0">
-                        <h2 class="truncate font-[Nunito] text-2xl font-black tracking-tight text-white sm:text-[1.75rem]">
+                        <h2 class="truncate font-display text-2xl font-bold tracking-tight text-white sm:text-[1.75rem]">
                             {{ $kwarcabTitle }}
                         </h2>
                         <p class="truncate text-xs font-medium text-amber-100/80">
@@ -242,7 +244,7 @@
                 <div class="flex shrink-0 items-center justify-between gap-3 border-b border-[#E7DDD3] bg-white px-5 py-3.5 sm:px-6">
                     <div>
                         <p class="text-[11px] font-bold uppercase tracking-wider text-[#7A523B]" x-text="@js($kwarcabTitle) + (documentGroup !== 'kwarcab' ? ' · Regu ' + (activeTab === 'putra' ? 'Putra' : 'Putri') : '')"></p>
-                        <h3 :id="documentGroup === 'bindamping' ? 'advisor-dialog-title' : 'documents-dialog-title'" class="font-[Nunito] text-lg font-extrabold tracking-tight text-[#3B2114] sm:text-xl"
+                        <h3 :id="documentGroup === 'bindamping' ? 'advisor-dialog-title' : 'documents-dialog-title'" class="font-display text-lg font-bold tracking-tight text-[#3B2114] sm:text-xl"
                             x-text="documentGroup === 'kwarcab' ? 'Dokumen Pendukung Kwarcab' : (documentGroup === 'bindamping' ? 'Identitas & Berkas Bindamping' : 'Dokumen Pendamping Pelengkap Regu')"></h3>
                     </div>
                     <div class="flex items-center gap-2.5">
@@ -277,7 +279,7 @@
                                     </button>
                                     <div class="min-w-0 flex-1">
                                         <div class="flex flex-wrap items-center gap-2">
-                                            <h4 class="font-[Nunito] text-xl font-extrabold text-[#3B2114] sm:text-2xl">{{ $advisor->full_name }}</h4>
+                                            <h4 class="font-display text-xl font-bold text-[#3B2114] sm:text-2xl">{{ $advisor->full_name }}</h4>
                                             <span class="rounded-full bg-[#FAF8F5] px-2.5 py-0.5 text-[11px] font-bold text-[#7A523B] ring-1 ring-[#E7DDD3]">Bindamping {{ ucfirst($genderKey) }}</span>
                                         </div>
                                         <p class="mt-0.5 text-xs font-medium text-slate-500">{{ $teamData['model']->school_name ?: 'Asal sekolah belum diisi' }}</p>
@@ -533,7 +535,7 @@
                                         <div class="flex shrink-0 items-center justify-between gap-3 border-b border-[#E7DDD3] bg-white px-5 py-3.5 sm:px-6">
                                             <div>
                                                 <p class="text-[11px] font-bold uppercase tracking-wider text-[#7A523B]">{{ $kwarcabTitle }} · Regu {{ ucfirst($genderKey) }}</p>
-                                                <h3 id="participant-title-{{ $p->id }}" class="font-[Nunito] text-lg font-extrabold tracking-tight text-[#3B2114] sm:text-xl">Identitas Siswa</h3>
+                                                <h3 id="participant-title-{{ $p->id }}" class="font-display text-lg font-bold tracking-tight text-[#3B2114] sm:text-xl">Identitas Siswa</h3>
                                             </div>
                                             <div class="flex items-center gap-1.5">
                                                 <button type="button" @click="navigateParticipant(-1)" :disabled="!canNavigateParticipant(-1)"
@@ -573,7 +575,7 @@
 
                                                     <div class="min-w-0 flex-1">
                                                         <div class="flex flex-wrap items-center gap-2">
-                                                            <h4 class="font-[Nunito] text-xl font-extrabold text-[#3B2114] sm:text-2xl">{{ $p->full_name }}</h4>
+                                                            <h4 class="font-display text-xl font-bold text-[#3B2114] sm:text-2xl">{{ $p->full_name }}</h4>
                                                             <span class="rounded-full bg-[#F5EFE7] px-2.5 py-0.5 text-[11px] font-bold text-[#704A33]">{{ $row['position_label'] }}</span>
                                                             @if ($p->is_emergency_replacement)
                                                                 <span class="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-[#B45309]">Pengganti Hari-H</span>

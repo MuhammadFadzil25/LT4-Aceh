@@ -29,7 +29,9 @@ class LogArsipService
         $mapLog = function (ActivityLog $log): array {
             $roleText = match ($log->role) {
                 'admin_it' => 'Admin IT',
-                'kwarda_panitia' => 'Kwarda',
+                'kwarda' => 'Kwarda',
+                'panitia' => 'Panitia',
+                'kwarda_panitia' => 'Kwarda & Panitia',
                 'kwarcab' => 'Kwarcab',
                 'juri' => 'Dewan Juri',
                 default => ucfirst((string) ($log->role ?? 'sistem')),
@@ -53,7 +55,8 @@ class LogArsipService
             'logsError' => ActivityLog::with('user')->where('status', 'error')->orderByDesc('created_at')->orderByDesc('id')->limit(150)->get()->map($mapLog)->values(),
             'roleCounts' => [
                 'admin_it' => ActivityLog::where('role', 'admin_it')->count(),
-                'kwarda_panitia' => ActivityLog::where('role', 'kwarda_panitia')->count(),
+                'kwarda' => ActivityLog::whereIn('role', ['kwarda', 'kwarda_panitia'])->count(),
+                'panitia' => ActivityLog::where('role', 'panitia')->count(),
                 'kwarcab' => ActivityLog::where('role', 'kwarcab')->count(),
                 'juri' => ActivityLog::where('role', 'juri')->count(),
             ],

@@ -351,7 +351,8 @@ class DashboardKwardaController extends Controller
                 'id' => $log->id,
                 'name' => $log->user?->name ?? 'Sistem',
                 'role' => match ($log->role) {
-                    'kwarda_panitia' => 'Panitia',
+                    'kwarda' => 'Kwarda',
+                    'panitia', 'kwarda_panitia' => 'Panitia',
                     'juri' => 'Juri',
                     'kwarcab' => 'Kwarcab',
                     'admin_it' => 'Admin IT',

@@ -19,7 +19,7 @@
     </title>
 
     <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700,800,900|nunito:600,700,800,900&display=swap" rel="stylesheet">
+    <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700|plus-jakarta-sans:600,700&display=swap" rel="stylesheet">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('styles')
@@ -31,6 +31,7 @@
     @php
         $user = auth()->user();
         $role = $user?->effectiveRole() ?? 'kwarcab';
+        $isStaffRole = in_array($role, ['kwarda', 'panitia', 'kwarda_panitia'], true);
         $roleLabel = $user?->roleLabel($role) ?? 'Pengguna LT4';
 
         $dashboardRouteName = $user?->dashboardRouteName() ?? 'dashboard';
@@ -80,8 +81,8 @@
 
         $navBase = 'group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-semibold transition-all duration-200';
         $navInactive = 'text-slate-600 hover:bg-[#FAF8F5] hover:text-[#4A2C1D]';
-        $navActive = 'bg-[#F5EFE9] text-[#4A2C1D] font-bold';
-        $sectionLabel = 'px-3 pb-2 pt-5 text-[10px] font-extrabold uppercase tracking-[0.14em] text-slate-400';
+        $navActive = 'bg-[#F5EFE9] text-[#4A2C1D] font-semibold';
+        $sectionLabel = 'px-3 pb-2 pt-5 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400';
         $iconBase = 'h-[18px] w-[18px] shrink-0 transition-colors duration-200';
         $iconInactive = 'text-slate-400 group-hover:text-[#4A2C1D]';
         $iconActive = 'text-[#4A2C1D]';
@@ -102,10 +103,10 @@
             <a href="{{ route($dashboardRouteName) }}" class="flex min-w-0 items-center gap-2.5">
                 <img src="{{ asset('images/logos/logo-kwarda-aceh.png') }}" alt="Logo Kwarda Aceh" class="h-11 w-11 shrink-0 object-contain">
                 <div class="min-w-0">
-                    <h1 class="font-[Nunito] text-[24px] font-black leading-none tracking-[-1px]">
+                    <h1 class="font-display text-[22px] font-bold leading-none tracking-tight">
                         <span class="text-[#4A2C1D]">LT4</span><span class="text-[#D97706]">Aceh</span>
                     </h1>
-                    <p class="ml-0.5 mt-1 truncate text-[10px] font-extrabold uppercase tracking-[0.11em] text-slate-500">
+                    <p class="ml-0.5 mt-1 truncate text-[10px] font-medium text-slate-500">
                         Seulawah Scout Camp · Pidie
                     </p>
                 </div>
@@ -117,8 +118,7 @@
         </div>
 
         {{-- Navigasi Terisolasi per Role (Tanpa Akses Cepat Publik) --}}
-        <nav class="flex-1 overflow-y-auto px-4 pb-5 pt-3">
-            <p class="{{ $sectionLabel }} pt-2">Menu Utama</p>
+        <nav class="flex-1 overflow-y-auto px-4 pb-5 pt-4">
             <div class="space-y-1">
                 <a href="{{ route($dashboardRouteName) }}"
                     @if ($dashboardActive) aria-current="page" @endif
@@ -127,7 +127,7 @@
                         <span class="absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-[#4A2C1D]"></span>
                     @endif
                     <i data-lucide="layout-dashboard" class="{{ $iconBase }} {{ $dashboardActive ? $iconActive : $iconInactive }}"></i>
-                    <span>{{ $role === 'admin_it' ? 'Dashboard Admin IT' : ($role === 'kwarda_panitia' ? 'Ringkasan Kwarda' : ($role === 'kwarcab' ? 'Dashboard Kwarcab' : 'Dashboard Dewan Juri')) }}</span>
+                    <span>{{ $role === 'admin_it' ? 'Dashboard Admin IT' : ($role === 'kwarda' ? 'Dashboard Kwarda' : ($role === 'panitia' ? 'Dashboard Panitia' : ($role === 'kwarda_panitia' ? 'Ringkasan Kwarda' : ($role === 'kwarcab' ? 'Dashboard Kwarcab' : 'Dashboard Dewan Juri')))) }}</span>
                 </a>
             </div>
 
@@ -236,7 +236,7 @@
                         <span>Arsip &amp; Pemulihan</span>
                     </a>
                 </div>
-            @elseif ($role === 'kwarda_panitia')
+            @elseif ($isStaffRole)
                 <div class="mt-1 space-y-1">
                     <a href="{{ route('kwarda.administrasi') }}"
                         @if ($adminActive) aria-current="page" @endif
@@ -300,16 +300,6 @@
                         </a>
                     @endif
 
-                    <a href="{{ route('kwarda.monitoring.index') }}"
-                        @if ($monitoringActive) aria-current="page" @endif
-                        class="{{ $navBase }} {{ $monitoringActive ? $navActive : $navInactive }}">
-                        @if ($monitoringActive)
-                            <span class="absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-[#4A2C1D]"></span>
-                        @endif
-                        <i data-lucide="activity" class="{{ $iconBase }} {{ $monitoringActive ? $iconActive : $iconInactive }}"></i>
-                        <span>Operasional Hari-H</span>
-                    </a>
-
                     <a href="{{ route('kwarda.petugas.index') }}"
                         @if ($petugasActive) aria-current="page" @endif
                         class="{{ $navBase }} {{ $petugasActive ? $navActive : $navInactive }}">
@@ -317,7 +307,7 @@
                             <span class="absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-[#4A2C1D]"></span>
                         @endif
                         <i data-lucide="shield-check" class="{{ $iconBase }} {{ $petugasActive ? $iconActive : $iconInactive }}"></i>
-                        <span>Panitia</span>
+                        <span>Kwarda &amp; Panitia</span>
                     </a>
 
                     <a href="{{ route('kwarda.publikasi.index') }}"
@@ -473,10 +463,10 @@
                     </button>
 
                     <div class="min-w-0">
-                        <p class="truncate text-[11px] font-semibold text-[#7A523B] sm:text-xs">
+                        <p class="truncate text-[11px] font-medium text-[#7A523B] sm:text-xs">
                             LT4 Aceh · {{ $roleLabel }}
                         </p>
-                        <h1 class="truncate text-sm font-extrabold tracking-tight text-gray-900 sm:text-base lg:text-xl">
+                        <h1 class="truncate font-display text-sm font-bold tracking-tight text-[#2E1A0F] sm:text-base lg:text-lg">
                             @yield('page-heading', 'Dashboard')
                         </h1>
                     </div>
@@ -485,7 +475,7 @@
                 {{-- Informasi Pengguna (Klik menuju Profil) --}}
                 <a href="{{ route('profile.edit') }}" class="flex shrink-0 items-center gap-3 rounded-2xl border border-black/[0.06] bg-[#FAF8F5] px-3 py-1.5 transition hover:border-[#D97706]/40 hover:bg-white">
                     <div class="hidden text-right sm:block">
-                        <p class="max-w-[210px] truncate text-xs font-extrabold text-gray-900">
+                        <p class="max-w-[210px] truncate text-xs font-semibold text-gray-900">
                             {{ $user?->name ?? 'Pengguna LT4' }}
                         </p>
                         <p class="max-w-[210px] truncate text-[11px] font-medium text-slate-500">
@@ -493,7 +483,7 @@
                         </p>
                     </div>
 
-                    <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-[#4A2C1D] text-xs font-extrabold text-[#FCD34D]">
+                    <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-[#4A2C1D] text-xs font-bold text-[#FCD34D]">
                         {{ $initials }}
                     </div>
                 </a>

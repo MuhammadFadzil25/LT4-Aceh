@@ -7,50 +7,47 @@
 @php
     $canManagePendaftaran = auth()->user()?->hasKwardaPermission('kelola_pendaftaran') ?? false;
     $activeTemplateCount = $templates->where('is_active', true)->count();
-    $pendingAppealsCount = $appeals->where('status', 'menunggu')->count();
 @endphp
 <div x-data="{ tplModalOpen: false }" class="space-y-6">
 
-    {{-- HERO TERINTEGRASI + 4 KPI --}}
-    <section class="overflow-hidden rounded-[24px] border border-black/[0.08] bg-gradient-to-r from-[#3B2114] via-[#4A2C1D] to-[#24130A] px-5 py-4 text-white shadow-[0_18px_42px_-26px_rgba(36,19,10,0.35)] sm:px-6 sm:py-5">
+    {{-- HERO TERINTEGRASI + 3 KPI --}}
+    <section class="overflow-hidden rounded-[24px] border border-black/[0.08] bg-gradient-to-br from-[#3B2114] via-[#4A2C1D] to-[#24130A] text-white shadow-[0_18px_42px_-26px_rgba(36,19,10,0.35)]">
+        <div class="h-[3px] w-full" style="background: linear-gradient(90deg, #4A2C1D 0%, #B51F20 35%, #F59E0B 70%, #15803D 100%);"></div>
+        <div class="px-5 py-4 sm:px-6 sm:py-5">
         <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
             <div class="max-w-2xl">
-                <h2 class="font-[Nunito] text-2xl font-black text-white sm:text-[1.75rem]">
+                <h2 class="font-display text-2xl font-bold text-white sm:text-[1.75rem]">
                     Manajemen Pendaftaran &amp; Template
                 </h2>
-                <p class="mt-0.5 text-xs font-medium text-amber-100/80">
+                <p class="mt-0.5 text-xs font-normal text-amber-100/80">
                     Periode otomatis: {{ $window['period_label'] }} · Syarat usia {{ $activeEvent->min_age_years ?? 11 }}–{{ $activeEvent->max_age_years ?? 15 }} tahun.
                 </p>
             </div>
 
             @if ($canManagePendaftaran)
-                <button type="button" @click="tplModalOpen = true" class="inline-flex h-10 w-fit shrink-0 items-center rounded-xl bg-[#F59E0B] px-5 text-xs font-bold text-[#24130A] shadow-md transition hover:bg-[#FCD34D]">
+                <button type="button" @click="tplModalOpen = true" class="inline-flex h-10 w-fit shrink-0 cursor-pointer items-center rounded-xl bg-[#F59E0B] px-5 text-xs font-semibold text-[#24130A] shadow-md transition hover:bg-[#FCD34D]">
                     Unggah Template
                 </button>
             @endif
         </div>
 
-        <div class="mt-4 grid grid-cols-2 gap-2.5 border-t border-white/10 pt-3.5 lg:grid-cols-4">
+        <div class="mt-4 grid grid-cols-1 gap-2.5 border-t border-white/10 pt-3.5 sm:grid-cols-3">
             <div class="rounded-2xl border border-white/15 bg-white/[0.08] px-3.5 py-2.5 backdrop-blur-md">
-                <p class="text-[11px] font-bold text-amber-100/80">Status Pendaftaran</p>
-                <p class="mt-0.5 text-lg font-extrabold leading-tight {{ $window['open'] ? 'text-emerald-300' : 'text-red-300' }}">{{ $window['open'] ? 'Dibuka' : 'Ditutup' }}</p>
-                <p class="mt-0.5 text-[11px] font-medium text-amber-100/70">Otomatis sistem WIB</p>
+                <p class="text-[11px] font-medium text-amber-100/80">Status Pendaftaran</p>
+                <p class="mt-0.5 font-display text-lg font-bold leading-tight {{ $window['open'] ? 'text-emerald-300' : 'text-red-300' }}">{{ $window['open'] ? 'Dibuka' : 'Ditutup' }}</p>
+                <p class="mt-0.5 text-[11px] font-normal text-amber-100/70">Berdasarkan waktu server WIB</p>
             </div>
             <div class="rounded-2xl border border-white/15 bg-white/[0.08] px-3.5 py-2.5 backdrop-blur-md">
-                <p class="text-[11px] font-bold text-amber-100/80">Template Aktif</p>
-                <p class="mt-0.5 text-2xl font-extrabold leading-tight tabular-nums text-white">{{ $activeTemplateCount }} <span class="text-xs font-semibold text-amber-100/55">/ {{ $templates->count() }}</span></p>
-                <p class="mt-0.5 text-[11px] font-medium text-amber-100/70">Tampil di Kwarcab &amp; publik</p>
+                <p class="text-[11px] font-medium text-amber-100/80">Template Aktif</p>
+                <p class="mt-0.5 font-display text-2xl font-bold leading-tight tabular-nums text-white">{{ $activeTemplateCount }} <span class="text-xs font-normal text-amber-100/55">/ {{ $templates->count() }}</span></p>
+                <p class="mt-0.5 text-[11px] font-normal text-amber-100/70">Tampil di Kwarcab &amp; publik</p>
             </div>
             <div class="rounded-2xl border border-white/15 bg-white/[0.08] px-3.5 py-2.5 backdrop-blur-md">
-                <p class="text-[11px] font-bold text-amber-100/80">Sanggahan Menunggu</p>
-                <p class="mt-0.5 text-2xl font-extrabold leading-tight tabular-nums text-[#FCD34D]">{{ $pendingAppealsCount }}</p>
-                <p class="mt-0.5 text-[11px] font-medium text-amber-100/70">Dari {{ $appeals->count() }} pengajuan</p>
+                <p class="text-[11px] font-medium text-amber-100/80">Rentang Usia</p>
+                <p class="mt-0.5 font-display text-2xl font-bold leading-tight tabular-nums text-[#FCD34D]">{{ $activeEvent->min_age_years ?? 11 }}–{{ $activeEvent->max_age_years ?? 15 }}</p>
+                <p class="mt-0.5 text-[11px] font-normal text-amber-100/70">Tahun penggalang aktif</p>
             </div>
-            <div class="rounded-2xl border border-white/15 bg-white/[0.08] px-3.5 py-2.5 backdrop-blur-md">
-                <p class="text-[11px] font-bold text-amber-100/80">Rentang Usia</p>
-                <p class="mt-0.5 text-2xl font-extrabold leading-tight tabular-nums text-white">{{ $activeEvent->min_age_years ?? 11 }}–{{ $activeEvent->max_age_years ?? 15 }}</p>
-                <p class="mt-0.5 text-[11px] font-medium text-amber-100/70">Tahun (otomatis)</p>
-            </div>
+        </div>
         </div>
     </section>
 
@@ -131,55 +128,6 @@
             </div>
         </section>
     </div>
-
-    {{-- ANTREAN SANGGAHAN RESMI DARI 23 KWARCAB --}}
-    <section class="overflow-hidden rounded-[26px] border border-black/[0.08] bg-white shadow-xs">
-        <div class="border-b border-black/[0.06] bg-[#FAF8F5] px-5 py-3.5 sm:px-6">
-            <h3 class="text-sm font-extrabold text-[#4A2C1D] sm:text-base">Pengajuan Sanggahan Kwarcab ({{ $appeals->count() }})</h3>
-        </div>
-
-        <div class="divide-y divide-black/[0.05]">
-            @forelse ($appeals as $appeal)
-                <div class="flex flex-col justify-between gap-3 px-5 py-3.5 text-xs sm:flex-row sm:items-center sm:px-6">
-                    <div>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <span class="text-sm font-bold text-[#4A2C1D]">
-                                Kwarcab {{ preg_replace('/^(Kota|Kab\.)\s+/u', '', $appeal->team?->kwarcab?->name ?? '-') }} · Regu {{ ucfirst($appeal->team?->gender ?? '-') }}
-                            </span>
-                            <span class="rounded-full px-2 py-0.5 text-[10px] font-bold {{ $appeal->status === 'disetujui' ? 'bg-emerald-50 text-[#15803D]' : ($appeal->status === 'ditolak' ? 'bg-red-50 text-red-700' : 'bg-amber-50 text-[#B45309]') }}">
-                                {{ ucfirst($appeal->status) }}
-                            </span>
-                        </div>
-                        <p class="mt-0.5 font-semibold text-[#1E293B]">{{ $appeal->reason }}</p>
-                        <p class="mt-0.5 text-[11px] text-slate-500">
-                            Diajukan {{ $appeal->requester?->name }} · {{ $appeal->created_at?->diffForHumans() }}
-                            @if ($appeal->reviewer)
-                                · Diproses {{ $appeal->reviewer->name }}
-                            @endif
-                        </p>
-                    </div>
-
-                    @if ($canManagePendaftaran && $appeal->status === 'menunggu')
-                        <div class="flex shrink-0 items-center gap-2">
-                            <form method="POST" action="{{ route('kwarda.pendaftaran.sanggahan.resolve', $appeal) }}" @submit.prevent="lt4ConfirmSubmit($event, { title: 'Setujui & Buka Kunci Regu?', text: 'Kwarcab dapat memperbarui data siswa setelah sanggahan disetujui.', confirmText: 'Ya, Setujui' })">
-                                @csrf
-                                <input type="hidden" name="decision" value="disetujui">
-                                <button type="submit" class="rounded-lg bg-[#15803D] px-3.5 py-2 font-bold text-white">Setujui &amp; Buka</button>
-                            </form>
-                            <form method="POST" action="{{ route('kwarda.pendaftaran.sanggahan.resolve', $appeal) }}" @submit.prevent="lt4RejectPrompt($event, 'review_note', { title: 'Tolak Sanggahan?', placeholder: 'Tuliskan alasan penolakan...' })">
-                                @csrf
-                                <input type="hidden" name="decision" value="ditolak">
-                                <input type="hidden" name="review_note" value="">
-                                <button type="submit" class="rounded-lg border border-red-200 bg-white px-3.5 py-2 font-bold text-red-600 hover:bg-red-50">Tolak</button>
-                            </form>
-                        </div>
-                    @endif
-                </div>
-            @empty
-                <div class="px-6 py-8 text-center text-xs text-slate-400">Belum ada pengajuan sanggahan dari Kwarcab.</div>
-            @endforelse
-        </div>
-    </section>
 
     {{-- MODAL UNGGAH TEMPLATE (SEDERHANA) --}}
     <div x-show="tplModalOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm" @keydown.escape.window="tplModalOpen = false">

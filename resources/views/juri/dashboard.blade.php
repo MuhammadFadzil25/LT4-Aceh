@@ -21,7 +21,7 @@
         <div class="px-4 py-5 sm:px-7 sm:py-6">
             <div class="flex flex-col justify-between gap-4 border-b border-white/15 pb-4 sm:flex-row sm:items-center sm:pb-5">
                 <div class="min-w-0">
-                    <h2 class="font-[Nunito] text-xl font-black tracking-tight text-white sm:text-3xl">
+                    <h2 class="font-display text-xl font-bold tracking-tight text-white sm:text-3xl">
                         {{ $user->name }}
                     </h2>
                     <p class="mt-1 text-xs font-medium text-amber-100/90 sm:text-sm">
@@ -82,7 +82,7 @@
                     {{ $activeSpot['code'] }}
                 </span>
                 <div class="min-w-0">
-                    <p class="text-[10px] font-black uppercase tracking-[0.14em] text-[#15803D]">
+                    <p class="text-[11px] font-semibold text-[#15803D]">
                         Sedang Dibuka Sekarang
                         @if ($openCompList->count() > 1)
                             · +{{ $openCompList->count() - 1 }} lomba lain

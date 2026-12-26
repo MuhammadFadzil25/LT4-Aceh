@@ -47,7 +47,7 @@ class AksesBerkasPrivatService
         }
 
         $role = $user->effectiveRole();
-        if (in_array($role, ['admin_it', 'kwarda_panitia'], true)) {
+        if (in_array($role, ['admin_it', 'kwarda', 'panitia', 'kwarda_panitia'], true)) {
             return;
         }
 
@@ -68,7 +68,7 @@ class AksesBerkasPrivatService
         }
 
         $role = $user->effectiveRole();
-        if (in_array($role, ['admin_it', 'kwarda_panitia'], true)) {
+        if (in_array($role, ['admin_it', 'kwarda', 'panitia', 'kwarda_panitia'], true)) {
             return;
         }
 
@@ -87,7 +87,7 @@ class AksesBerkasPrivatService
 
         $role = $user->effectiveRole();
         $isOwnerJudge = $role === 'juri' && $ownerJudgeUserId !== null && (int) $ownerJudgeUserId === (int) $user->id;
-        $isAllowedKwarda = $role === 'kwarda_panitia' && $user->hasKwardaPermission('lihat_penilaian_juri');
+        $isAllowedKwarda = in_array($role, ['kwarda', 'panitia', 'kwarda_panitia'], true) && $user->hasKwardaPermission('lihat_penilaian_juri');
 
         if ($role !== 'admin_it' && ! $isOwnerJudge && ! $isAllowedKwarda) {
             abort(403, $message);

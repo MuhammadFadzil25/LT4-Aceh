@@ -7,18 +7,16 @@
 <div x-data="kwardaPenilaianJuri()" x-init="init()" class="space-y-6">
 
     {{-- SESSION 1: HEADER + FILTER HARI + PILIH MATA LOMBA + TAB PUTRA/PUTRI --}}
-    <section class="overflow-hidden rounded-[26px] border border-black/[0.08] bg-gradient-to-r from-[#3B2114] via-[#4A2C1D] to-[#24130A] p-6 text-white shadow-[0_20px_50px_-28px_rgba(36,19,10,0.35)] sm:p-7">
-        <div class="flex flex-col justify-between gap-4 border-b border-white/10 pb-5 lg:flex-row lg:items-center">
+    <section class="overflow-hidden rounded-[24px] border border-black/[0.08] bg-gradient-to-br from-[#3B2114] via-[#4A2C1D] to-[#24130A] text-white shadow-[0_20px_50px_-28px_rgba(36,19,10,0.35)]">
+        <div class="h-[3px] w-full" style="background: linear-gradient(90deg, #4A2C1D 0%, #B51F20 35%, #F59E0B 70%, #15803D 100%);"></div>
+        <div class="p-5 sm:p-6">
+        <div class="flex flex-col justify-between gap-4 border-b border-white/10 pb-4 lg:flex-row lg:items-center">
             <div>
-                <span class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#FCD34D]">
-                    <i data-lucide="award" class="h-3.5 w-3.5"></i>
-                    <span>Akses Khusus · Dewan Hakim &amp; Koordinator Penilaian</span>
-                </span>
-                <h2 class="mt-2 font-[Nunito] text-2xl font-black text-white sm:text-3xl">
+                <h2 class="font-display text-2xl font-bold text-white sm:text-[1.75rem]">
                     Pantauan Penilaian Dewan Juri (Nama Asli)
                 </h2>
-                <p class="mt-1 text-xs font-medium text-amber-100/85">
-                    Menampilkan skor mentah per indikator, foto lembar fisik, dan tanda tangan dengan identitas asli Dewan Juri tanpa inisialisasi.
+                <p class="mt-0.5 text-xs font-normal text-amber-100/80">
+                    Skor mentah per indikator, foto lembar fisik, dan tanda tangan dengan identitas asli Dewan Juri.
                 </p>
             </div>
 
@@ -62,13 +60,14 @@
             </div>
 
             <div class="inline-flex w-fit rounded-2xl border border-white/15 bg-black/25 p-1">
-                <button type="button" @click="gender = 'putra'" class="rounded-xl px-4 py-1.5 text-xs font-bold transition" :class="gender === 'putra' ? 'bg-[#F59E0B] text-[#24130A]' : 'text-amber-100/85 hover:text-white'">
+                <button type="button" @click="gender = 'putra'" class="cursor-pointer rounded-xl px-4 py-1.5 text-xs font-semibold transition" :class="gender === 'putra' ? 'bg-[#F59E0B] text-[#24130A]' : 'text-amber-100/85 hover:text-white'">
                     Regu Putra
                 </button>
-                <button type="button" @click="gender = 'putri'" class="rounded-xl px-4 py-1.5 text-xs font-bold transition" :class="gender === 'putri' ? 'bg-[#F59E0B] text-[#24130A]' : 'text-amber-100/85 hover:text-white'">
+                <button type="button" @click="gender = 'putri'" class="cursor-pointer rounded-xl px-4 py-1.5 text-xs font-semibold transition" :class="gender === 'putri' ? 'bg-[#F59E0B] text-[#24130A]' : 'text-amber-100/85 hover:text-white'">
                     Regu Putri
                 </button>
             </div>
+        </div>
         </div>
     </section>
 
@@ -161,7 +160,7 @@
     <section class="overflow-hidden rounded-[26px] border border-black/[0.08] bg-white shadow-xs">
         <div class="border-b border-black/[0.06] bg-[#FAF8F5] px-6 py-4">
             <h3 class="text-base font-extrabold text-[#4A2C1D]">Riwayat Perubahan &amp; Audit Nilai ({{ $revisions->count() }})</h3>
-            <p class="text-xs text-slate-500">Jejak perubahan skor resmi (submit dewan juri, override Admin IT, perpanjangan waktu, dan putusan protes).</p>
+            <p class="text-xs text-slate-500">Jejak perubahan skor resmi (submit dewan juri, override Admin IT, dan perpanjangan waktu).</p>
         </div>
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
@@ -182,7 +181,6 @@
                                 'submit_juri' => ['label' => 'Submit Juri', 'cls' => 'bg-emerald-50 text-emerald-700'],
                                 'override' => ['label' => 'Override Admin IT', 'cls' => 'bg-red-50 text-red-700'],
                                 'extend_unlock' => ['label' => 'Perpanjang Jendela', 'cls' => 'bg-amber-50 text-amber-800'],
-                                'protest_resolution' => ['label' => 'Putusan Protes', 'cls' => 'bg-sky-50 text-sky-700'],
                             ];
                             $act = $actionMap[$rev->action_type] ?? ['label' => strtoupper((string) $rev->action_type), 'cls' => 'bg-slate-100 text-slate-700'];
                         @endphp

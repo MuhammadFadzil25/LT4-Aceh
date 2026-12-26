@@ -1,7 +1,7 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Ringkasan Kwarda & Panitia')
-@section('page-heading', 'Ringkasan Kwarda Aceh')
+@section('title', 'Ringkasan ' . ($user->roleLabel($user->effectiveRole())))
+@section('page-heading', $user->effectiveRole() === 'panitia' ? 'Dashboard Panitia' : 'Dashboard Kwarda')
 
 @section('content')
 <div
@@ -96,23 +96,20 @@
     class="space-y-6"
 >
 
-    {{-- Banner Selamat Datang (Padding Ringkas & Clean) --}}
-    <section class="overflow-hidden rounded-[24px] border border-black/[0.08] bg-[#3B2114] bg-gradient-to-r from-[#3B2114] via-[#4A2C1D] to-[#24130A] px-5 py-4 text-white shadow-[0_18px_42px_-26px_rgba(36,19,10,0.35)] sm:px-6 sm:py-5">
+    {{-- Banner Selamat Datang (Design System Resmi + Hairline 4 Warna) --}}
+    <section class="overflow-hidden rounded-[24px] border border-black/[0.08] bg-gradient-to-br from-[#3B2114] via-[#4A2C1D] to-[#24130A] text-white shadow-[0_18px_42px_-26px_rgba(36,19,10,0.35)]">
+        <div class="h-[3px] w-full" style="background: linear-gradient(90deg, #4A2C1D 0%, #B51F20 35%, #F59E0B 70%, #15803D 100%);"></div>
+        <div class="px-5 py-4 sm:px-6 sm:py-5">
         <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
             <div class="max-w-2xl">
-                <span class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#FCD34D]">
-                    <i data-lucide="badge-check" class="h-3.5 w-3.5"></i>
-                    <span>Kwarda · {{ $user->position ?: 'Panitia & Tim Administrasi' }}</span>
-                </span>
-                <h2 class="mt-2 font-[Nunito] text-2xl font-black leading-tight text-white sm:text-[1.75rem]">
+                <h2 class="font-display text-2xl font-bold leading-tight text-white sm:text-[1.75rem]">
                     {{ $user->name }}
                 </h2>
-                <p class="mt-0.5 text-xs font-medium text-amber-100/80">
-                    {{ $activeEvent->name }} · {{ $activeEvent->location }}
+                <p class="mt-1 text-xs font-medium text-amber-100/85">
+                    {{ $user->roleLabel($user->effectiveRole()) }}{{ $user->position ? ' · '.$user->position : '' }} · {{ $activeEvent->name }} · {{ $activeEvent->location }}
                 </p>
 
-                {{-- Ringkasan Tanggal & Countdown di Hero --}}
-                <div class="mt-2.5 flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+                <div class="mt-2.5 flex flex-wrap items-center gap-2 text-[11px] font-medium">
                     <span class="rounded-lg border border-white/15 bg-black/20 px-2.5 py-1 text-[#FCD34D]">
                         {{ $activeEvent->start_date?->translatedFormat('d M') }} – {{ $activeEvent->end_date?->translatedFormat('d M Y') }} · {{ $countdownBadge }}
                     </span>
@@ -158,12 +155,11 @@
             </a>
 
             <a href="{{ route('kwarda.publikasi.index') }}" class="rounded-2xl border border-white/15 bg-white/[0.08] px-3.5 py-2.5 backdrop-blur-md transition hover:border-[#F59E0B]/50 hover:bg-white/[0.12]">
-                <span class="block truncate text-[11px] font-bold text-amber-100/80">Berita &amp; Liputan</span>
-                <p class="mt-0.5 text-2xl font-extrabold leading-tight tabular-nums text-white">
-                    {{ $stats['news_count'] }}
-                </p>
-                <p class="mt-0.5 text-[11px] font-medium text-amber-100/75">Artikel terbit</p>
+                <span class="block truncate text-[11px] font-medium text-amber-100/80">Berita &amp; Liputan</span>
+                <p class="mt-0.5 font-display text-2xl font-bold leading-tight tabular-nums text-white">{{ $stats['news_count'] }}</p>
+                <p class="mt-0.5 text-[11px] font-normal text-amber-100/75">Artikel terbit</p>
             </a>
+        </div>
         </div>
     </section>
 
@@ -536,7 +532,7 @@
             <div class="flex items-center gap-2.5">
                 <h3 class="text-base font-bold text-white">Notifikasi Masuk</h3>
                 @if ($unreadNotificationsCount > 0)
-                    <span class="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#F59E0B] px-1.5 text-[11px] font-black text-[#24130A]">
+                    <span class="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#F59E0B] px-1.5 text-[11px] font-bold text-[#24130A]">
                         {{ $unreadNotificationsCount }}
                     </span>
                 @endif

@@ -7,18 +7,20 @@
 <div x-data="kwardaAdminKwarcabs()" class="space-y-6">
 
     {{-- HERO TERINTEGRASI + 4 KPI FILTER --}}
-    <section class="overflow-hidden rounded-[24px] border border-black/[0.08] bg-gradient-to-r from-[#3B2114] via-[#4A2C1D] to-[#24130A] px-5 py-4 text-white shadow-[0_18px_42px_-26px_rgba(36,19,10,0.35)] sm:px-6 sm:py-5">
+    <section class="overflow-hidden rounded-[24px] border border-black/[0.08] bg-gradient-to-br from-[#3B2114] via-[#4A2C1D] to-[#24130A] text-white shadow-[0_18px_42px_-26px_rgba(36,19,10,0.35)]">
+        <div class="h-[3px] w-full" style="background: linear-gradient(90deg, #4A2C1D 0%, #B51F20 35%, #F59E0B 70%, #15803D 100%);"></div>
+        <div class="px-5 py-4 sm:px-6 sm:py-5">
         <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
             <div class="max-w-2xl">
-                <h2 class="font-[Nunito] text-2xl font-black text-white sm:text-[1.75rem]">
+                <h2 class="font-display text-2xl font-bold text-white sm:text-[1.75rem]">
                     Administrasi Kontingen LT-IV Aceh
                 </h2>
-                <p class="mt-0.5 text-xs font-medium text-amber-100/80">
+                <p class="mt-0.5 text-xs font-normal text-amber-100/80">
                     Seluruh 23 Kwarcab tetap mengikuti LT-IV. Ketidaksesuaian berkas hanya berlaku pada siswa dan diganti dengan cadangan.
                 </p>
             </div>
 
-            <a href="{{ route('kwarda.administrasi.export') }}" class="inline-flex h-10 shrink-0 items-center justify-center rounded-xl bg-[#F59E0B] px-4 text-xs font-bold text-[#24130A] shadow-sm transition hover:bg-[#FCD34D]">
+            <a href="{{ route('kwarda.administrasi.export') }}" class="inline-flex h-10 shrink-0 items-center justify-center rounded-xl bg-[#F59E0B] px-4 text-xs font-semibold text-[#24130A] shadow-sm transition hover:bg-[#FCD34D]">
                 Unduh Rekapan
             </a>
         </div>
@@ -27,46 +29,47 @@
             <button
                 type="button"
                 @click="statusFilter = 'semua'"
-                class="rounded-2xl border px-3.5 py-2.5 text-left backdrop-blur-md transition"
+                class="cursor-pointer rounded-2xl border px-3.5 py-2.5 text-left backdrop-blur-md transition"
                 :class="statusFilter === 'semua' ? 'border-[#F59E0B] bg-white/[0.16]' : 'border-white/15 bg-white/[0.08] hover:border-[#F59E0B]/50 hover:bg-white/[0.12]'"
             >
-                <p class="text-[11px] font-bold text-amber-100/80">Total Kwarcab</p>
-                <p class="mt-0.5 text-2xl font-extrabold leading-tight tabular-nums text-white">{{ $summary['total_kwarcab'] }}</p>
-                <p class="mt-0.5 text-[11px] font-medium text-amber-100/70">{{ $summary['belum_submit'] }} sedang melengkapi</p>
+                <p class="text-[11px] font-medium text-amber-100/80">Total Kwarcab</p>
+                <p class="mt-0.5 font-display text-2xl font-bold leading-tight tabular-nums text-white">{{ $summary['total_kwarcab'] }}</p>
+                <p class="mt-0.5 text-[11px] font-normal text-amber-100/70">{{ $summary['belum_submit'] }} sedang melengkapi</p>
             </button>
 
             <button
                 type="button"
                 @click="statusFilter = 'is_proses_verifikasi'"
-                class="rounded-2xl border px-3.5 py-2.5 text-left backdrop-blur-md transition"
+                class="cursor-pointer rounded-2xl border px-3.5 py-2.5 text-left backdrop-blur-md transition"
                 :class="statusFilter === 'is_proses_verifikasi' ? 'border-[#F59E0B] bg-amber-500/25' : 'border-white/15 bg-white/[0.08] hover:border-[#F59E0B]/50 hover:bg-white/[0.12]'"
             >
-                <p class="text-[11px] font-bold text-[#FCD34D]">Proses Verifikasi</p>
-                <p class="mt-0.5 text-2xl font-extrabold leading-tight tabular-nums text-[#FCD34D]">{{ $summary['proses_verifikasi'] }}</p>
-                <p class="mt-0.5 text-[11px] font-medium text-amber-100/75">{{ $summary['sudah_submit'] }} Kwarcab sudah submit</p>
+                <p class="text-[11px] font-medium text-[#FCD34D]">Proses Verifikasi</p>
+                <p class="mt-0.5 font-display text-2xl font-bold leading-tight tabular-nums text-[#FCD34D]">{{ $summary['proses_verifikasi'] }}</p>
+                <p class="mt-0.5 text-[11px] font-normal text-amber-100/75">{{ $summary['sudah_submit'] }} Kwarcab sudah submit</p>
             </button>
 
             <button
                 type="button"
                 @click="statusFilter = 'is_lolos_administrasi'"
-                class="rounded-2xl border px-3.5 py-2.5 text-left backdrop-blur-md transition"
+                class="cursor-pointer rounded-2xl border px-3.5 py-2.5 text-left backdrop-blur-md transition"
                 :class="statusFilter === 'is_lolos_administrasi' ? 'border-sky-300 bg-sky-500/25' : 'border-white/15 bg-white/[0.08] hover:border-sky-300/60 hover:bg-white/[0.12]'"
             >
-                <p class="text-[11px] font-bold text-sky-200">Lolos Administrasi</p>
-                <p class="mt-0.5 text-2xl font-extrabold leading-tight tabular-nums text-white">{{ $summary['lolos_administrasi'] }}</p>
-                <p class="mt-0.5 text-[11px] font-medium text-sky-100/80">Siap daftar ulang lapangan</p>
+                <p class="text-[11px] font-medium text-sky-200">Lolos Administrasi</p>
+                <p class="mt-0.5 font-display text-2xl font-bold leading-tight tabular-nums text-white">{{ $summary['lolos_administrasi'] }}</p>
+                <p class="mt-0.5 text-[11px] font-normal text-sky-100/80">Siap daftar ulang lapangan</p>
             </button>
 
             <button
                 type="button"
                 @click="statusFilter = 'is_lolos_lapangan'"
-                class="rounded-2xl border px-3.5 py-2.5 text-left backdrop-blur-md transition"
+                class="cursor-pointer rounded-2xl border px-3.5 py-2.5 text-left backdrop-blur-md transition"
                 :class="statusFilter === 'is_lolos_lapangan' ? 'border-emerald-300 bg-emerald-500/25' : 'border-white/15 bg-white/[0.08] hover:border-emerald-300/60 hover:bg-white/[0.12]'"
             >
-                <p class="text-[11px] font-bold text-emerald-200">Lolos Administrasi Lapangan</p>
-                <p class="mt-0.5 text-2xl font-extrabold leading-tight tabular-nums text-white">{{ $summary['lolos_lapangan'] }}</p>
-                <p class="mt-0.5 text-[11px] font-medium text-emerald-100/80">Berkas fisik sah di Saree</p>
+                <p class="text-[11px] font-medium text-emerald-200">Lolos Administrasi Lapangan</p>
+                <p class="mt-0.5 font-display text-2xl font-bold leading-tight tabular-nums text-white">{{ $summary['lolos_lapangan'] }}</p>
+                <p class="mt-0.5 text-[11px] font-normal text-emerald-100/80">Berkas fisik sah di Saree</p>
             </button>
+        </div>
         </div>
     </section>
 

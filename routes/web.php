@@ -104,7 +104,7 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
 });
 
 // Role Kwarda / Panitia / Tim Administrasi (1 Controller per Halaman)
-Route::middleware(['auth', 'password.changed', 'role:kwarda_panitia'])
+Route::middleware(['auth', 'password.changed', 'role:kwarda,panitia,kwarda_panitia'])
     ->prefix('kwarda')
     ->name('kwarda.')
     ->group(function () {

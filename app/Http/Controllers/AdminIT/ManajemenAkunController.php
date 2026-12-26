@@ -21,7 +21,7 @@ class ManajemenAkunController extends Controller
         $event = Event::where('is_active', true)->first() ?? Event::firstOrFail();
         $data = $this->manajemenAkunService->daftarAkunData($event);
 
-        $initialTab = in_array($request->query('tab'), ['kwarda', 'juri', 'kwarcab', 'admin'], true)
+        $initialTab = in_array($request->query('tab'), ['kwarda', 'panitia', 'juri', 'kwarcab', 'admin'], true)
             ? $request->query('tab')
             : 'kwarda';
 
@@ -39,7 +39,7 @@ class ManajemenAkunController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:150', Rule::unique('users', 'email')],
-            'role' => ['required', Rule::in(['admin_it', 'kwarda_panitia', 'juri', 'kwarcab'])],
+            'role' => ['required', Rule::in(['admin_it', 'kwarda', 'panitia', 'juri', 'kwarcab'])],
             'password' => ['nullable', 'string', 'min:6'],
             'phone' => ['nullable', 'string', 'max:30'],
             'identity_number' => ['nullable', 'string', 'max:60'],
@@ -74,6 +74,7 @@ class ManajemenAkunController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:150', Rule::unique('users', 'email')->ignore($user->id)],
+            'role' => ['nullable', Rule::in(['admin_it', 'kwarda', 'panitia', 'juri', 'kwarcab'])],
             'password' => ['nullable', 'string', 'min:6'],
             'phone' => ['nullable', 'string', 'max:30'],
             'identity_number' => ['nullable', 'string', 'max:60'],
