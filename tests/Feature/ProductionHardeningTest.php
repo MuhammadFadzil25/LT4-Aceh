@@ -4,20 +4,26 @@ namespace Tests\Feature;
 
 use App\Models\Competition;
 use App\Models\Event;
+use App\Models\EventSchedule;
+use App\Models\Kwarcab;
 use App\Models\KwardaNotification;
 use App\Models\NewsPost;
 use App\Models\OfficialResult;
 use App\Models\Participant;
+use App\Models\RegistrationTemplate;
 use App\Models\Score;
 use App\Models\ScoreItem;
 use App\Models\ScoreRevision;
 use App\Models\Team;
 use App\Models\User;
 use App\Services\Perlombaan\PapanSkorService;
+use Database\Seeders\ProductionSeeder;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -724,5 +730,247 @@ class ProductionHardeningTest extends TestCase
         $this->assertSame(3, $juri1->judgeAssignments()->count());
         $this->assertSame('Cut Nadia Safitri, S.Pd', $juriMemasak->name);
         $this->assertSame(1, $juriMemasak->judgeAssignments()->count());
+    }
+
+    public function test_beranda_uses_clean_design_system_dynamic_timeline_and_handles_empty_production_data(): void
+    {
+        $response = $this->get('/')
+            ->assertOk()
+            ->assertSee('Studio Twibbon LT-IV Aceh 2027')
+            ->assertSee('Pemberian Nomor Kapling')
+            ->assertSee('12 Feb – 18 Feb')
+            ->assertSee('3 Apr')
+            ->assertSee('4 Apr')
+            ->assertDontSee('12 Feb n-')
+            ->assertDontSee('pelrombaan')
+            ->assertDontSee('Contoh Pratinjau')
+            ->assertDontSee('Jadwal Resmi</p>', false)
+            ->assertDontSee('Lokasi Kegiatan</p>', false)
+            ->assertDontSee('Poster Resmi</p>', false)
+            ->assertDontSee('Kabar Lapangan</p>', false)
+            ->assertDontSee('Penyelenggara &amp; Sponsor', false);
+
+        $event = Event::where('is_active', true)->firstOrFail();
+
+        NewsPost::where('event_id', $event->id)->delete();
+        EventSchedule::where('event_id', $event->id)->forceDelete();
+        Competition::where('event_id', $event->id)->forceDelete();
+        app(PapanSkorService::class)->invalidateCache($event->id);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Jadwal Resmi Belum Dipublikasikan')
+            ->assertSee('Belum Ada Berita Dipublikasikan');
+    }
+
+    public function test_production_seeder_creates_clean_baseline_without_dummy_data(): void
+    {
+        Schema::disableForeignKeyConstraints();
+        foreach ([
+            'score_items',
+            'scores',
+            'score_revisions',
+            'score_protests',
+            'competition_checkins',
+            'judge_assignments',
+            'rubric_criteria',
+            'competitions',
+            'event_schedules',
+            'news_posts',
+            'documents',
+            'participants',
+            'team_advisors',
+            'contingent_leaders',
+            'official_results',
+            'edition_documents',
+            'registration_appeals',
+            'teams',
+            'kwarcabs',
+            'users',
+            'events',
+        ] as $table) {
+            if (Schema::hasTable($table)) {
+                DB::table($table)->delete();
+            }
+        }
+        Schema::enableForeignKeyConstraints();
+
+        $this->seed(ProductionSeeder::class);
+        $this->seed(ProductionSeeder::class);
+
+        $this->assertSame(1, Event::count());
+        $this->assertSame(23, Kwarcab::count());
+        $this->assertSame(46, Team::count());
+        $this->assertSame(0, Participant::count());
+        $this->assertSame(0, NewsPost::count());
+        $this->assertSame(0, Competition::count());
+        $this->assertSame(0, Score::count());
+        $this->assertSame(1, User::count());
+        $this->assertTrue((bool) User::where('email', 'admin@lt4aceh.id')->firstOrFail()->must_change_password);
+    }
+
+    public function test_perlombaan_uses_clean_design_system_and_handles_empty_production_data(): void
+    {
+        $this->get('/perlombaan')
+            ->assertOk()
+            ->assertSee('Daftar Lomba')
+            ->assertSee('Juknis Lomba')
+            ->assertSee('L01')
+            ->assertSee('Morse')
+            ->assertSee('Unduh Juknis Lomba')
+            ->assertSee('Unduh Rubrik Penilaian')
+            ->assertSee('Kategori Lomba')
+            ->assertDontSee('Menit Jendela Nilai')
+            ->assertDontSee('activeComp.scoring_window_minutes')
+            ->assertDontSee('Kode Rahasia Juri')
+            ->assertDontSee('Struktur Kompetisi')
+            ->assertDontSee('Katalog Resmi')
+            ->assertDontSee('Transparansi &amp; Integritas', false)
+            ->assertDontSee('Agenda Harian')
+            ->assertDontSee('Kontingen Kwarcab')
+            ->assertDontSee('h-[2.5px] w-7');
+
+        $l01 = Competition::where('code', 'L01')->firstOrFail();
+
+        $this->get(route('perlombaan.juknis', $l01))
+            ->assertOk()
+            ->assertHeader('Content-Type', 'application/pdf');
+
+        $this->get(route('perlombaan.rubrik', $l01))
+            ->assertOk()
+            ->assertHeader('Content-Type', 'application/pdf');
+
+        $event = Event::where('is_active', true)->firstOrFail();
+        Competition::where('event_id', $event->id)->forceDelete();
+        app(PapanSkorService::class)->invalidateCache($event->id);
+
+        $this->get('/perlombaan')
+            ->assertOk()
+            ->assertSee('Daftar Perlombaan Belum Dipublikasikan')
+            ->assertDontSee('Semua (0)')
+            ->assertDontSee('Hari 1 (0)');
+    }
+
+    public function test_pendaftaran_uses_clean_design_system_real_window_state_and_empty_templates(): void
+    {
+        $this->get('/pendaftaran')
+            ->assertOk()
+            ->assertSee('Pendaftaran LT-IV Aceh')
+            ->assertSee('6 Inti (PINRU) + 2 Cadangan')
+            ->assertSee('Surat Tugas Pimpinan Kontingen')
+            ->assertSeeInOrder(['Dokumen Wajib &amp; Template Resmi', 'Standar Kelengkapan Berkas'], false)
+            ->assertDontSee('rgba(255, 255, 255, 0.98)')
+            ->assertDontSee('Syarat Dasar')
+            ->assertDontSee('Tahapan Resmi')
+            ->assertDontSee('Standar Jambore')
+            ->assertDontSee('Berkas Unduhan')
+            ->assertDontSee('Tanya Jawab')
+            ->assertDontSee('h-[2.5px] w-7');
+
+        $event = Event::where('is_active', true)->firstOrFail();
+        $event->update([
+            'registration_open_at' => now()->subDays(10),
+            'registration_close_at' => now()->subDay(),
+        ]);
+
+        RegistrationTemplate::where('event_id', $event->id)->forceDelete();
+
+        $this->get('/pendaftaran')
+            ->assertOk()
+            ->assertSee('Pendaftaran Ditutup')
+            ->assertSee('Template &amp; Dokumen Pendaftaran Belum Dipublikasikan', false);
+    }
+
+    public function test_subpages_have_no_hero_buttons_and_jadwal_berita_match_design_system(): void
+    {
+        $this->get('/perlombaan')
+            ->assertOk()
+            ->assertDontSee('rgba(255, 255, 255, 0.98)')
+            ->assertDontSee('Bagikan Katalog')
+            ->assertDontSee('Buka Live Score');
+
+        $this->get('/pendaftaran')
+            ->assertOk()
+            ->assertDontSee('rgba(255, 255, 255, 0.98)')
+            ->assertDontSee('Masuk Portal Kwarcab')
+            ->assertDontSee('Unduh Template')
+            ->assertDontSee('Pertanyaan Umum Pembina');
+
+        $this->get('/jadwal')
+            ->assertOk()
+            ->assertSee('Jadwal Perlombaan')
+            ->assertSee('Ringkasan Program')
+            ->assertDontSee('rgba(255, 255, 255, 0.98)')
+            ->assertDontSee('Buka Live Score')
+            ->assertDontSee('Katalog Lomba')
+            ->assertDontSee('Ikhtisar Pelaksanaan')
+            ->assertDontSee('Aturan Penilaian Server')
+            ->assertDontSee('Jendela Penilaian 30–60 Menit');
+
+        $this->get('/berita')
+            ->assertOk()
+            ->assertSee('Berita &amp; Dokumentasi', false)
+            ->assertDontSee('rgba(255, 255, 255, 0.98)')
+            ->assertDontSee('Flyer Publikasi')
+            ->assertDontSee('flyerModalOpen')
+            ->assertDontSee('Unduh Flyer Resmi')
+            ->assertDontSee('Media Center Resmi')
+            ->assertDontSee('Kabar Lapangan')
+            ->assertDontSee('Media Kit Resmi');
+
+        $event = Event::where('is_active', true)->firstOrFail();
+        EventSchedule::where('event_id', $event->id)->forceDelete();
+        Competition::where('event_id', $event->id)->forceDelete();
+        NewsPost::where('event_id', $event->id)->delete();
+        app(PapanSkorService::class)->invalidateCache($event->id);
+
+        $this->get('/jadwal')
+            ->assertOk()
+            ->assertSee('Jadwal Resmi Belum Dipublikasikan');
+
+        $this->get('/berita')
+            ->assertOk()
+            ->assertSee('Belum Ada Berita Dipublikasikan');
+
+        $this->get('/tv-mode')
+            ->assertOk()
+            ->assertSee('Live Score &amp; Penilaian Belum Dimulai', false);
+    }
+
+    public function test_preview_password_gate_protects_site_when_configured_and_unlocks_with_valid_key(): void
+    {
+        config(['app.preview_password' => 'PreviewLT4!2027']);
+
+        $this->get('/')
+            ->assertRedirect(route('pratinjau.form'));
+
+        $this->get('/login')
+            ->assertRedirect(route('pratinjau.form'));
+
+        $this->getJson('/live-score/feed')
+            ->assertStatus(403)
+            ->assertJson([
+                'success' => false,
+                'message' => 'Akses pratinjau memerlukan kata sandi.',
+            ]);
+
+        $this->get(route('pratinjau.form'))
+            ->assertOk()
+            ->assertSee('Akses Pratinjau LT-IV Aceh');
+
+        $this->post(route('pratinjau.verify'), ['access_key' => 'salah-banget'])
+            ->assertSessionHasErrors('access_key');
+
+        $this->post(route('pratinjau.verify'), ['access_key' => 'PreviewLT4!2027'])
+            ->assertRedirect('/login');
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Lomba Tingkat IV');
+
+        config(['app.preview_password' => 'GantiKeyBaru2027']);
+
+        $this->get('/')
+            ->assertRedirect(route('pratinjau.form'));
     }
 }

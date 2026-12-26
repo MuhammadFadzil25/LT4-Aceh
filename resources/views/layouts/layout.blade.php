@@ -35,13 +35,13 @@
                 <div class="flex items-center gap-2 text-center sm:text-left">
                     <span class="inline-flex h-1.5 w-1.5 rounded-full bg-[#F59E0B]"></span>
                     <span class="tracking-wide text-amber-50">
-                        LT-IV Pramuka Penggalang Aceh &middot; Seulawah Scout Camp, Pidie
+                        LT-IV Pramuka Penggalang Aceh &middot; {{ $activeEvent->location ?? 'Seulawah Scout Camp, Pidie, Aceh' }}
                     </span>
                 </div>
                 <span class="hidden items-center gap-2 text-[11px] font-semibold tracking-wide text-amber-100/85 sm:inline-flex">
-                    <span>4 &ndash; 8 April 2027</span>
+                    <span>{{ $eventDateRange ?? '4–7 April 2027' }}</span>
                     <span class="h-1 w-1 rounded-full bg-amber-300/60"></span>
-                    <span>23 Kwarcab Se-Aceh</span>
+                    <span>{{ $stats['kwarcabs_count'] ?? 23 }} Kwarcab Se-Aceh</span>
                 </span>
             </div>
             <div class="h-[3px] w-full" style="background: linear-gradient(90deg, #4A2C1D 0%, #B51F20 35%, #F59E0B 70%, #15803D 100%);"></div>
@@ -147,103 +147,131 @@
     </main>
 
     @unless (View::hasSection('hide-chrome'))
-        {{-- FOOTER RESMI LT4 ACEH (GRADASI COKELAT HANGAT KE PUTIH + POLESAN KWARDA ACEH & LT-4) --}}
-        <footer class="relative overflow-hidden border-t border-[#E5D7C8] bg-gradient-to-b from-[#EFE6DC] via-[#FAF7F3] to-white text-[#3B2114]">
+        {{-- FOOTER RESMI LT4 ACEH (DARK WARM SCOUT COCOA · PENUTUP ELEGAN & SERASI HERO) --}}
+        <footer class="relative overflow-hidden border-t border-[#4A2C1D] bg-gradient-to-b from-[#2A170D] via-[#221209] to-[#180C06] text-amber-50">
             <div class="h-[3px] w-full" style="background: linear-gradient(90deg, #4A2C1D 0%, #B51F20 35%, #F59E0B 70%, #15803D 100%);"></div>
 
-            {{-- Dekorasi Halus --}}
-            <div class="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full border border-[#4A2C1D]/[0.06]"></div>
-            <div class="pointer-events-none absolute -right-10 top-0 h-72 w-72 rounded-full bg-[#F59E0B]/10 blur-3xl"></div>
-            <div class="pointer-events-none absolute -bottom-16 -left-16 h-72 w-72 rounded-full bg-[#B51F20]/[0.07] blur-3xl"></div>
+            {{-- Ambient Glow Halus --}}
+            <div class="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-[#F59E0B]/12 blur-3xl"></div>
+            <div class="pointer-events-none absolute -bottom-24 -left-20 h-80 w-80 rounded-full bg-[#B51F20]/14 blur-3xl"></div>
 
             <div class="relative mx-auto max-w-7xl px-4 pb-10 pt-14 sm:px-6 lg:px-8">
                 <div class="grid grid-cols-1 gap-10 lg:grid-cols-12">
                     {{-- Kolom 1: Identitas & Kapsul Logo Resmi --}}
-                    <div class="lg:col-span-5">
+                    <div class="lg:col-span-4">
                         <a href="{{ route('landing') }}" class="inline-block">
-                            <span class="font-display text-3xl font-extrabold tracking-tight text-[#3B2114]">
-                                LT4<span class="text-[#B51F20]">Aceh</span>
+                            <span class="font-display text-3xl font-bold tracking-tight text-white">
+                                LT4<span class="text-[#FCD34D]">Aceh</span>
                             </span>
                         </a>
-                        <p class="mt-1 text-xs font-extrabold uppercase tracking-[0.16em] text-[#7A523B]">
+                        <p class="mt-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-amber-200/80">
                             Kwartir Daerah Gerakan Pramuka Aceh
                         </p>
-                        <p class="mt-3 max-w-md text-sm font-medium leading-relaxed text-slate-600">
-                            Portal resmi pendaftaran kontingen, jadwal 32 mata lomba, dan papan skor transparan Lomba Tingkat IV Aceh di Seulawah Scout Camp, Pidie, Aceh.
+                        <p class="mt-3 max-w-md text-sm font-normal leading-relaxed text-amber-100/70">
+                            Portal resmi pendaftaran kontingen, katalog perlombaan, jadwal kegiatan, dan papan skor Lomba Tingkat IV Aceh.
                         </p>
 
-                        <div class="mt-5 inline-flex flex-wrap items-center gap-3.5 rounded-full border border-[#E7DDD3] bg-white px-5 py-2.5 shadow-sm sm:gap-4 sm:px-6">
+                        <div class="mt-6 inline-flex flex-wrap items-center gap-3.5 rounded-full border border-white/20 bg-white/95 px-5 py-2.5 shadow-[0_14px_34px_-12px_rgba(0,0,0,0.45)] sm:gap-4 sm:px-6">
                             <img src="{{ asset('images/logos/logo-kwarnas-pramuka.png') }}" alt="Logo Kwarnas" class="h-8 w-8 object-contain sm:h-9 sm:w-9">
-                            <span class="h-6 w-[1.5px] rounded-full bg-[#5B3A29]/25"></span>
+                            <span class="h-6 w-px bg-[#5B3A29]/20"></span>
                             <img src="{{ asset('images/logos/logo-gerakan-pramuka-tunas-kelapa.svg') }}" alt="Logo Tunas Kelapa" class="h-8 w-8 object-contain sm:h-9 sm:w-9">
-                            <span class="h-6 w-[1.5px] rounded-full bg-[#5B3A29]/25"></span>
+                            <span class="h-6 w-px bg-[#5B3A29]/20"></span>
                             <img src="{{ asset('images/logos/logo-kwarda-aceh.png') }}" alt="Logo Kwarda Aceh" class="h-8 w-8 object-contain sm:h-9 sm:w-9">
-                            <span class="h-6 w-[1.5px] rounded-full bg-[#5B3A29]/25"></span>
+                            <span class="h-6 w-px bg-[#5B3A29]/20"></span>
                             <img src="{{ asset('images/logos/logo-lt4.png') }}" alt="Logo Resmi LT-IV Aceh" class="h-8 w-auto object-contain sm:h-9">
-                            <span class="h-6 w-[1.5px] rounded-full bg-[#5B3A29]/25"></span>
+                            <span class="h-6 w-px bg-[#5B3A29]/20"></span>
                             <img src="{{ asset('images/logos/logo-wosm-scout-2024.svg') }}" alt="Logo WOSM Scout" class="h-8 w-8 object-contain sm:h-9 sm:w-9">
                         </div>
                     </div>
 
-                    {{-- Kolom 2: Navigasi Publik --}}
+                    {{-- Kolom 2: Halaman --}}
                     <div class="lg:col-span-2">
-                        <h3 class="text-[11px] font-black uppercase tracking-[0.18em] text-[#7A523B]">Navigasi</h3>
-                        <ul class="mt-4 space-y-2.5 text-sm font-semibold text-slate-600">
-                            <li><a href="{{ route('landing') }}" class="transition hover:text-[#B51F20] hover:underline">Beranda</a></li>
-                            <li><a href="{{ route('perlombaan') }}" class="transition hover:text-[#B51F20] hover:underline">Perlombaan</a></li>
-                            <li><a href="{{ route('pendaftaran') }}" class="transition hover:text-[#B51F20] hover:underline">Pendaftaran</a></li>
-                            <li><a href="{{ route('jadwal') }}" class="transition hover:text-[#B51F20] hover:underline">Jadwal</a></li>
-                            <li><a href="{{ route('berita') }}" class="transition hover:text-[#B51F20] hover:underline">Berita</a></li>
+                        <h3 class="text-xs font-semibold uppercase tracking-[0.12em] text-[#FCD34D]/85">Halaman</h3>
+                        <ul class="mt-4 space-y-2.5 text-sm font-medium text-amber-100/75">
+                            <li><a href="{{ route('landing') }}" class="transition hover:text-white">Beranda</a></li>
+                            <li><a href="{{ route('perlombaan') }}" class="transition hover:text-white">Perlombaan</a></li>
+                            <li><a href="{{ route('pendaftaran') }}" class="transition hover:text-white">Pendaftaran</a></li>
+                            <li><a href="{{ route('jadwal') }}" class="transition hover:text-white">Jadwal</a></li>
+                            <li><a href="{{ route('berita') }}" class="transition hover:text-white">Berita</a></li>
                         </ul>
                     </div>
 
-                    {{-- Kolom 3: Portal Resmi --}}
+                    {{-- Kolom 3: Layanan --}}
                     <div class="lg:col-span-2">
-                        <h3 class="text-[11px] font-black uppercase tracking-[0.18em] text-[#7A523B]">Portal Resmi</h3>
-                        <ul class="mt-4 space-y-2.5 text-sm font-semibold text-slate-600">
-                            <li><a href="{{ route('tv-mode') }}" class="transition hover:text-[#B51F20] hover:underline">Live Score</a></li>
-                            <li><a href="{{ route('klasemen') }}" class="transition hover:text-[#B51F20] hover:underline">Klasemen Medali</a></li>
-                            <li><a href="{{ route('login') }}" class="transition hover:text-[#B51F20] hover:underline">Masuk Portal</a></li>
+                        <h3 class="text-xs font-semibold uppercase tracking-[0.12em] text-[#FCD34D]/85">Layanan</h3>
+                        <ul class="mt-4 space-y-2.5 text-sm font-medium text-amber-100/75">
+                            <li><a href="{{ route('tv-mode') }}" class="transition hover:text-white">Live Score</a></li>
+                            <li><a href="{{ route('klasemen') }}" class="transition hover:text-white">Klasemen Medali</a></li>
+                            <li><a href="{{ route('login') }}" class="transition hover:text-white">Masuk Portal</a></li>
                         </ul>
                     </div>
 
-                    {{-- Kolom 4: Kartu Lokasi & Pelaksanaan --}}
-                    <div class="lg:col-span-3">
-                        <div class="rounded-2xl border border-[#E7DDD3] bg-white/90 p-5 shadow-xs backdrop-blur-md">
-                            <div class="flex items-start gap-3">
-                                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FDF2F2] text-[#B51F20]">
-                                    <i data-lucide="map-pin" class="h-4 w-4"></i>
-                                </span>
-                                <div>
-                                    <p class="font-display text-sm font-extrabold text-[#3B2114]">Seulawah Scout Camp</p>
-                                    <p class="mt-0.5 text-xs font-medium text-slate-500">Pidie, Aceh</p>
-                                </div>
+                    {{-- Kolom 4: Kartu Google Maps 2 Lokasi (Dark Glass) --}}
+                    <div class="lg:col-span-4" x-data="{ mapLoc: 'camp' }">
+                        <div class="overflow-hidden rounded-2xl border border-white/12 bg-white/[0.06] p-4 backdrop-blur-md">
+                            <div class="flex items-center gap-1.5 rounded-xl border border-white/10 bg-black/25 p-1">
+                                <button
+                                    type="button"
+                                    @click="mapLoc = 'camp'"
+                                    class="flex-1 cursor-pointer rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition"
+                                    :class="mapLoc === 'camp' ? 'bg-[#F59E0B] text-[#24130A]' : 'text-amber-100/75 hover:text-white'"
+                                >
+                                    Seulawah Camp
+                                </button>
+                                <button
+                                    type="button"
+                                    @click="mapLoc = 'kwarda'"
+                                    class="flex-1 cursor-pointer rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition"
+                                    :class="mapLoc === 'kwarda' ? 'bg-[#F59E0B] text-[#24130A]' : 'text-amber-100/75 hover:text-white'"
+                                >
+                                    Kwarda Aceh
+                                </button>
                             </div>
 
-                            <div class="mt-4 flex items-start gap-3">
-                                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FEF3C7] text-[#B45309]">
-                                    <i data-lucide="calendar-clock" class="h-4 w-4"></i>
-                                </span>
-                                <div>
-                                    <p class="font-display text-sm font-extrabold text-[#3B2114]">4 – 7 April 2027</p>
-                                    <p class="mt-0.5 text-xs font-medium text-slate-500">23 Kwarcab Se-Aceh · 32 Mata Lomba</p>
-                                </div>
+                            <div class="mt-3 overflow-hidden rounded-xl border border-white/10 bg-[#1B0E07]">
+                                <iframe
+                                    title="Peta Lokasi Seulawah Scout Camp"
+                                    x-show="mapLoc === 'camp'"
+                                    src="https://maps.google.com/maps?q=Seulawah+Scout+Camp+Saree+Aceh&t=&z=13&ie=UTF8&iwloc=&output=embed"
+                                    class="h-40 w-full border-0"
+                                    loading="lazy"
+                                    referrerpolicy="no-referrer-when-downgrade"
+                                ></iframe>
+                                <iframe
+                                    title="Peta Lokasi Kwartir Daerah Gerakan Pramuka Aceh"
+                                    x-show="mapLoc === 'kwarda'"
+                                    x-cloak
+                                    src="https://maps.google.com/maps?q=Kwartir+Daerah+Gerakan+Pramuka+Aceh+Banda+Aceh&t=&z=15&ie=UTF8&iwloc=&output=embed"
+                                    class="h-40 w-full border-0"
+                                    loading="lazy"
+                                    referrerpolicy="no-referrer-when-downgrade"
+                                ></iframe>
                             </div>
 
-                            <a href="{{ route('jadwal') }}" class="mt-4 inline-flex w-full items-center justify-between rounded-xl bg-[#4A2C1D] px-3.5 py-2.5 text-xs font-extrabold text-white transition hover:bg-[#3B2114]">
-                                <span>Lihat Jadwal 4 Hari</span>
-                                <i data-lucide="arrow-up-right" class="h-4 w-4 text-[#FCD34D]"></i>
-                            </a>
+                            <div class="mt-3 flex items-center justify-between gap-3">
+                                <div class="min-w-0">
+                                    <p class="truncate text-xs font-semibold text-white" x-text="mapLoc === 'camp' ? @js($activeEvent->location ?? 'Seulawah Scout Camp, Pidie, Aceh') : 'Kwarda Gerakan Pramuka Aceh, Banda Aceh'"></p>
+                                </div>
+                                <a
+                                    :href="mapLoc === 'camp' ? 'https://www.google.com/maps/search/?api=1&query=Seulawah+Scout+Camp+Saree+Aceh' : 'https://www.google.com/maps/search/?api=1&query=Kwartir+Daerah+Gerakan+Pramuka+Aceh+Banda+Aceh'"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="inline-flex shrink-0 items-center gap-1 rounded-lg border border-white/15 bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-[#FCD34D] transition hover:bg-white/20"
+                                >
+                                    <span>Buka Google Maps</span>
+                                    <i data-lucide="arrow-up-right" class="h-3 w-3"></i>
+                                </a>
+                            </div>
                         </div>
                     </div>
                 </div>
 
                 {{-- Bottom Copyright & Location Bar --}}
-                <div class="mt-12 flex flex-col justify-between gap-3 border-t border-[#E5D7C8] pt-6 text-xs font-medium text-slate-500 sm:flex-row sm:items-center">
-                    <p>&copy; {{ date('Y') }} Kwartir Daerah Gerakan Pramuka Aceh · LT-IV Aceh</p>
+                <div class="mt-12 flex flex-col justify-between gap-3 border-t border-white/10 pt-6 text-xs font-normal text-amber-100/60 sm:flex-row sm:items-center">
+                    <p>&copy; {{ date('Y') }} Kwartir Daerah Gerakan Pramuka Aceh &middot; LT-IV Aceh</p>
                     <p class="inline-flex items-center gap-2">
-                        <span class="h-1.5 w-1.5 rounded-full bg-[#B51F20]"></span>
-                        <span>Seulawah Scout Camp, Pidie, Aceh</span>
+                        <span class="h-1.5 w-1.5 rounded-full bg-[#F59E0B]"></span>
+                        <span>{{ $activeEvent->location ?? 'Seulawah Scout Camp, Pidie, Aceh' }}</span>
                     </p>
                 </div>
             </div>

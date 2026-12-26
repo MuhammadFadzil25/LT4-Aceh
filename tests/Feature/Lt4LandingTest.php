@@ -51,6 +51,11 @@ class Lt4LandingTest extends TestCase
             ->assertSee('Rabu, 7 April 2027')
             ->assertSee('4 Tahapan Untuk LT-IV Aceh 2027')
             ->assertSee('Galeri Seulawah Scout Camp')
+            ->assertDontSee('from-[#F1F7F3]')
+            ->assertDontSee('Flyer Utama')
+            ->assertSee('maps.google.com/maps')
+            ->assertSee('Seulawah Camp')
+            ->assertSee('Kwarda Aceh')
             ->assertSee('seulawah-drone-panorama.jpg')
             ->assertSee('/perlombaan')
             ->assertSee('/pendaftaran')
@@ -59,17 +64,18 @@ class Lt4LandingTest extends TestCase
 
         $this->get('/perlombaan')
             ->assertStatus(200)
-            ->assertSee('Perlombaan &amp; Katalog Rubrik', false)
+            ->assertSee('Daftar Lomba')
+            ->assertSee('Juknis Lomba')
             ->assertDontSee('Kode Rahasia Juri')
             ->assertSee('L01')
             ->assertSee('Morse');
 
         $this->get('/pendaftaran')
             ->assertStatus(200)
-            ->assertSee('Pendaftaran Kontingen')
+            ->assertSee('Pendaftaran LT-IV Aceh')
             ->assertSee('Alur Pendaftaran')
-            ->assertSee('8 Peserta Inti')
-            ->assertSee('Dokumen Wajib &amp; Template Resmi', false)
+            ->assertSee('6 Inti (PINRU) + 2 Cadangan')
+            ->assertSeeInOrder(['Dokumen Wajib &amp; Template Resmi', 'Standar Kelengkapan Berkas'], false)
             ->assertSee('Petunjuk Teknis (Juknis) LT-IV Kwarda Aceh 2027')
             ->assertDontSee('Direktori 23 Kabupaten');
 
@@ -80,7 +86,7 @@ class Lt4LandingTest extends TestCase
         $this->get('/jadwal')
             ->assertStatus(200)
             ->assertSee('Jadwal Perlombaan')
-            ->assertSee('30–60 Menit')
+            ->assertSee('Ringkasan Program')
             ->assertSee('Minggu, 4 April')
             ->assertSee('Rabu, 7 April 2027');
 
@@ -90,11 +96,16 @@ class Lt4LandingTest extends TestCase
 
         $this->get('/berita')
             ->assertStatus(200)
-            ->assertSee('Berita, Dokumentasi &amp; Flyer Utama', false);
+            ->assertSee('Berita &amp; Dokumentasi', false)
+            ->assertDontSee('Flyer Publikasi')
+            ->assertDontSee('flyerModalOpen');
 
         $this->get('/tv-mode')
             ->assertStatus(200)
             ->assertSee('Posko Utama Seulawah Scout Camp, Pidie, Aceh')
+            ->assertSee('Ganti Mata Lomba')
+            ->assertSee('Regu Putra')
+            ->assertSee('Regu Putri')
             ->assertSee('Banda Aceh Putra')
             ->assertSee('Banda Aceh Putri');
 

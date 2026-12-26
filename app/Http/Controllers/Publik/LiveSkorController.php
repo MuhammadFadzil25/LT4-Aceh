@@ -31,9 +31,11 @@ class LiveSkorController extends Controller
             ->all();
         $scheduleSpan = $this->jadwalLombaService->rentangTanggal($scheduleDays);
         $overall = $this->papanSkorService->buildOverallStandings($activeEvent, true);
+        $eventYear = $activeEvent->start_date?->copy()->timezone('Asia/Jakarta')->format('Y') ?? now('Asia/Jakarta')->format('Y');
 
         return view('publik.live-skor', [
             'activeEvent' => $activeEvent,
+            'eventYear' => $eventYear,
             'tvCompetitions' => $scoreboardData,
             'scheduleDays' => $scheduleDays,
             'scheduleSpan' => $scheduleSpan,
@@ -42,6 +44,7 @@ class LiveSkorController extends Controller
             'scoreVersion' => $this->papanSkorService->scoreboardVersion($activeEvent),
             'initialMode' => $initialMode,
             'updatedAt' => now('Asia/Jakarta')->format('H:i:s').' WIB',
+            'publicNotice' => $activeEvent->publicNoticeFor('perlombaan', empty($scoreboardData)),
         ]);
     }
 

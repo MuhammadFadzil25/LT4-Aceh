@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\CatatAktivitasKegiatan;
 use App\Http\Middleware\EnsurePasswordChanged;
+use App\Http\Middleware\KunciPratinjauMiddleware;
 use App\Http\Middleware\RoleMiddleware;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -16,7 +17,10 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->trustProxies(at: '*');
-        $middleware->web(append: [CatatAktivitasKegiatan::class]);
+        $middleware->web(append: [
+            KunciPratinjauMiddleware::class,
+            CatatAktivitasKegiatan::class,
+        ]);
         $middleware->alias([
             'role' => RoleMiddleware::class,
             'password.changed' => EnsurePasswordChanged::class,

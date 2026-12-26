@@ -11,6 +11,7 @@ use App\Http\Controllers\AdminIT\LombaAdminController;
 use App\Http\Controllers\AdminIT\ManajemenAkunController;
 use App\Http\Controllers\AdminIT\PendaftaranAdminController;
 use App\Http\Controllers\AdminIT\PublikasiAdminController;
+use App\Http\Controllers\Auth\AksesPratinjauController;
 use App\Http\Controllers\Auth\AutentikasiController;
 use App\Http\Controllers\Auth\ProfilController;
 use App\Http\Controllers\DewanJuri\DashboardJuriController;
@@ -48,9 +49,15 @@ use App\Http\Controllers\Publik\PerlombaanController;
 use App\Http\Controllers\Publik\VerifikasiQrController;
 use Illuminate\Support\Facades\Route;
 
+// Gerbang Kata Sandi Pratinjau (aktif hanya bila APP_PREVIEW_PASSWORD diisi)
+Route::get('/akses-pratinjau', [AksesPratinjauController::class, 'show'])->name('pratinjau.form');
+Route::post('/akses-pratinjau', [AksesPratinjauController::class, 'verify'])->middleware('throttle:10,1')->name('pratinjau.verify');
+
 // Halaman Publik (6 Halaman Utama: Beranda, Perlombaan, Pendaftaran, Jadwal, Berita, Live Skor + Verifikasi QR)
 Route::get('/', [BerandaController::class, 'index'])->name('landing');
 Route::get('/perlombaan', [PerlombaanController::class, 'index'])->name('perlombaan');
+Route::get('/perlombaan/{competition}/juknis', [PerlombaanController::class, 'unduhJuknis'])->middleware('throttle:60,1')->name('perlombaan.juknis');
+Route::get('/perlombaan/{competition}/rubrik', [PerlombaanController::class, 'unduhRubrik'])->middleware('throttle:60,1')->name('perlombaan.rubrik');
 Route::get('/pendaftaran', [PendaftaranController::class, 'index'])->name('pendaftaran');
 Route::get('/jadwal', [JadwalController::class, 'index'])->name('jadwal');
 Route::get('/berita', [BeritaController::class, 'index'])->name('berita');

@@ -24,4 +24,6 @@ return [
 
     'show_demo_accounts' => env('APP_SHOW_DEMO_ACCOUNTS', env('APP_ENV') !== 'production'),
 
+    'preview_password' => env('APP_PREVIEW_PASSWORD'),
+
 ];

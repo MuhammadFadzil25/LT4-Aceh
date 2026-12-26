@@ -15,12 +15,12 @@
             </div>
         </template>
 
-        <div class="absolute inset-0 z-10" style="background: linear-gradient(180deg, rgba(36, 19, 10, 0.82) 0%, rgba(54, 30, 18, 0.64) 58%, rgba(74, 44, 29, 0.34) 84%, rgba(255, 255, 255, 0.98) 100%);"></div>
-        <div class="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-32 bg-gradient-to-t from-white via-white/70 to-transparent"></div>
+        <div class="absolute inset-0 z-10" style="background: linear-gradient(180deg, rgba(36, 19, 10, 0.82) 0%, rgba(54, 30, 18, 0.66) 54%, rgba(54, 30, 18, 0.44) 76%, rgba(255, 255, 255, 0.28) 90%, rgba(255, 255, 255, 0.96) 100%);"></div>
+        <div class="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-24 sm:h-28" style="background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.25) 45%, rgba(255, 255, 255, 0.75) 78%, #ffffff 100%);"></div>
         <div class="pointer-events-none absolute -right-20 top-10 z-10 h-72 w-72 rounded-full bg-[#F59E0B]/22 blur-3xl"></div>
         <div class="pointer-events-none absolute -left-24 top-1/4 z-10 h-72 w-72 rounded-full bg-[#B51F20]/22 blur-3xl"></div>
 
-        <div class="relative z-20 mx-auto flex max-w-4xl flex-col items-center px-4 py-12 text-center sm:px-6 sm:py-16 lg:py-20">
+        <div class="relative z-20 mx-auto flex max-w-4xl flex-col items-center px-4 pt-12 pb-24 text-center sm:px-6 sm:pt-16 sm:pb-28 lg:pt-20 lg:pb-32">
 
             <h1 class="font-display text-4xl font-extrabold leading-[1.06] tracking-tight text-white sm:text-5xl lg:text-[3.75rem]">
                 <span class="block">Lomba Tingkat IV</span>
@@ -131,7 +131,7 @@
             </div>
 
             {{-- 4. Baris 4 Logo Resmi (Kapsul putih bersih menyambung ke gradasi putih bawah hero) --}}
-            <div class="mt-4 mb-8 inline-flex flex-wrap items-center justify-center gap-4 rounded-full border border-[#DFCBB8] bg-white/95 px-7 py-3 shadow-[0_14px_34px_-12px_rgba(46,26,15,0.18)] backdrop-blur-md sm:mt-6 sm:gap-6 sm:px-10">
+            <div class="mt-6 mb-2 inline-flex flex-wrap items-center justify-center gap-4 rounded-full border border-[#DFCBB8] bg-white/95 px-7 py-3 shadow-[0_14px_34px_-12px_rgba(46,26,15,0.18)] backdrop-blur-md sm:gap-6 sm:px-10">
                 <img src="{{ asset('images/logos/logo-kwarnas-pramuka.png') }}" alt="Logo Kwarnas" class="h-10 w-10 object-contain sm:h-11 sm:w-11">
                 <span class="h-7 w-[1.5px] rounded-full bg-[#5B3A29]/25"></span>
                 <img src="{{ asset('images/logos/logo-gerakan-pramuka-tunas-kelapa.svg') }}" alt="Tunas Kelapa" class="h-10 w-10 object-contain sm:h-11 sm:w-11">
@@ -144,7 +144,7 @@
     </section>
 
     {{-- SECTION 1: LAUNCHING LOGO RESMI LT-IV ACEH 2027 (WARM BLUSH GRADIENT) --}}
-    <section id="launching-logo" class="relative overflow-hidden bg-gradient-to-b from-white via-[#FFF9F5] to-[#FDF3EB] py-16 sm:py-20">
+    <section id="launching-logo" class="relative overflow-hidden bg-gradient-to-b from-white via-[#FFF9F5] to-[#FDF3EB] pt-6 pb-14 sm:pt-8 sm:pb-16">
         <div class="pointer-events-none absolute -right-24 top-8 h-72 w-72 rounded-full bg-[#B51F20]/[0.06] blur-3xl"></div>
         <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
@@ -221,40 +221,42 @@
                     </div>
                 </div>
 
-                {{-- Kanan: Narasi Editorial & Daftar Filosofi Hairline --}}
+                {{-- Kanan: Narasi Editorial & Identitas Warna Resmi --}}
                 <div data-reveal data-reveal-delay="1" class="lg:col-span-7">
 
-                    <h2 class="mt-3 font-display text-2xl font-extrabold tracking-[-0.025em] text-[#2E1A0F] sm:text-3xl lg:text-[2.25rem] lg:leading-[1.15]">
-                        Logo Resmi Lomba Tingkat IV <span class="text-[#B51F20]">Aceh 2027</span>
+                    <h2 class="mt-1 font-display text-2xl font-bold tracking-[-0.025em] text-[#2E1A0F] sm:text-3xl lg:text-[2.25rem] lg:leading-[1.15]">
+                        Logo Resmi LT-IV <span class="text-[#B51F20]">Aceh {{ $eventMeta['year'] }}</span>
                     </h2>
 
-                    <p class="mt-3 max-w-2xl text-sm font-medium leading-relaxed text-[#6B5B4E] sm:text-[15px]">
+                    <p class="mt-3 max-w-2xl text-sm font-normal leading-relaxed text-[#6B5B4E] sm:text-[15px]">
                         Diperkenalkan secara resmi oleh Kwartir Daerah Gerakan Pramuka Aceh sebagai identitas tunggal seluruh kegiatan, atribut regu, publikasi, dan dokumen menuju LT-V Nasional.
                     </p>
 
-                    <dl class="mt-6 divide-y divide-[#EFE6DC] border-y border-[#EFE6DC]">
-                        <div class="-mx-3 flex items-start gap-4 rounded-xl px-3 py-3.5 transition hover:bg-white/80">
-                            <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#4A2C1D] font-display text-[11px] font-extrabold tabular-nums text-[#FCD34D]">01</span>
-                            <div class="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-2">
-                                <dt class="font-display text-sm font-extrabold text-[#2E1A0F] sm:w-48 sm:shrink-0">Monogram Geometris LT4</dt>
-                                <dd class="text-sm font-medium text-[#6B5B4E]">Bentuk saling mengait melambangkan sinergi 23 Kwarcab se-Aceh.</dd>
+                    <div class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                        <div class="rounded-2xl border border-[#EFE6DC] bg-white/90 p-4 shadow-xs transition hover:border-[#B51F20]/40">
+                            <div class="flex items-center gap-2.5">
+                                <span class="h-3 w-3 shrink-0 rounded-full bg-[#B51F20] ring-2 ring-[#B51F20]/15"></span>
+                                <h3 class="text-sm font-semibold text-[#2E1A0F]">Merah Penggalang</h3>
                             </div>
+                            <p class="mt-2 text-xs font-normal leading-relaxed text-[#6B5B4E]">Keberanian, semangat juang, dan sportivitas regu.</p>
                         </div>
-                        <div class="-mx-3 flex items-start gap-4 rounded-xl px-3 py-3.5 transition hover:bg-white/80">
-                            <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#B51F20] font-display text-[11px] font-extrabold tabular-nums text-white">02</span>
-                            <div class="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-2">
-                                <dt class="font-display text-sm font-extrabold text-[#2E1A0F] sm:w-48 sm:shrink-0">Merah Penggalang</dt>
-                                <dd class="text-sm font-medium text-[#6B5B4E]">Warna utama identitas LT-IV menegaskan keberanian dan sportivitas regu.</dd>
+
+                        <div class="rounded-2xl border border-[#EFE6DC] bg-white/90 p-4 shadow-xs transition hover:border-[#F59E0B]/50">
+                            <div class="flex items-center gap-2.5">
+                                <span class="h-3 w-3 shrink-0 rounded-full bg-[#F59E0B] ring-2 ring-[#F59E0B]/20"></span>
+                                <h3 class="text-sm font-semibold text-[#2E1A0F]">Emas Kwarda</h3>
                             </div>
+                            <p class="mt-2 text-xs font-normal leading-relaxed text-[#6B5B4E]">Prestasi tertinggi dan kehormatan kontingen Aceh.</p>
                         </div>
-                        <div class="-mx-3 flex items-start gap-4 rounded-xl px-3 py-3.5 transition hover:bg-white/80">
-                            <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#15803D] font-display text-[11px] font-extrabold tabular-nums text-white">03</span>
-                            <div class="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-2">
-                                <dt class="font-display text-sm font-extrabold text-[#2E1A0F] sm:w-48 sm:shrink-0">Edisi 2027 Kwarda Aceh</dt>
-                                <dd class="text-sm font-medium text-[#6B5B4E]">Penanda resmi seluruh atribut regu, publikasi, dan jalan menuju LT-V Nasional.</dd>
+
+                        <div class="rounded-2xl border border-[#EFE6DC] bg-white/90 p-4 shadow-xs transition hover:border-[#15803D]/40">
+                            <div class="flex items-center gap-2.5">
+                                <span class="h-3 w-3 shrink-0 rounded-full bg-[#15803D] ring-2 ring-[#15803D]/15"></span>
+                                <h3 class="text-sm font-semibold text-[#2E1A0F]">Hijau Aceh</h3>
                             </div>
+                            <p class="mt-2 text-xs font-normal leading-relaxed text-[#6B5B4E]">Keseimbangan alam Seulawah dan jati diri daerah.</p>
                         </div>
-                    </dl>
+                    </div>
 
                 </div>
             </div>
@@ -268,15 +270,9 @@
             {{-- Split Editorial Header --}}
             <div data-reveal class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
                 <div class="max-w-2xl">
-                    <p class="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#8C5E44]">
-                        Kwarda Aceh &middot; Menuju LT-V Nasional
-                    </p>
                     <h2 class="mt-2 font-display text-2xl font-extrabold leading-tight tracking-[-0.025em] text-[#2E1A0F] sm:text-3xl lg:text-4xl">
-                        Memperebutkan Tiket Menuju <span class="text-[#B51F20]">LT-V Nasional</span>
+                        Memperebutkan Tiket Menuju <br><span class="text-[#B51F20]">LT-V Nasional</span>
                     </h2>
-                    <p class="mt-2 text-sm font-medium leading-relaxed text-[#6B5B4E] sm:text-base">
-                        Regu Putra &amp; Putri terbaik dari 23 kabupaten/kota di Aceh akan membawa nama Provinsi Aceh ke panggung <strong class="font-bold text-[#2E1A0F]">Lomba Tingkat V Nasional</strong>.
-                    </p>
                 </div>
 
             </div>
@@ -285,28 +281,24 @@
             <div data-reveal data-reveal-delay="1" class="lt4-card-elevated mt-8 overflow-hidden rounded-[24px] border border-[#E6D5C3] bg-white">
                 <div class="grid grid-cols-2 divide-y divide-[#EFE6DC] sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
                     <div class="bg-gradient-to-b from-[#F9F1E8] via-white to-white px-6 py-6 transition hover:from-[#F4E8DA] sm:px-7">
-                        <span class="block h-[2.5px] w-7 rounded-full bg-[#4A2C1D]"></span>
                         <p class="mt-3 font-display text-4xl font-extrabold leading-none tracking-[-0.04em] tabular-nums text-[#2E1A0F] sm:text-[2.75rem]">{{ $stats['kwarcabs_count'] }}</p>
                         <p class="mt-2.5 text-sm font-extrabold text-[#2E1A0F]">Kabupaten / Kota</p>
                         <p class="mt-0.5 text-xs font-medium text-[#6B5B4E]">{{ $stats['kota_count'] }} Kota &amp; {{ $stats['kabupaten_count'] }} Kabupaten</p>
                     </div>
 
                     <div class="bg-gradient-to-b from-[#FEF2F2] via-white to-white px-6 py-6 transition hover:from-[#FDE8E8] sm:px-7">
-                        <span class="block h-[2.5px] w-7 rounded-full bg-[#B51F20]"></span>
                         <p class="mt-3 font-display text-4xl font-extrabold leading-none tracking-[-0.04em] tabular-nums text-[#B51F20] sm:text-[2.75rem]">{{ $stats['teams_count'] }}</p>
                         <p class="mt-2.5 text-sm font-extrabold text-[#2E1A0F]">Regu Peserta</p>
                         <p class="mt-0.5 text-xs font-medium text-[#6B5B4E]">{{ $stats['teams_putra_count'] }} Putra &amp; {{ $stats['teams_putri_count'] }} Putri</p>
                     </div>
 
                     <div class="bg-gradient-to-b from-[#ECFDF5] via-white to-white px-6 py-6 transition hover:from-[#DCFCE7] sm:px-7">
-                        <span class="block h-[2.5px] w-7 rounded-full bg-[#15803D]"></span>
                         <p class="mt-3 font-display text-4xl font-extrabold leading-none tracking-[-0.04em] tabular-nums text-[#15803D] sm:text-[2.75rem]">{{ $stats['competitions_count'] }}</p>
                         <p class="mt-2.5 text-sm font-extrabold text-[#2E1A0F]">Mata Lomba</p>
                         <p class="mt-0.5 text-xs font-medium text-[#6B5B4E]">4 Hari &middot; {{ $eventDateRange }}</p>
                     </div>
 
                     <div class="bg-gradient-to-b from-[#FFFBEB] via-white to-white px-6 py-6 transition hover:from-[#FEF3C7] sm:px-7">
-                        <span class="block h-[2.5px] w-7 rounded-full bg-[#D97706]"></span>
                         <div class="mt-3 flex items-baseline gap-2">
                             <p class="font-display text-4xl font-extrabold leading-none tracking-[-0.04em] tabular-nums text-[#B45309] sm:text-[2.75rem]">2</p>
                             <span class="rounded-full bg-[#FEF3C7] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#92400E]">Putra &amp; Putri</span>
@@ -320,51 +312,7 @@
     </section>
 
 
-    {{-- SECTION TIMELINE KLASIK MENYAMPING (DESEMBER 2026 - APRIL 2027) --}}
-    @php
-        $timelineSteps = [
-            [
-                'num' => '01',
-                'period' => 'Des 2026',
-                'status' => 'Berjalan',
-                'tone' => 'active',
-                'title' => 'Rilis Juknis',
-                'desc' => 'Akun Kwarcab & Guide Book',
-            ],
-            [
-                'num' => '02',
-                'period' => 'Jan – Feb 2027',
-                'status' => 'Berikutnya',
-                'tone' => 'normal',
-                'title' => 'Pendaftaran',
-                'desc' => '23 Kwarcab · 8 Inti + 2 Cad',
-            ],
-            [
-                'num' => '03',
-                'period' => 'Awal Mar 2027',
-                'status' => 'Terjadwal',
-                'tone' => 'normal',
-                'title' => 'Verifikasi Tahap 1',
-                'desc' => 'Seleksi Berkas & Kunci Mutlak',
-            ],
-            [
-                'num' => '04',
-                'period' => 'Akhir Mar 2027',
-                'status' => 'Terjadwal',
-                'tone' => 'normal',
-                'title' => 'Kapling & SIM-T',
-                'desc' => 'Nomor Urut, Tenda & Uji Juri',
-            ],
-            [
-                'num' => '05',
-                'period' => '4 – 8 Apr 2027',
-                'status' => 'Puncak Acara',
-                'tone' => 'peak',
-                'title' => 'Pelaksanaan LT-IV',
-                'desc' => 'Seulawah Scout Camp, Pidie',
-            ],
-        ];
-    @endphp
+    {{-- SECTION TIMELINE KLASIK MENYAMPING (DINAMIS DARI EVENT AKTIF) --}}
     <section class="bg-gradient-to-b from-white via-[#FFFDFB] to-[#FAF4EC]/70 py-14 sm:py-16">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
 
@@ -394,44 +342,42 @@
                     {{-- Garis Rel Horizontal Klasik Presisi di Tengah Medali --}}
                     <div class="pointer-events-none absolute left-[10%] right-[10%] top-[44px] h-[2px] bg-[#E7DDD3]">
                         <span class="absolute -left-1 top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-[#4A2C1D]"></span>
-                        <div class="h-full w-1/4 rounded-full bg-gradient-to-r from-[#4A2C1D] via-[#B51F20] to-[#F59E0B]"></div>
+                        <div class="h-full rounded-full bg-gradient-to-r from-[#4A2C1D] via-[#B51F20] to-[#F59E0B] transition-all duration-500" style="width: {{ $timelineProgressPercent }}%"></div>
                         <span class="absolute -right-1 top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-[#D97706]"></span>
                     </div>
 
                     <div class="grid grid-cols-5 items-stretch gap-4">
                         @foreach($timelineSteps as $step)
                             @php
+                                $isDone = $step['tone'] === 'done';
                                 $isActive = $step['tone'] === 'active';
                                 $isPeak = $step['tone'] === 'peak';
                             @endphp
                             <div class="group relative flex h-full flex-col items-center snap-center text-center">
                                 {{-- Atas Garis: Periode Bulan --}}
-                                <p class="text-[11px] font-extrabold uppercase tracking-[0.14em] {{ $isPeak ? 'text-[#B45309]' : ($isActive ? 'text-[#B51F20]' : 'text-[#6B5B4E]') }}">
+                                <p class="text-[11px] font-extrabold uppercase tracking-[0.14em] {{ $isPeak ? 'text-[#B45309]' : ($isActive ? 'text-[#B51F20]' : ($isDone ? 'text-[#15803D]' : 'text-[#6B5B4E]')) }}">
                                     {{ $step['period'] }}
                                 </p>
 
                                 {{-- Pada Garis: Medali Nomor Klasik --}}
-                                <div class="relative z-10 mt-2 flex h-11 w-11 items-center justify-center rounded-full font-display text-sm font-extrabold transition duration-300 group-hover:scale-105 {{ $isActive ? 'bg-[#B51F20] text-white ring-4 ring-[#B51F20]/15 shadow-[0_10px_24px_-6px_rgba(181,31,32,0.45)]' : ($isPeak ? 'bg-[#2E1A0F] text-[#FCD34D] ring-4 ring-[#F59E0B]/25 shadow-[0_10px_24px_-6px_rgba(217,119,6,0.38)]' : 'border-2 border-[#C8B6A6] bg-white text-[#4A2C1D] ring-4 ring-white group-hover:border-[#B51F20]') }}">
+                                <div class="relative z-10 mt-2 flex h-11 w-11 items-center justify-center rounded-full font-display text-sm font-extrabold transition duration-300 group-hover:scale-105 {{ $isActive ? 'bg-[#B51F20] text-white ring-4 ring-[#B51F20]/15 shadow-[0_10px_24px_-6px_rgba(181,31,32,0.45)]' : ($isDone ? 'bg-[#15803D] text-white ring-4 ring-[#15803D]/15 shadow-[0_10px_24px_-6px_rgba(21,128,61,0.35)]' : ($isPeak ? 'bg-[#2E1A0F] text-[#FCD34D] ring-4 ring-[#F59E0B]/25 shadow-[0_10px_24px_-6px_rgba(217,119,6,0.38)]' : 'border-2 border-[#C8B6A6] bg-white text-[#4A2C1D] ring-4 ring-white group-hover:border-[#B51F20]')) }}">
                                     {{ $step['num'] }}
                                 </div>
 
                                 {{-- Penghubung Vertikal Halus --}}
-                                <div class="h-4 w-px {{ $isPeak ? 'bg-[#D97706]/55' : ($isActive ? 'bg-[#B51F20]/45' : 'bg-[#DFD2C5]') }}"></div>
+                                <div class="h-4 w-px {{ $isPeak ? 'bg-[#D97706]/55' : ($isActive ? 'bg-[#B51F20]/45' : ($isDone ? 'bg-[#15803D]/45' : 'bg-[#DFD2C5]')) }}"></div>
 
                                 {{-- Bawah Garis: Kartu Klasik Minim Kata & Tinggi Seragam --}}
-                                <div class="lt4-card-elevated lt4-smooth-card flex w-full flex-1 flex-col items-center justify-center rounded-2xl border border-t-[3px] px-4.5 py-5 group-hover:-translate-y-0.5 group-hover:shadow-md {{ $isPeak ? 'border-[#F59E0B]/45 border-t-[#F59E0B] bg-gradient-to-b from-[#3B2114] to-[#24130A] text-white' : ($isActive ? 'border-[#F3BFC0] border-t-[#B51F20] bg-gradient-to-b from-[#FFF5F5] to-white' : 'border-[#E7DDD3] border-t-[#7A523B] bg-gradient-to-b from-[#FCF8F3] to-white') }}">
-                                    <p class="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.14em] {{ $isActive ? 'rounded-full bg-[#FEE2E2] px-2.5 py-0.5 text-[#B51F20]' : ($isPeak ? 'rounded-full bg-[#F59E0B]/20 px-2.5 py-0.5 text-[#FCD34D]' : 'text-[#8C7A6B]') }}">
-                                        @if($isActive || $isPeak)
-                                            <span class="h-1.5 w-1.5 rounded-full {{ $isActive ? 'animate-pulse bg-[#B51F20]' : 'bg-[#F59E0B]' }}"></span>
+                                <div class="lt4-card-elevated lt4-smooth-card flex w-full flex-1 flex-col items-center justify-center rounded-2xl border border-t-[3px] px-4.5 py-5 group-hover:-translate-y-0.5 group-hover:shadow-md {{ $isPeak ? 'border-[#F59E0B]/45 border-t-[#F59E0B] bg-gradient-to-b from-[#3B2114] to-[#24130A] text-white' : ($isActive ? 'border-[#F3BFC0] border-t-[#B51F20] bg-gradient-to-b from-[#FFF5F5] to-white' : ($isDone ? 'border-[#BBF7D0] border-t-[#15803D] bg-gradient-to-b from-[#F0FDF4] to-white' : 'border-[#E7DDD3] border-t-[#7A523B] bg-gradient-to-b from-[#FCF8F3] to-white')) }}">
+                                    <p class="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.14em] {{ $isActive ? 'rounded-full bg-[#FEE2E2] px-2.5 py-0.5 text-[#B51F20]' : ($isDone ? 'rounded-full bg-[#DCFCE7] px-2.5 py-0.5 text-[#15803D]' : ($isPeak ? 'rounded-full bg-[#F59E0B]/20 px-2.5 py-0.5 text-[#FCD34D]' : 'text-[#8C7A6B]')) }}">
+                                        @if($isActive || $isPeak || $isDone)
+                                            <span class="h-1.5 w-1.5 rounded-full {{ $isActive ? 'animate-pulse bg-[#B51F20]' : ($isDone ? 'bg-[#15803D]' : 'bg-[#F59E0B]') }}"></span>
                                         @endif
                                         <span>{{ $step['status'] }}</span>
                                     </p>
                                     <h3 class="mt-2 font-display text-[15px] font-extrabold leading-snug {{ $isPeak ? 'text-white' : 'text-[#2E1A0F]' }}">
                                         {{ $step['title'] }}
                                     </h3>
-                                    <p class="mt-1 text-xs font-medium {{ $isPeak ? 'text-amber-100/85' : 'text-[#6B5B4E]' }}">
-                                        {{ $step['desc'] }}
-                                    </p>
                                 </div>
                             </div>
                         @endforeach
@@ -457,7 +403,7 @@
             <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                 <div class="max-w-2xl">
                     <h2 class="mt-3 font-display text-2xl font-extrabold leading-tight tracking-[-0.025em] text-white sm:text-4xl">
-                        4 Tahapan Untuk LT-IV Aceh 2027
+                        4 Tahapan Untuk LT-IV Aceh {{ $eventMeta['year'] }}
                     </h2>
                 </div>
             </div>
@@ -489,7 +435,6 @@
                             ></span>
                             <div class="min-w-0">
                                 <span class="block truncate text-xs font-extrabold sm:text-sm" x-text="step.label"></span>
-                                <span class="mt-0.5 block truncate text-[10px] font-semibold" :class="alurIndex === idx ? 'text-amber-100/90' : 'text-amber-100/70'" x-text="step.sub"></span>
                             </div>
                         </button>
                     </template>
@@ -502,24 +447,10 @@
                         <div class="relative z-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
                             <div class="max-w-3xl">
                                 <div class="flex flex-wrap items-center gap-2.5">
-                                    <span class="inline-flex rounded-lg bg-[#B51F20] px-3 py-1 text-[11px] font-black uppercase tracking-wider text-white" x-text="'Tahap ' + panel.step + ' — ' + panel.label"></span>
-                                    <span class="text-xs font-bold text-[#8C5E44]" x-text="panel.role"></span>
+                                    <span class="inline-flex text-sm font-extrabold uppercase tracking-wider text-[#2E1A0F]" x-text="'Tahap ' + panel.step + ' — ' + panel.label"></span>
                                 </div>
                                 <p class="mt-3.5 border-l-2 border-[#B51F20]/30 pl-4 text-base font-medium leading-relaxed text-[#334155] sm:text-[17px]" x-text="panel.desc"></p>
-                                <div class="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-                                    <template x-for="(point, pIdx) in panel.highlights" :key="'ap-'+pIdx">
-                                        <div class="flex items-start gap-2 rounded-xl border border-[#BBF7D0]/80 bg-[#F0FDF4] px-3.5 py-2.5 text-xs font-bold text-[#14532D]">
-                                            <i data-lucide="check" class="mt-0.5 h-4 w-4 shrink-0 text-[#15803D]"></i>
-                                            <span x-text="point"></span>
-                                        </div>
-                                    </template>
-                                </div>
                             </div>
-
-                            <a :href="panel.ctaUrl" class="lt4-press inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#B51F20] to-[#8F1718] px-6 py-3 text-xs font-black text-white shadow-sm transition hover:brightness-110 active:scale-[0.98]">
-                                <span x-text="panel.ctaLabel"></span>
-                                <i data-lucide="arrow-up-right" class="h-4 w-4 text-[#FCD34D]"></i>
-                            </a>
                         </div>
                     </div>
                 </template>
@@ -528,21 +459,20 @@
     </section>
 
 
-    {{-- SECTION 5: AGENDA PELAKSANAAN 4 HARI (MACOS CALENDAR SHEET) --}}
+    {{-- SECTION 5: AGENDA PELAKSANAAN 4 HARI --}}
     <section class="bg-gradient-to-b from-white via-[#FFFDF9] to-[#FAF4EC] py-14 sm:py-16">
         <div data-reveal class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             {{-- Header Editorial Ringkas --}}
             <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                 <div>
-                    <p class="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#8C5E44]">
-                        Jadwal Resmi
-                    </p>
-                    <h2 class="mt-2 font-display text-2xl font-extrabold tracking-[-0.025em] text-[#2E1A0F] sm:text-3xl">
+                    <h2 class="font-display text-2xl font-extrabold tracking-[-0.025em] text-[#2E1A0F] sm:text-3xl">
                         Agenda Pelaksanaan LT-IV Aceh
                     </h2>
-                    <p class="mt-1.5 text-sm font-medium text-[#6B5B4E]">
-                        <strong class="font-bold text-[#2E1A0F]">{{ $scheduleSpan }}</strong> &middot; Seulawah Scout Camp, Pidie, Aceh
-                    </p>
+                    @if($scheduleSpan)
+                        <p class="mt-1.5 text-sm font-medium text-[#6B5B4E]">
+                            <strong class="font-bold text-[#2E1A0F]">{{ $scheduleSpan }}</strong> &middot; {{ $activeEvent->location }}
+                        </p>
+                    @endif
                 </div>
 
                 <a href="{{ route('jadwal') }}" class="lt4-press inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border border-[#E7DDD3] bg-[#FAF7F3] px-4 text-xs font-extrabold text-[#2E1A0F] shadow-xs transition hover:border-[#D97706]/50 hover:bg-white">
@@ -550,6 +480,26 @@
                     <i data-lucide="chevron-right" class="h-4 w-4 text-[#D97706]"></i>
                 </a>
             </div>
+
+            @if(!empty($scheduleNotice) && ($scheduleNotice['mode'] ?? '') === 'updating')
+                <div class="mt-6 flex items-start gap-3 rounded-2xl border border-[#F59E0B]/40 border-l-4 border-l-[#D97706] bg-[#FFFBEB] px-5 py-3.5 text-[#2E1A0F]">
+                    <i data-lucide="clock" class="mt-0.5 h-4 w-4 shrink-0 text-[#B45309]"></i>
+                    <div>
+                        <p class="font-display text-sm font-extrabold">{{ $scheduleNotice['title'] }}</p>
+                        <p class="mt-0.5 text-xs font-medium text-[#5C4B3E]">{{ $scheduleNotice['message'] }}</p>
+                    </div>
+                </div>
+            @endif
+
+            @if($totalAgendaItems === 0)
+                <div class="mt-8 rounded-[24px] border border-dashed border-[#DFD2C5] bg-white px-6 py-12 text-center shadow-xs">
+                    <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FAF3EA] text-[#4A2C1D] ring-1 ring-[#E7DDD3]">
+                        <i data-lucide="calendar-clock" class="h-6 w-6"></i>
+                    </span>
+                    <h3 class="mt-4 font-display text-lg font-extrabold text-[#2E1A0F]">{{ $scheduleNotice['title'] ?? 'Jadwal Resmi Belum Dipublikasikan' }}</h3>
+                    <p class="mx-auto mt-1.5 max-w-lg text-sm font-medium text-[#6B5B4E]">{{ $scheduleNotice['message'] ?? 'Penjadwalan kegiatan dan mata lomba sedang disusun oleh Panitia Kwarda Aceh.' }}</p>
+                </div>
+            @else
 
             {{-- Tab H-1 + 4 Hari Terpisah (Rata Tengah · Gaya Ikon Kalender macOS) --}}
             <div class="mt-8 flex justify-center">
@@ -664,9 +614,7 @@
                                 </div>
                                 <p
                                     class="mt-0.5 text-xs font-medium text-[#6B5B4E]"
-                                    x-text="item.kind === 'umum'
-                                        ? (item.location_post + ' · Jadwal Umum')
-                                        : (item.location_post + ' · ' + item.assigned_judges_count + ' Juri · Nilai s.d. ' + item.window_end_time + ' WIB (+' + item.scoring_window_minutes + ' mnt)')"
+                                    x-text="item.location_post"
                                 ></p>
                             </div>
 
@@ -695,48 +643,66 @@
                     </div>
                 </div>
             </div>
+            @endif
         </div>
     </section>
 
-    {{-- SECTION 6: GALERI SEULAWAH SCOUT CAMP (SOFT SEULAWAH SAGE-IVORY) --}}
-    <section class="border-t border-[#DCE8DF] bg-gradient-to-b from-[#F1F7F3] via-[#F9FCF9] to-[#FAF7F3] py-14 sm:py-16">
+    {{-- SECTION 6: GALERI SEULAWAH SCOUT CAMP (SLIDER HORIZONTAL RINGKAS · KREM HANGAT) --}}
+    <section class="border-t border-[#E6D5C3] bg-gradient-to-b from-[#FAF4EC] via-[#FFFDF9] to-white py-12 sm:py-14">
         <div data-reveal class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div class="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
-                <div>
-                    <p class="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#15803D]">
-                        Lokasi Kegiatan
-                    </p>
-                    <h2 class="mt-2 font-display text-2xl font-extrabold tracking-[-0.025em] text-[#2E1A0F] sm:text-3xl">
-                        Galeri Seulawah Scout Camp
-                    </h2>
-                    <p class="mt-1.5 text-sm font-medium text-[#6B5B4E]">
-                        Tampilan Drone View, Gerbang Utama, dan kawasan Seulawah Scout Camp, Pidie, Aceh.
-                    </p>
-                </div>
+            <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+                <h2 class="font-display text-2xl font-bold tracking-[-0.025em] text-[#2E1A0F] sm:text-3xl">
+                    Galeri Seulawah Scout Camp
+                </h2>
 
-                {{-- Segmented Filter Tab macOS --}}
-                <div class="inline-flex flex-wrap self-start rounded-2xl border border-[#D3E5D8] bg-[#E6F1E9]/85 p-1 lg:self-auto">
-                    <template x-for="tab in galleryTabs" :key="'gt-'+tab.key">
+                <div class="flex flex-wrap items-center justify-between gap-4 lg:justify-end">
+                    {{-- Tab Underline Bersih --}}
+                    <div class="flex items-center gap-5 overflow-x-auto border-b border-[#E7DDD3] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                        <template x-for="tab in galleryTabs" :key="'gt-'+tab.key">
+                            <button
+                                type="button"
+                                @click="galleryFilter = tab.key"
+                                class="-mb-px shrink-0 cursor-pointer border-b-2 pb-2.5 text-xs transition sm:text-[13px]"
+                                :class="galleryFilter === tab.key
+                                    ? 'border-[#B51F20] font-semibold text-[#2E1A0F]'
+                                    : 'border-transparent font-medium text-[#7A6A5C] hover:text-[#2E1A0F]'"
+                            >
+                                <span x-text="tab.label"></span>
+                                <span class="ml-1 text-[11px] tabular-nums opacity-70" x-text="galleryCount(tab.key)"></span>
+                            </button>
+                        </template>
+                    </div>
+
+                    <div class="hidden shrink-0 items-center gap-1.5 sm:flex">
                         <button
                             type="button"
-                            @click="galleryFilter = tab.key"
-                            class="lt4-press rounded-xl px-3.5 py-2 text-xs font-extrabold transition"
-                            :class="galleryFilter === tab.key
-                                ? 'bg-[#15803D] text-white shadow-sm'
-                                : 'text-[#166534] hover:text-[#14532D]'"
-                            x-text="tab.label + ' · ' + galleryCount(tab.key)"
-                        ></button>
-                    </template>
+                            @click="scrollGallery(-1)"
+                            aria-label="Geser galeri ke kiri"
+                            class="lt4-press flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#DFD2C5] bg-white text-[#4A2C1D] transition hover:border-[#B51F20]/50 hover:text-[#B51F20]"
+                        >
+                            <i data-lucide="chevron-left" class="h-4 w-4"></i>
+                        </button>
+                        <button
+                            type="button"
+                            @click="scrollGallery(1)"
+                            aria-label="Geser galeri ke kanan"
+                            class="lt4-press flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#DFD2C5] bg-white text-[#4A2C1D] transition hover:border-[#B51F20]/50 hover:text-[#B51F20]"
+                        >
+                            <i data-lucide="chevron-right" class="h-4 w-4"></i>
+                        </button>
+                    </div>
                 </div>
             </div>
 
-            <div class="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div
+                x-ref="galleryTrack"
+                class="mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            >
                 <template x-for="(item, idx) in filteredGallery" :key="galleryFilter + '-' + item.image">
                     <button
                         type="button"
                         @click="openGalleryModal(idx)"
-                        class="lt4-smooth-card lt4-fade-swap group relative cursor-pointer overflow-hidden rounded-[24px] border border-[#E7DDD3] bg-[#24130A] text-left shadow-sm hover:-translate-y-0.5 hover:border-[#B51F20]/50 hover:shadow-xl"
-                        :class="galleryFilter === 'semua' && idx === 0 ? 'sm:col-span-2 lg:col-span-2 lg:row-span-2 min-h-[260px] lg:min-h-[380px]' : 'aspect-[16/10]'"
+                        class="lt4-smooth-card lt4-fade-swap group relative aspect-[4/3] w-[82%] shrink-0 snap-start cursor-pointer overflow-hidden rounded-[20px] border border-[#E7DDD3] bg-[#24130A] text-left shadow-xs hover:-translate-y-0.5 hover:border-[#B51F20]/50 hover:shadow-lg sm:w-[46%] lg:w-[calc((100%-3rem)/4)]"
                     >
                         <img
                             :src="item.image"
@@ -746,14 +712,13 @@
                         >
                         <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1A0E07]/85 via-[#1A0E07]/20 to-transparent"></div>
 
-                        <div class="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-xl border border-white/25 bg-black/30 text-white opacity-80 backdrop-blur-md transition group-hover:bg-[#F59E0B] group-hover:text-[#24130A] group-hover:opacity-100">
-                            <i data-lucide="maximize-2" class="h-4 w-4"></i>
+                        <div class="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-lg border border-white/25 bg-black/30 text-white opacity-80 backdrop-blur-md transition group-hover:bg-[#F59E0B] group-hover:text-[#24130A] group-hover:opacity-100">
+                            <i data-lucide="maximize-2" class="h-3.5 w-3.5"></i>
                         </div>
 
-                        <div class="absolute inset-x-0 bottom-0" :class="galleryFilter === 'semua' && idx === 0 ? 'p-5 sm:p-7' : 'p-4 sm:p-5'">
-                            <span class="inline-flex rounded-lg bg-[#F59E0B]/95 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-[#24130A]" x-text="item.categoryLabel"></span>
-                            <h3 class="mt-1.5 font-display font-extrabold leading-snug text-white" :class="galleryFilter === 'semua' && idx === 0 ? 'text-lg sm:text-2xl' : 'text-base sm:text-lg'" x-text="item.title"></h3>
-                            <p class="mt-1 text-xs font-medium text-amber-100/85" :class="galleryFilter === 'semua' && idx === 0 ? 'line-clamp-2 max-w-xl sm:text-sm' : 'line-clamp-1'" x-text="item.caption"></p>
+                        <div class="absolute inset-x-0 bottom-0 p-4">
+                            <span class="inline-flex rounded-md bg-[#F59E0B]/95 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#24130A]" x-text="item.categoryLabel"></span>
+                            <h3 class="mt-1.5 line-clamp-2 text-sm font-semibold leading-snug text-white" x-text="item.title"></h3>
                         </div>
                     </button>
                 </template>
@@ -761,133 +726,100 @@
         </div>
     </section>
 
-    {{-- SECTION 7: FLYER UTAMA & 3 BERITA TERBARU (BG WHITE) --}}
+    {{-- SECTION 7: BERITA & DOKUMENTASI TERBARU (SLIDER HORIZONTAL 4 KARTU · FULL-WIDTH) --}}
     <section class="border-t border-[#E7DDD3] bg-white py-14 sm:py-16">
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div class="grid gap-10 lg:grid-cols-12">
-                {{-- Flyer Utama --}}
-                <div data-reveal class="lg:col-span-4">
-                    <p class="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#B51F20]">Poster Resmi</p>
-                    <h2 class="mt-1.5 font-display text-2xl font-extrabold tracking-[-0.025em] text-[#2E1A0F]">Flyer Utama {{ $activeEvent->short_name ?? 'LT4' }}</h2>
-                    <p class="mt-1 text-xs font-medium text-[#6B5B4E]">Klik poster untuk memperbesar &amp; unduh.</p>
-                    <div @click="openFlyerModal()" class="lt4-card-elevated lt4-smooth-card group relative mt-5 cursor-pointer overflow-hidden rounded-[24px] border border-[#E7DDD3] bg-white ring-1 ring-[#B51F20]/10 hover:-translate-y-0.5 hover:shadow-xl">
-                        <div class="relative aspect-[3/4] w-full overflow-hidden">
-                            <img src="{{ asset($flyerPath) }}" alt="Flyer Utama {{ $activeEvent->short_name }}" class="h-full w-full transform-gpu object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]">
-                            <div class="absolute inset-x-0 top-0 bg-gradient-to-b from-white/92 via-white/60 to-transparent px-6 pb-10 pt-6 text-center">
-                                <div class="mx-auto mb-2 inline-flex items-center gap-2 rounded-full bg-white/95 px-3.5 py-1 shadow-xs ring-1 ring-black/[0.06]">
-                                    <img src="{{ asset('images/logos/logo-kwarnas-pramuka.png') }}" alt="Kwarnas" class="h-4 w-4 object-contain">
-                                    <img src="{{ asset('images/logos/logo-kwarda-aceh.png') }}" alt="Kwarda Aceh" class="h-5 w-5 object-contain">
-                                    <img src="{{ asset('images/logos/logo-lt4.png') }}" alt="LT-IV Aceh" class="h-4.5 w-auto object-contain">
-                                    <img src="{{ asset('images/logos/logo-wosm-scout-2024.svg') }}" alt="WOSM" class="h-4 w-4 object-contain">
-                                </div>
-                                <p class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#B51F20]">Kwartir Daerah Gerakan Pramuka Aceh</p>
-                                <h3 class="mt-1 font-display text-2xl font-extrabold text-[#2E1A0F]">LT-IV ACEH 2027</h3>
-                                <div class="mx-auto mt-2 inline-block rounded-lg border-b-2 border-[#B51F20] bg-[#3B2114] px-3 py-1 text-[11px] font-extrabold text-[#FCD34D]">
-                                    {{ $eventDateRange }} &middot; {{ $activeEvent->location }}
-                                </div>
-                            </div>
-                            <div class="absolute inset-x-4 bottom-4 flex items-center justify-center">
-                                <span class="inline-flex items-center gap-2 rounded-full border border-[#F59E0B]/40 bg-gradient-to-r from-[#3B2114]/90 to-[#24130A]/90 px-4 py-2 text-xs font-extrabold text-white shadow-lg backdrop-blur-md transition group-hover:brightness-110">
-                                    <i data-lucide="maximize-2" class="h-3.5 w-3.5 text-[#FCD34D]"></i>
-                                    <span>Perbesar &amp; Unduh Poster</span>
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+        <div data-reveal class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+                <h2 class="font-display text-2xl font-bold tracking-[-0.025em] text-[#2E1A0F] sm:text-3xl">
+                    Berita &amp; Dokumentasi Terbaru
+                </h2>
 
-                {{-- 3 Berita Terbaru --}}
-                <div data-reveal data-reveal-delay="1" class="flex flex-col lg:col-span-8">
-                    <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-                        <div>
-                            <p class="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#15803D]">Kabar Lapangan</p>
-                            <h2 class="mt-1.5 font-display text-2xl font-extrabold tracking-[-0.025em] text-[#2E1A0F]">Berita &amp; Dokumentasi Terbaru</h2>
-                            <p class="mt-1 text-xs font-medium text-[#6B5B4E]">Liputan resmi dari pos-pos lomba Seulawah Scout Camp, Pidie, Aceh.</p>
-                        </div>
-                        <a href="{{ route('berita') }}" class="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#4A2C1D] transition hover:text-[#B51F20] hover:underline">
-                            <span>Lihat Semua Berita</span>
-                            <i data-lucide="arrow-up-right" class="h-4 w-4 text-[#D97706]"></i>
-                        </a>
-                    </div>
-
+                <div class="flex items-center gap-4">
                     @if($newsPosts->isNotEmpty())
-                        @php
-                            $featuredNews = $newsPosts->first();
-                            $secondaryNews = $newsPosts->slice(1);
-                        @endphp
-                        <div class="mt-5 flex flex-1 flex-col gap-4">
-                            {{-- Berita Utama (Featured Horizontal) --}}
-                            <article
-                                @click="openNewsModal({{ Js::from([
-                                    'title' => $featuredNews->title,
-                                    'category' => $featuredNews->category,
-                                    'image' => asset($featuredNews->image_path ?? 'images/hero/saree-1.jpg'),
-                                    'published' => $featuredNews->published_at?->translatedFormat('d M Y · H:i') . ' WIB',
-                                    'content' => $featuredNews->content,
-                                ]) }})"
-                                class="lt4-card-elevated lt4-smooth-card group grid cursor-pointer grid-cols-1 overflow-hidden rounded-[24px] border border-[#E7DDD3] bg-white hover:-translate-y-0.5 hover:border-[#B51F20]/60 hover:shadow-md sm:grid-cols-12"
+                        <div class="hidden items-center gap-1.5 sm:flex">
+                            <button
+                                type="button"
+                                @click="scrollNews(-1)"
+                                aria-label="Geser berita ke kiri"
+                                class="lt4-press flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#DFD2C5] bg-white text-[#4A2C1D] transition hover:border-[#B51F20]/50 hover:text-[#B51F20]"
                             >
-                                <div class="aspect-[16/10] w-full overflow-hidden bg-[#FAF7F3] sm:col-span-5 sm:aspect-auto sm:h-full">
-                                    <img src="{{ asset($featuredNews->image_path ?? 'images/hero/saree-1.jpg') }}" alt="{{ $featuredNews->title }}" class="h-full w-full transform-gpu object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105">
-                                </div>
-                                <div class="flex flex-col justify-between p-5 sm:col-span-7 sm:p-6">
-                                    <div>
-                                        <div class="flex flex-wrap items-center gap-2.5">
-                                            <span class="rounded-md bg-[#B51F20] px-2.5 py-0.5 text-[10px] font-extrabold uppercase text-white">{{ $featuredNews->category }}</span>
-                                            <span class="text-[11px] font-semibold text-[#8C7A6B]">{{ $featuredNews->published_at?->translatedFormat('d M Y') }}</span>
-                                        </div>
-                                        <h3 class="mt-3 font-display text-base font-extrabold leading-snug text-[#2E1A0F] transition-colors group-hover:text-[#B51F20] sm:text-lg">
-                                            {{ $featuredNews->title }}
-                                        </h3>
-                                        <p class="mt-2 line-clamp-3 text-xs font-medium leading-relaxed text-[#6B5B4E] sm:text-sm">
-                                            {{ $featuredNews->excerpt }}
-                                        </p>
-                                    </div>
-                                    <p class="mt-4 inline-flex items-center gap-1.5 text-xs font-extrabold text-[#4A2C1D] transition-colors group-hover:text-[#B51F20]">
-                                        <span>Baca selengkapnya</span>
-                                        <i data-lucide="arrow-right" class="h-3.5 w-3.5 transition-transform duration-200 ease-out group-hover:translate-x-1"></i>
-                                    </p>
-                                </div>
-                            </article>
-
-                            {{-- Berita Pendamping (2 Grid Bawah) --}}
-                            @if($secondaryNews->isNotEmpty())
-                                <div class="grid flex-1 grid-cols-1 gap-4 sm:grid-cols-2">
-                                    @foreach($secondaryNews as $post)
-                                        <article
-                                            @click="openNewsModal({{ Js::from([
-                                                'title' => $post->title,
-                                                'category' => $post->category,
-                                                'image' => asset($post->image_path ?? 'images/hero/saree-1.jpg'),
-                                                'published' => $post->published_at?->translatedFormat('d M Y · H:i') . ' WIB',
-                                                'content' => $post->content,
-                                            ]) }})"
-                                            class="lt4-smooth-card group flex h-full cursor-pointer flex-col overflow-hidden rounded-[20px] border border-[#E7DDD3] bg-white shadow-xs hover:-translate-y-0.5 hover:border-[#B51F20]/45 hover:shadow-md"
-                                        >
-                                            <div class="aspect-[16/10] w-full shrink-0 overflow-hidden bg-[#FAF7F3]">
-                                                <img src="{{ asset($post->image_path ?? 'images/hero/saree-1.jpg') }}" alt="{{ $post->title }}" class="h-full w-full transform-gpu object-cover transition-transform duration-500 ease-out group-hover:scale-105">
-                                            </div>
-                                            <div class="flex flex-1 flex-col p-4">
-                                                <span class="self-start rounded-md bg-[#FDF2F2] px-2 py-0.5 text-[10px] font-extrabold uppercase text-[#B51F20] ring-1 ring-[#B51F20]/15">{{ $post->category }}</span>
-                                                <h3 class="mt-2 line-clamp-2 font-display text-sm font-extrabold leading-snug text-[#2E1A0F] group-hover:text-[#B51F20]">
-                                                    {{ $post->title }}
-                                                </h3>
-                                                <p class="mt-1.5 line-clamp-2 flex-1 text-xs font-medium text-[#6B5B4E]">
-                                                    {{ $post->excerpt }}
-                                                </p>
-                                                <p class="mt-3 flex items-center gap-1.5 border-t border-[#F2EAE2] pt-2.5 text-[11px] font-semibold text-[#8C7A6B]">
-                                                    <i data-lucide="calendar" class="h-3 w-3"></i>
-                                                    <span>{{ $post->published_at?->translatedFormat('d M Y') }}</span>
-                                                </p>
-                                            </div>
-                                        </article>
-                                    @endforeach
-                                </div>
-                            @endif
+                                <i data-lucide="chevron-left" class="h-4 w-4"></i>
+                            </button>
+                            <button
+                                type="button"
+                                @click="scrollNews(1)"
+                                aria-label="Geser berita ke kanan"
+                                class="lt4-press flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#DFD2C5] bg-white text-[#4A2C1D] transition hover:border-[#B51F20]/50 hover:text-[#B51F20]"
+                            >
+                                <i data-lucide="chevron-right" class="h-4 w-4"></i>
+                            </button>
                         </div>
                     @endif
+
+                    <a href="{{ route('berita') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#4A2C1D] transition hover:text-[#B51F20] hover:underline">
+                        <span>Lihat Semua Berita</span>
+                        <i data-lucide="arrow-up-right" class="h-4 w-4 text-[#D97706]"></i>
+                    </a>
                 </div>
             </div>
+
+            @if(!empty($newsNotice) && ($newsNotice['mode'] ?? '') === 'updating')
+                <div class="mt-5 flex items-start gap-3 rounded-2xl border border-[#F59E0B]/40 border-l-4 border-l-[#D97706] bg-[#FFFBEB] px-5 py-3.5 text-[#2E1A0F]">
+                    <i data-lucide="clock" class="mt-0.5 h-4 w-4 shrink-0 text-[#B45309]"></i>
+                    <div>
+                        <p class="text-sm font-semibold">{{ $newsNotice['title'] }}</p>
+                        <p class="mt-0.5 text-xs font-normal text-[#5C4B3E]">{{ $newsNotice['message'] }}</p>
+                    </div>
+                </div>
+            @endif
+
+            @if($newsPosts->isNotEmpty())
+                <div
+                    x-ref="newsTrack"
+                    class="mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                >
+                    @foreach($newsPosts as $post)
+                        <article
+                            @click="openNewsModal({{ Js::from([
+                                'title' => $post->title,
+                                'category' => $post->category,
+                                'image' => asset($post->image_path ?? 'images/hero/saree-1.jpg'),
+                                'published' => $post->published_at?->translatedFormat('d M Y · H:i') . ' WIB',
+                                'content' => $post->content,
+                            ]) }})"
+                            class="lt4-smooth-card group flex w-[82%] shrink-0 snap-start cursor-pointer flex-col overflow-hidden rounded-[20px] border border-[#E7DDD3] bg-white shadow-xs hover:-translate-y-0.5 hover:border-[#B51F20]/45 hover:shadow-md sm:w-[46%] lg:w-[calc((100%-3rem)/4)]"
+                        >
+                            <div class="aspect-[16/10] w-full shrink-0 overflow-hidden bg-[#FAF7F3]">
+                                <img src="{{ asset($post->image_path ?? 'images/hero/saree-1.jpg') }}" alt="{{ $post->title }}" loading="lazy" class="h-full w-full transform-gpu object-cover transition-transform duration-500 ease-out group-hover:scale-105">
+                            </div>
+                            <div class="flex flex-1 flex-col p-4">
+                                <div class="flex items-center justify-between gap-2 text-[11px]">
+                                    <span class="rounded-md bg-[#FDF2F2] px-2 py-0.5 font-semibold text-[#B51F20] ring-1 ring-[#B51F20]/15">{{ $post->category }}</span>
+                                    <span class="font-medium text-[#8C7A6B]">{{ $post->published_at?->translatedFormat('d M Y') }}</span>
+                                </div>
+                                <h3 class="mt-2.5 line-clamp-2 text-sm font-semibold leading-snug text-[#2E1A0F] transition-colors group-hover:text-[#B51F20]">
+                                    {{ $post->title }}
+                                </h3>
+                                <p class="mt-1.5 line-clamp-2 flex-1 text-xs font-normal leading-relaxed text-[#6B5B4E]">
+                                    {{ $post->excerpt }}
+                                </p>
+                                <p class="mt-3 inline-flex items-center gap-1 border-t border-[#F2EAE2] pt-2.5 text-xs font-semibold text-[#4A2C1D] transition-colors group-hover:text-[#B51F20]">
+                                    <span>Baca selengkapnya</span>
+                                    <i data-lucide="arrow-right" class="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5"></i>
+                                </p>
+                            </div>
+                        </article>
+                    @endforeach
+                </div>
+            @else
+                <div class="mt-6 flex flex-col items-center justify-center rounded-[24px] border border-dashed border-[#DFD2C5] bg-[#FAF7F3]/70 px-6 py-16 text-center">
+                    <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-[#B45309] shadow-xs ring-1 ring-[#E7DDD3]">
+                        <i data-lucide="newspaper" class="h-6 w-6"></i>
+                    </span>
+                    <h3 class="mt-4 font-display text-lg font-bold text-[#2E1A0F]">{{ $newsNotice['title'] ?? 'Belum Ada Berita Dipublikasikan' }}</h3>
+                    <p class="mx-auto mt-1.5 max-w-md text-sm font-normal text-[#6B5B4E]">{{ $newsNotice['message'] ?? 'Liputan dan berita resmi sedang disiapkan oleh tim publikasi Kwarda Aceh.' }}</p>
+                </div>
+            @endif
         </div>
     </section>
 
@@ -895,10 +827,7 @@
     <section id="sponsor-mitra" class="border-t border-[#E6D5C3] bg-gradient-to-b from-[#F5EAE0] via-[#FAF4EC] to-[#EFE6DC] py-12 sm:py-14">
         <div data-reveal class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div class="mx-auto max-w-xl text-center">
-                <p class="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#8C5E44]">
-                    Penyelenggara &amp; Sponsor
-                </p>
-                <h2 class="mt-2 font-display text-2xl font-extrabold tracking-[-0.025em] text-[#2E1A0F] sm:text-3xl">
+                <h2 class="font-display text-2xl font-extrabold tracking-[-0.025em] text-[#2E1A0F] sm:text-3xl">
                     Didukung &amp; Diselenggarakan Oleh
                 </h2>
             </div>
@@ -915,8 +844,8 @@
                         <p class="mt-3 text-xs font-extrabold text-[#2E1A0F]">Kwartir Daerah Aceh</p>
                     </div>
                     <div class="group flex flex-col items-center justify-center px-5 py-7 text-center transition hover:bg-[#FFF9F2]">
-                        <img src="{{ asset('images/logos/logo-lt4.png') }}" alt="LT-IV Aceh 2027" class="h-14 w-auto transform-gpu object-contain transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 sm:h-16">
-                        <p class="mt-3 text-xs font-extrabold text-[#2E1A0F]">LT-IV Aceh 2027</p>
+                        <img src="{{ asset('images/logos/logo-lt4.png') }}" alt="{{ $eventMeta['display_title'] }}" class="h-14 w-auto transform-gpu object-contain transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 sm:h-16">
+                        <p class="mt-3 text-xs font-extrabold text-[#2E1A0F]">{{ $eventMeta['display_title'] }}</p>
                     </div>
                     <div class="group flex flex-col items-center justify-center px-5 py-7 text-center transition hover:bg-[#FFF9F2]">
                         <img src="{{ asset('images/logos/logo-gerakan-pramuka-tunas-kelapa.svg') }}" alt="Gerakan Pramuka" class="h-14 w-14 transform-gpu object-contain transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 sm:h-16 sm:w-16">
@@ -930,63 +859,6 @@
             </div>
         </div>
     </section>
-
-    {{-- MODAL FLYER UTAMA --}}
-    <div
-        x-show="flyerModalOpen"
-        x-cloak
-        x-transition:enter="transition ease-out duration-200"
-        x-transition:enter-start="opacity-0"
-        x-transition:enter-end="opacity-100"
-        x-transition:leave="transition ease-in duration-150"
-        x-transition:leave-start="opacity-100"
-        x-transition:leave-end="opacity-0"
-        class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm"
-        @keydown.escape.window="flyerModalOpen = false"
-    >
-        <div
-            x-show="flyerModalOpen"
-            x-transition:enter="transition ease-[cubic-bezier(0.22,1,0.36,1)] duration-250"
-            x-transition:enter-start="opacity-0 scale-[0.96] translate-y-2"
-            x-transition:enter-end="opacity-100 scale-100 translate-y-0"
-            x-transition:leave="transition ease-in duration-150"
-            x-transition:leave-start="opacity-100 scale-100 translate-y-0"
-            x-transition:leave-end="opacity-0 scale-[0.97] translate-y-1"
-            @click.outside="flyerModalOpen = false"
-            class="w-full max-w-lg overflow-hidden rounded-3xl border border-[#E7DDD3] bg-white shadow-2xl"
-        >
-            <div class="flex items-center justify-between border-b border-[#EFE6DC] bg-[#FAF7F4] px-5 py-3.5">
-                <h3 class="font-display text-base font-extrabold text-[#2E1A0F]">Flyer Utama LT-IV Aceh 2027</h3>
-                <button type="button" @click="flyerModalOpen = false" class="lt4-press flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#E7DDD3] bg-white text-slate-500 transition hover:bg-red-50 hover:text-red-500">
-                    <i data-lucide="x" class="h-4 w-4"></i>
-                </button>
-            </div>
-            <div class="relative aspect-[3/4] w-full overflow-hidden bg-[#FAF7F4]">
-                <img src="{{ asset($flyerPath) }}" alt="Flyer {{ $activeEvent->short_name }}" class="h-full w-full object-cover">
-                <div class="absolute inset-x-0 top-0 bg-gradient-to-b from-white/92 via-white/60 to-transparent px-8 pb-10 pt-7 text-center">
-                    <div class="mx-auto mb-2.5 inline-flex items-center gap-2 rounded-full bg-white/95 px-3.5 py-1 shadow-xs ring-1 ring-black/[0.06]">
-                        <img src="{{ asset('images/logos/logo-kwarnas-pramuka.png') }}" alt="Kwarnas" class="h-4 w-4 object-contain">
-                        <img src="{{ asset('images/logos/logo-kwarda-aceh.png') }}" alt="Kwarda Aceh" class="h-5 w-5 object-contain">
-                        <img src="{{ asset('images/logos/logo-lt4.png') }}" alt="LT-IV Aceh" class="h-4.5 w-auto object-contain">
-                        <img src="{{ asset('images/logos/logo-wosm-scout-2024.svg') }}" alt="WOSM" class="h-4 w-4 object-contain">
-                    </div>
-                    <p class="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#B51F20]">Kwartir Daerah Gerakan Pramuka Aceh</p>
-                    <h4 class="mt-1 font-display text-3xl font-extrabold text-[#2E1A0F]">LT-IV ACEH 2027</h4>
-                    <p class="mt-1.5 inline-block rounded-lg border-b-2 border-[#B51F20] bg-[#3B2114] px-3 py-1 text-[11px] font-extrabold text-[#FCD34D]">{{ $eventDateRange }} &middot; {{ $activeEvent->location }}</p>
-                </div>
-            </div>
-            <div class="flex items-center justify-between gap-3 border-t border-[#EFE6DC] bg-[#FAF7F4] px-5 py-3.5">
-                <a href="{{ asset($flyerPath) }}" download="Flyer-{{ $activeEvent->short_name ?? 'LT4' }}-Aceh.jpg" class="lt4-press inline-flex items-center gap-2 rounded-full bg-[#3B2114] px-5 py-2.5 text-xs font-extrabold text-white transition hover:bg-[#2E1A0F]">
-                    <i data-lucide="download" class="h-4 w-4 text-[#FCD34D]"></i>
-                    <span>Unduh Gambar</span>
-                </a>
-                <button type="button" @click="shareFlyer()" class="lt4-press inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#DFD2C5] bg-white px-5 py-2.5 text-xs font-extrabold text-[#4A2C1D] transition hover:bg-[#FAF7F3]">
-                    <i data-lucide="share-2" class="h-4 w-4 text-[#D97706]"></i>
-                    <span>Bagikan Link</span>
-                </button>
-            </div>
-        </div>
-    </div>
 
     {{-- MODAL GALERI LIGHTBOX --}}
     <div
@@ -1098,7 +970,7 @@
                 <div class="relative z-10 mb-3 flex w-full max-w-[330px] items-center justify-between gap-2 sm:max-w-[355px]">
                     <span class="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-white backdrop-blur-md">
                         <span class="h-1.5 w-1.5 rounded-full" :class="twibbonUserImage ? 'bg-emerald-400' : 'bg-[#FCD34D]'"></span>
-                        <span x-text="twibbonUserImage ? 'Foto Siap Diunduh' : 'Contoh Pratinjau'"></span>
+                        <span x-text="twibbonUserImage ? 'Foto Siap Diunduh' : 'Pratinjau Bingkai'"></span>
                     </span>
                     <span class="rounded-full border border-white/10 bg-black/35 px-2.5 py-1 text-[10px] font-bold tabular-nums text-amber-100/75">
                         1080×1350 · 4:5
@@ -1167,7 +1039,7 @@
                                 <img src="{{ asset('images/logos/logo-lt4.png') }}" alt="LT-IV Aceh" class="h-full w-auto object-contain">
                             </span>
                             <div>
-                                <h3 class="font-display text-lg font-extrabold tracking-tight text-[#2E1A0F] sm:text-xl">Studio Twibbon LT-IV Aceh 2027</h3>
+                                <h3 class="font-display text-lg font-extrabold tracking-tight text-[#2E1A0F] sm:text-xl">Studio Twibbon {{ $eventMeta['display_title'] }}</h3>
                                 <p class="mt-0.5 text-xs font-medium text-[#6B5B4E]">Gratis &amp; aman · Foto diproses langsung di HP/laptop Anda</p>
                             </div>
                         </div>
@@ -1301,6 +1173,7 @@
 <script>
     function lt4Landing() {
         return {
+            eventMeta: @json($eventMeta),
             heroIndex: 0,
             heroSlides: [
                 { image: '{{ asset("images/gallery/seulawah-drone-panorama.jpg") }}', caption: 'Drone View · Panorama Seulawah Scout Camp, Pidie, Aceh' },
@@ -1315,39 +1188,23 @@
             alurSteps: [
                 {
                     step: '01',
-                    label: 'Siapkan Regu & Berkas',
-                    sub: '8 Inti + 2 Cadangan',
-                    desc: 'Setiap kabupaten/kota mengirimkan 1 Regu Putra dan 1 Regu Putri terbaik (8 anggota inti dipimpin PINRU + 2 cadangan). Pastikan usia peserta tidak melewati batas maksimal 15 tahun dan nama di Akta Lahir, Kartu Pelajar, serta BPJS sama persis karena pendaftaran regu dikunci setelah finalisasi Kwarcab dan setiap koreksi memerlukan pengajuan sanggahan resmi ke Kwarda Aceh.',
-                    highlights: ['Batas Usia Maks. 15 Tahun', 'Nama Akta, Kartu Pelajar & BPJS Sama', '2 Cadangan Siaga Jika Inti Gugur'],
-                    ctaLabel: 'Cek Syarat & Berkas',
-                    ctaUrl: '{{ route("pendaftaran") }}',
+                    label: 'Menyiapkan dokumen Regu',
+                    desc: 'Kwarcab mempersiapkan seluruh dokumen yang diperlukan dimulai dari dokumen kwarcab, dokumen per sekolah, dokumen Pinkon, dokumen Bindamping dan dokumen regu atau setiap peserta yang mengikuti.',
                 },
                 {
                     step: '02',
-                    label: 'Lolos Berkas & Daftar Ulang',
-                    sub: 'Online & Cek Fisik Saree',
-                    desc: 'Berkas peserta diperiksa panitia Kwarda dua kali: seleksi online sebelum berangkat, lalu pencocokan dokumen asli saat tiba di Seulawah Scout Camp, Pidie, Aceh. Regu yang dinyatakan sah langsung menerima Nomor Urut tampil, Kode Regu, Nomor Peserta, dan lokasi kapling tenda.',
-                    highlights: ['Wajib Bawa Dokumen Asli ke Saree', 'Dapat Nomor Urut & Kode Regu', 'Penetapan Kapling Tenda Resmi'],
-                    ctaLabel: 'Panduan Daftar Ulang',
-                    ctaUrl: '{{ route("pendaftaran") }}',
+                    label: 'Submit Pendaftaran',
+                    desc: 'Kwarcab melakukan submit pendaftaran sebelum tanggal habis masa pendaftaran berlaku.',
                 },
                 {
                     step: '03',
-                    label: 'Berlomba di 32 Mata Lomba',
-                    sub: '4 Hari · 4–7 April 2027',
-                    desc: 'Selama 4 hari di Seulawah Scout Camp, Pidie, Aceh, regu bertanding di 32 mata lomba mulai dari Morse, Pionering, Penjelajahan Kompas, hingga Seni Budaya Aceh. Dewan juri menilai murni berdasarkan Kode Regu tanpa melihat asal sekolah atau kabupaten agar hasil benar-benar objektif dan adil.',
-                    highlights: ['Hadir 15 Menit Sebelum Jadwal', 'Dinilai Murni Pakai Kode Regu', 'Nilai Juri Masuk Maks. 60 Menit'],
-                    ctaLabel: 'Lihat Jadwal 4 Hari',
-                    ctaUrl: '{{ route("jadwal") }}',
+                    label: 'Cek {{ $stats['competitions_count'] > 0 ? $stats['competitions_count'] : 32 }} Lomba',
+                    desc: 'Pihak regu dan kwarcab memantau seluruh perlombaan yang dilombakan agar dapat mempersiapkan diri dengan baik dan membaca juknis dan aturan secara detail dan jelas.',
                 },
                 {
                     step: '04',
-                    label: 'Pantau Skor & Menuju LT-V',
-                    sub: 'Terbuka & Transparan',
-                    desc: 'Regu, pembina, dan orang tua dapat memantau progres penilaian juri secara langsung dari HP maupun layar di posko utama. Nilai akhir tiap lomba baru muncul setelah seluruh juri selesai menilai—regu berprestasi tinggi akan mewakili Provinsi Aceh ke LT-V Nasional.',
-                    highlights: ['Skor Muncul Setelah Semua Juri Input', 'Bisa Dipantau Orang Tua & Pembina', 'Tiket Wakil Aceh ke LT-V Nasional'],
-                    ctaLabel: 'Buka Live Score',
-                    ctaUrl: '{{ route("tv-mode") }}',
+                    label: 'Pantau Live Skor',
+                    desc: 'Regu dan pembina dapat memantau progres penilaian juri secara langsung dari HP atau dari web LT-4 Aceh. Nilai akhir tiap lomba baru muncul setelah seluruh juri selesai menilai—regu berprestasi tinggi akan mewakili Provinsi Aceh ke LT-V Nasional.',
                 },
             ],
 
@@ -1364,49 +1221,49 @@
                     category: 'drone',
                     categoryLabel: 'Drone View',
                     title: 'Panorama Kawasan Seulawah Scout Camp, Pidie, Aceh',
-                    caption: 'Tampak udara 82 hektare dataran tinggi Saree dengan pendopo utama, lapangan upacara, blok tenda kontingen, dan latar Gunung Seulawah Agam.',
+                    caption: 'Tampak udara pendopo utama, lapangan upacara, dan blok tenda kontingen.',
                 },
                 {
                     image: '{{ asset("images/gallery/seulawah-gerbang-utama.jpg") }}',
                     category: 'gerbang',
                     categoryLabel: 'Gerbang Utama',
                     title: 'Gerbang Utama Seulawah Scout Camp',
-                    caption: 'Ikon pintu masuk utama kawasan perkemahan pramuka Kwarda Aceh di Saree berpadu ornamen arsitektur Aceh yang asri.',
+                    caption: 'Pintu masuk utama perkemahan Kwarda Aceh di Saree, Pidie.',
                 },
                 {
                     image: '{{ asset("images/gallery/seulawah-drone-arena.jpg") }}',
                     category: 'drone',
                     categoryLabel: 'Drone View',
                     title: 'Arena Pionering & Lapangan Upacara LT-IV',
-                    caption: 'Sudut pandang udara menara pionering bambu, jembatan tali, formasi apel regu, dan terasering tenda di bukit pinus.',
+                    caption: 'Area menara pionering, formasi apel regu, dan tapak tenda.',
                 },
                 {
                     image: '{{ asset("images/gallery/seulawah-drone-senja.jpg") }}',
                     category: 'suasana',
                     categoryLabel: 'Suasana Senja',
                     title: 'Lentera Malam & Api Unggun Seulawah',
-                    caption: 'Pencahayaan tenda-tenda kontingen dan pelataran api unggun saat senja di kaki Gunung Seulawah Agam.',
+                    caption: 'Suasana tenda kontingen dan pelataran api unggun saat senja.',
                 },
                 {
                     image: '{{ asset("images/hero/saree-1.jpg") }}',
                     category: 'suasana',
                     categoryLabel: 'Suasana Pagi',
                     title: 'Kabut Pagi Kaki Gunung Seulawah',
-                    caption: 'Suasana sejuk pagi hari di kawasan Saree sebelum dimulainya apel pagi dan rangkaian lomba hari pertama.',
+                    caption: 'Suasana pagi hari sebelum apel dan rangkaian lomba dimulai.',
                 },
                 {
                     image: '{{ asset("images/hero/saree-2.jpg") }}',
                     category: 'gerbang',
                     categoryLabel: 'Tapak Kemah',
                     title: 'Sektor Kapling Regu Putra & Putri',
-                    caption: 'Penataan sektor perkemahan antar-Kwarcab yang terhubung jalur akses posko administrasi dan posko juri.',
+                    caption: 'Penataan sektor tenda yang terhubung ke posko administrasi dan juri.',
                 },
             ],
             galleryModalOpen: false,
             activeGalleryIndex: 0,
 
             scheduleDays: @json($scheduleDays),
-            scheduleDay: 0,
+            scheduleDay: {{ $initialScheduleDay }},
             scheduleSession: 'semua',
             scheduleSessionTabs: [
                 { key: 'semua', label: 'Semua' },
@@ -1415,7 +1272,6 @@
                 { key: 'malam', label: 'Malam' },
             ],
 
-            flyerModalOpen: false,
             newsModalOpen: false,
             selectedNews: null,
 
@@ -1431,7 +1287,7 @@
             twibbonDragStartY: 0,
             twibbonUserImage: null,
             twibbonAssetsLoaded: false,
-            twibbonAssets: { sample: null, logos: [] },
+            twibbonAssets: { defaultBackdrop: null, logos: [] },
             twibbonGenerated: false,
             twibbonDataUrl: '',
 
@@ -1439,10 +1295,14 @@
                 setInterval(() => this.nextSlide(), 5000);
                 this.startCountdown();
                 this.$watch('alurIndex', () => this.$nextTick(() => window.refreshLucide?.()));
-                this.$watch('galleryFilter', () => this.$nextTick(() => window.refreshLucide?.()));
+                this.$watch('galleryFilter', () => {
+                    if (this.$refs.galleryTrack) {
+                        this.$refs.galleryTrack.scrollTo({ left: 0, behavior: 'smooth' });
+                    }
+                    this.$nextTick(() => window.refreshLucide?.());
+                });
                 this.$watch('scheduleDay', () => this.$nextTick(() => window.refreshLucide?.()));
                 this.$watch('scheduleSession', () => this.$nextTick(() => window.refreshLucide?.()));
-                this.$watch('flyerModalOpen', () => this.syncBodyScroll());
                 this.$watch('galleryModalOpen', () => this.syncBodyScroll());
                 this.$watch('newsModalOpen', () => this.syncBodyScroll());
                 this.$watch('twibbonModalOpen', () => this.syncBodyScroll());
@@ -1450,8 +1310,20 @@
             },
 
             syncBodyScroll() {
-                const anyOpen = this.flyerModalOpen || this.galleryModalOpen || this.newsModalOpen || this.twibbonModalOpen;
+                const anyOpen = this.galleryModalOpen || this.newsModalOpen || this.twibbonModalOpen;
                 document.body.style.overflow = anyOpen ? 'hidden' : '';
+            },
+
+            scrollGallery(dir) {
+                const track = this.$refs.galleryTrack;
+                if (!track) return;
+                track.scrollBy({ left: track.clientWidth * 0.85 * dir, behavior: 'smooth' });
+            },
+
+            scrollNews(dir) {
+                const track = this.$refs.newsTrack;
+                if (!track) return;
+                track.scrollBy({ left: track.clientWidth * 0.85 * dir, behavior: 'smooth' });
             },
 
             get activeScheduleDay() {
@@ -1559,21 +1431,10 @@
                 setInterval(update, 1000);
             },
 
-            openFlyerModal() {
-                this.flyerModalOpen = true;
-                this.$nextTick(() => window.refreshLucide?.());
-            },
-
             openNewsModal(post) {
                 this.selectedNews = post;
                 this.newsModalOpen = true;
                 this.$nextTick(() => window.refreshLucide?.());
-            },
-
-            async shareFlyer() {
-                const url = '{{ route("berita") }}';
-                navigator.clipboard?.writeText(url);
-                window.Lt4Toast?.fire({ icon: 'success', title: 'Link Flyer Utama disalin!' });
             },
 
             async openTwibbonModal() {
@@ -1599,9 +1460,9 @@
                     loadImg('{{ asset("images/logos/logo-kwarda-aceh.png") }}'),
                     loadImg('{{ asset("images/logos/logo-lt4.png") }}'),
                     loadImg('{{ asset("images/logos/logo-wosm-scout-2024.svg") }}'),
-                ]).then(([sample, logoKwarnas, logoKwarda, logoLt4, logoWosm]) => {
+                ]).then(([defaultBackdrop, logoKwarnas, logoKwarda, logoLt4, logoWosm]) => {
                     this.twibbonAssets = {
-                        sample,
+                        defaultBackdrop,
                         lt4Logo: logoLt4,
                         logos: [logoKwarnas, logoKwarda, logoWosm].filter(Boolean),
                     };
@@ -1721,7 +1582,7 @@
 
                 const W = 1080;
                 const H = 1350;
-                const photo = this.twibbonUserImage || this.twibbonAssets.sample;
+                const photo = this.twibbonUserImage || this.twibbonAssets.defaultBackdrop;
                 const logos = this.twibbonAssets.logos || [];
                 const lt4Logo = this.twibbonAssets.lt4Logo || null;
                 const displayFont = '"Plus Jakarta Sans", Figtree, sans-serif';
@@ -1831,10 +1692,10 @@
                     ctx.fillText('KWARDA GERAKAN PRAMUKA ACEH', tx, 1166);
                     ctx.fillStyle = '#FFFFFF';
                     ctx.font = '800 58px ' + displayFont;
-                    ctx.fillText('LT-IV ACEH 2027', tx, 1226);
+                    ctx.fillText(this.eventMeta.upper_title, tx, 1226);
                     ctx.fillStyle = 'rgba(255, 248, 235, 0.9)';
                     ctx.font = '600 20px ' + displayFont;
-                    ctx.fillText('4–7 April 2027 · Seulawah Scout Camp, Pidie', tx, 1278);
+                    ctx.fillText(this.eventMeta.date_range + ' · ' + this.eventMeta.location, tx, 1278);
 
                     return;
                 }
@@ -1864,7 +1725,7 @@
                     ctx.font = '800 16px ' + displayFont;
                     ctx.textAlign = 'center';
                     ctx.textBaseline = 'middle';
-                    ctx.fillText('KWARDA ACEH · 2027', W - 48 - topPillW / 2, 45 + topPillH / 2 + 1);
+                    ctx.fillText('KWARDA ACEH · ' + this.eventMeta.year, W - 48 - topPillW / 2, 45 + topPillH / 2 + 1);
 
                     const fx = 46;
                     const fy = 120;
@@ -1903,11 +1764,11 @@
 
                     ctx.fillStyle = '#2E1A0F';
                     ctx.font = '800 66px ' + displayFont;
-                    ctx.fillText('LT-IV ACEH 2027', 50, 1202);
+                    ctx.fillText(this.eventMeta.upper_title, 50, 1202);
 
                     ctx.fillStyle = '#7A523B';
                     ctx.font = '600 21px ' + displayFont;
-                    ctx.fillText('Seulawah Scout Camp, Pidie, Aceh', 50, 1264);
+                    ctx.fillText(this.eventMeta.location, 50, 1264);
 
                     // Badge Kalender macOS Merah LT-4 di Kanan Bawah
                     const bx = W - 50 - 126;
@@ -1940,15 +1801,15 @@
                     ctx.textBaseline = 'middle';
                     ctx.fillStyle = '#FFFFFF';
                     ctx.font = '800 13px ' + displayFont;
-                    ctx.fillText('APRIL 2027', bx + bw / 2, by + 19);
+                    ctx.fillText(this.eventMeta.month_year_upper, bx + bw / 2, by + 19);
 
                     ctx.fillStyle = '#2E1A0F';
                     ctx.font = '800 44px ' + displayFont;
-                    ctx.fillText('4–7', bx + bw / 2, by + 79);
+                    ctx.fillText(this.eventMeta.day_range, bx + bw / 2, by + 79);
 
                     ctx.fillStyle = '#B51F20';
                     ctx.font = '800 12px ' + displayFont;
-                    ctx.fillText('PIDIE', bx + bw / 2, by + 114);
+                    ctx.fillText(this.eventMeta.location_city_upper, bx + bw / 2, by + 114);
 
                     return;
                 }
@@ -2027,7 +1888,7 @@
                 ctx.font = '800 16px ' + displayFont;
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
-                ctx.fillText('4–7 APR 2027 · PIDIE', tagX + tagW / 2, tagY + tagH / 2 + 1);
+                ctx.fillText(this.eventMeta.short_date_tag, tagX + tagW / 2, tagY + tagH / 2 + 1);
 
                 // Pita Aksen Vertikal Merah Penggalang → Emas + Lockup Tipografi
                 const accentGrad = ctx.createLinearGradient(0, 1054, 0, 1252);
@@ -2050,11 +1911,11 @@
 
                 ctx.fillStyle = '#FCD34D';
                 ctx.font = '800 50px ' + displayFont;
-                ctx.fillText('LT-IV ACEH 2027', 90, 1196);
+                ctx.fillText(this.eventMeta.upper_title, 90, 1196);
 
                 ctx.fillStyle = 'rgba(255, 248, 235, 0.88)';
                 ctx.font = '600 21px ' + displayFont;
-                ctx.fillText('Seulawah Scout Camp, Pidie, Aceh', 90, 1244);
+                ctx.fillText(this.eventMeta.location, 90, 1244);
 
                 ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
                 ctx.fillRect(60, 1278, W - 120, 1.5);
@@ -2066,7 +1927,7 @@
                 ctx.textAlign = 'right';
                 ctx.fillStyle = 'rgba(252, 211, 77, 0.9)';
                 ctx.font = '800 17px ' + displayFont;
-                ctx.fillText('#LT4ACEH2027', W - 60, 1306);
+                ctx.fillText(this.eventMeta.hashtag, W - 60, 1306);
             },
 
             generateTwibbon() {
@@ -2087,7 +1948,7 @@
                 this.twibbonGenerated = true;
                 const link = document.createElement('a');
                 link.href = this.twibbonDataUrl;
-                link.download = 'Twibbon-LT4-Aceh-2027-' + this.twibbonFrame + '.png';
+                link.download = 'Twibbon-' + this.eventMeta.short_name + '-Aceh-' + this.eventMeta.year + '-' + this.twibbonFrame + '.png';
                 document.body.appendChild(link);
                 link.click();
                 document.body.removeChild(link);
@@ -2095,7 +1956,7 @@
             },
 
             copyTwibbonCaption() {
-                const text = `Saya siap menyukseskan Lomba Tingkat Regu Pramuka Penggalang IV (LT-IV) Kwarda Aceh 2027!\n\n📅 4–7 April 2027\n📍 Seulawah Scout Camp, Pidie, Aceh\n\n#LT4Aceh2027 #PramukaAceh #SeulawahScoutCamp #PramukaPenggalang`;
+                const text = `Saya siap menyukseskan Lomba Tingkat Regu Pramuka Penggalang IV (LT-IV) Kwarda Aceh ${this.eventMeta.year}!\n\n📅 ${this.eventMeta.date_range}\n📍 ${this.eventMeta.location}\n\n${this.eventMeta.hashtag} #PramukaAceh #SeulawahScoutCamp #PramukaPenggalang`;
                 navigator.clipboard?.writeText(text);
                 window.Lt4Toast?.fire({ icon: 'success', title: 'Caption media sosial disalin!' });
             }
