@@ -83,7 +83,11 @@ class EskalasiNilaiController extends Controller
     public function ubahEmbargo(Request $request, Competition $competition)
     {
         $newState = $this->eskalasiNilaiService->ubahEmbargo($competition, Auth::user());
-        $targetRoute = $request->input('redirect_to') === 'nilai' ? 'admin.nilai.index' : 'admin.jadwal.index';
+        $targetRoute = match ($request->input('redirect_to')) {
+            'nilai' => 'admin.nilai.index',
+            'jadwal' => 'admin.jadwal.index',
+            default => 'admin.dashboard',
+        };
 
         return redirect()->route($targetRoute)->with('success', $newState
             ? 'Live Score '.$competition->code.' ditutup untuk Malam Penutupan.'
@@ -98,8 +102,9 @@ class EskalasiNilaiController extends Controller
         ]);
 
         $msg = $this->eskalasiNilaiService->aturLiveScoreHari($this->activeEvent(), (int) $validated['day_number'], $validated['action'], Auth::user());
+        $targetRoute = $request->input('redirect_to') === 'nilai' ? 'admin.nilai.index' : 'admin.dashboard';
 
-        return redirect()->route('admin.nilai.index')->with('success', $msg);
+        return redirect()->route($targetRoute)->with('success', $msg);
     }
 
     public function perpanjangJendela(Request $request, Competition $competition)

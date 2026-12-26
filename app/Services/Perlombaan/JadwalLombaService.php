@@ -31,13 +31,9 @@ class JadwalLombaService
         $startWib = $startAt?->copy()->timezone('Asia/Jakarta');
         $endWib = $endAt?->copy()->timezone('Asia/Jakarta');
 
-        if ($storedStatus === 'selesai') {
-            return 'selesai';
-        }
-
         if ($kind === 'lomba') {
-            if (in_array($storedStatus, ['input_nilai', 'eskalasi_telat'], true)) {
-                return 'input_nilai';
+            if ($storedStatus === 'selesai') {
+                return 'selesai';
             }
 
             if ($endWib && $nowWib->gte($endWib)) {
@@ -59,7 +55,7 @@ class JadwalLombaService
             return 'berlangsung';
         }
 
-        return $storedStatus;
+        return 'terjadwal';
     }
 
     public function susunRundownHarian(Event $event, bool $canManage = false, ?CarbonInterface $now = null): array
@@ -377,14 +373,17 @@ class JadwalLombaService
         $dayDate = $event->start_date->copy()->timezone('Asia/Jakarta')->startOfDay()->addDays($validated['day_number'] - 1);
         [$sh, $sm] = explode(':', $validated['start_time']);
         [$eh, $em] = explode(':', $validated['end_time']);
+        $startAt = $dayDate->copy()->setTime((int) $sh, (int) $sm);
+        $endAt = $dayDate->copy()->setTime((int) $eh, (int) $em);
+        $effectiveStatus = $this->resolveEffectiveStatus($competition->status === 'selesai' ? 'selesai' : 'terjadwal', $startAt, $endAt, 'lomba');
 
         $competition->update([
             'day_number' => $validated['day_number'],
-            'start_at' => $dayDate->copy()->setTime((int) $sh, (int) $sm),
-            'end_at' => $dayDate->copy()->setTime((int) $eh, (int) $em),
+            'start_at' => $startAt,
+            'end_at' => $endAt,
             'scoring_window_minutes' => $validated['scoring_window_minutes'],
             'location_post' => $validated['location_post'],
-            'status' => $validated['status'],
+            'status' => $effectiveStatus,
         ]);
 
         app(PapanSkorService::class)->invalidateCache($event->id);
@@ -408,6 +407,9 @@ class JadwalLombaService
         $dayDate = $event->start_date->copy()->timezone('Asia/Jakarta')->startOfDay()->addDays($validated['day_number'] - 1);
         [$sh, $sm] = explode(':', $validated['start_time']);
         [$eh, $em] = explode(':', $validated['end_time']);
+        $startAt = $dayDate->copy()->setTime((int) $sh, (int) $sm);
+        $endAt = $dayDate->copy()->setTime((int) $eh, (int) $em);
+        $effectiveStatus = $this->resolveEffectiveStatus('terjadwal', $startAt, $endAt, 'umum');
         $nextSort = (int) EventSchedule::withTrashed()->where('event_id', $event->id)->max('sort_order') + 1;
 
         $schedule = EventSchedule::create([
@@ -415,13 +417,13 @@ class JadwalLombaService
             'code' => strtoupper($code),
             'title' => $validated['title'],
             'day_number' => $validated['day_number'],
-            'category' => $validated['category'],
+            'category' => ($validated['category'] ?? null) ?: 'Umum',
             'location_post' => $validated['location_post'],
             'pic_name' => ($validated['pic_name'] ?? null) ?: null,
             'pic_phone' => ($validated['pic_phone'] ?? null) ?: null,
-            'start_at' => $dayDate->copy()->setTime((int) $sh, (int) $sm),
-            'end_at' => $dayDate->copy()->setTime((int) $eh, (int) $em),
-            'status' => $validated['status'],
+            'start_at' => $startAt,
+            'end_at' => $endAt,
+            'status' => $effectiveStatus,
             'description' => ($validated['description'] ?? null) ?: null,
             'sort_order' => $nextSort,
         ]);
@@ -448,17 +450,20 @@ class JadwalLombaService
         $dayDate = $event->start_date->copy()->timezone('Asia/Jakarta')->startOfDay()->addDays($validated['day_number'] - 1);
         [$sh, $sm] = explode(':', $validated['start_time']);
         [$eh, $em] = explode(':', $validated['end_time']);
+        $startAt = $dayDate->copy()->setTime((int) $sh, (int) $sm);
+        $endAt = $dayDate->copy()->setTime((int) $eh, (int) $em);
+        $effectiveStatus = $this->resolveEffectiveStatus('terjadwal', $startAt, $endAt, 'umum');
 
         $eventSchedule->update([
             'title' => $validated['title'],
             'day_number' => $validated['day_number'],
-            'category' => $validated['category'],
+            'category' => ($validated['category'] ?? null) ?: ($eventSchedule->category ?: 'Umum'),
             'location_post' => $validated['location_post'],
             'pic_name' => ($validated['pic_name'] ?? null) ?: null,
             'pic_phone' => ($validated['pic_phone'] ?? null) ?: null,
-            'start_at' => $dayDate->copy()->setTime((int) $sh, (int) $sm),
-            'end_at' => $dayDate->copy()->setTime((int) $eh, (int) $em),
-            'status' => $validated['status'],
+            'start_at' => $startAt,
+            'end_at' => $endAt,
+            'status' => $effectiveStatus,
             'description' => ($validated['description'] ?? null) ?: null,
         ]);
 

@@ -22,28 +22,35 @@ class ManajemenLombaService
      */
     public function mappedCompetitions(Event $event): array
     {
+        $jadwalService = app(JadwalLombaService::class);
+
         return Competition::with(['rubricCriteria', 'judgeAssignments.user'])
             ->withCount(['scores as scored_teams_count' => fn ($q) => $q->whereIn('status', ['submitted', 'overridden'])])
             ->where('event_id', $event->id)
+            ->orderByRaw('CASE WHEN day_number IS NULL THEN 1 ELSE 0 END')
             ->orderBy('day_number')
             ->orderBy('start_at')
             ->orderBy('code')
             ->get()
-            ->map(function (Competition $c) {
+            ->map(function (Competition $c) use ($jadwalService) {
+                $effectiveStatus = $jadwalService->resolveEffectiveStatus($c->status, $c->start_at, $c->end_at, 'lomba');
+
                 return [
                     'id' => $c->id,
                     'code' => $c->code,
                     'name' => $c->name,
-                    'day_number' => $c->day_number,
+                    'day_number' => $c->day_number !== null ? (int) $c->day_number : null,
                     'category' => $c->category,
-                    'date_label' => $c->start_at?->timezone('Asia/Jakarta')->translatedFormat('j F Y') ?? ('Hari '.$c->day_number),
-                    'location_post' => $c->location_post,
+                    'date_label' => $c->start_at
+                        ? $c->start_at->copy()->timezone('Asia/Jakarta')->translatedFormat('j F Y')
+                        : ($c->day_number ? 'Hari '.$c->day_number : 'Jadwal menyusul'),
+                    'location_post' => $c->location_post ?: '',
                     'pic_name' => $c->pic_name,
                     'pic_phone' => $c->pic_phone,
-                    'start_time' => $c->start_at?->format('H:i') ?? '08:00',
-                    'end_time' => $c->end_at?->format('H:i') ?? '10:00',
+                    'start_time' => $c->start_at?->copy()->timezone('Asia/Jakarta')->format('H:i') ?? '',
+                    'end_time' => $c->end_at?->copy()->timezone('Asia/Jakarta')->format('H:i') ?? '',
                     'scoring_window_minutes' => $c->scoring_window_minutes,
-                    'status' => $c->status,
+                    'status' => $effectiveStatus,
                     'is_embargoed' => (bool) $c->is_embargoed,
                     'scored_teams_count' => (int) ($c->scored_teams_count ?? 0),
                     'description' => $c->description,
@@ -69,32 +76,61 @@ class ManajemenLombaService
             ->all();
     }
 
+    public function nextCompetitionCode(int $eventId): string
+    {
+        $existingCodes = Competition::withTrashed()
+            ->where('event_id', $eventId)
+            ->pluck('code');
+
+        $maxNum = 0;
+        foreach ($existingCodes as $existing) {
+            if (preg_match('/(\d+)$/', (string) $existing, $m)) {
+                $maxNum = max($maxNum, (int) $m[1]);
+            }
+        }
+
+        return str_pad((string) ($maxNum + 1), 2, '0', STR_PAD_LEFT);
+    }
+
     /**
      * @param  array<string, mixed>  $validated
      */
     public function simpanLomba(Event $event, array $validated, User $actor, string $logAction = 'tambah_lomba', string $actorPrefix = 'Tim Kwarda'): Competition
     {
-        $dayDate = $event->start_date->copy()->startOfDay()->addDays($validated['day_number'] - 1);
-        [$sh, $sm] = explode(':', $validated['start_time']);
-        [$eh, $em] = explode(':', $validated['end_time']);
+        $code = $this->nextCompetitionCode($event->id);
+        $dayNumber = ! empty($validated['day_number']) ? (int) $validated['day_number'] : null;
+        $startTime = ($validated['start_time'] ?? null) ?: null;
+        $endTime = ($validated['end_time'] ?? null) ?: null;
+
+        $startAt = null;
+        $endAt = null;
+        if ($dayNumber !== null && $startTime && $endTime && $event->start_date) {
+            $dayDate = $event->start_date->copy()->timezone('Asia/Jakarta')->startOfDay()->addDays($dayNumber - 1);
+            [$sh, $sm] = explode(':', $startTime);
+            [$eh, $em] = explode(':', $endTime);
+            $startAt = $dayDate->copy()->setTime((int) $sh, (int) $sm);
+            $endAt = $dayDate->copy()->setTime((int) $eh, (int) $em);
+        }
+
+        $effectiveStatus = app(JadwalLombaService::class)->resolveEffectiveStatus('terjadwal', $startAt, $endAt, 'lomba');
 
         $competition = Competition::create([
             'event_id' => $event->id,
-            'code' => strtoupper($validated['code']),
+            'code' => $code,
             'name' => $validated['name'],
-            'slug' => Str::slug($validated['code'].'-'.$validated['name']).'-'.Str::lower(Str::random(4)),
-            'day_number' => $validated['day_number'],
+            'slug' => Str::slug($code.'-'.$validated['name']).'-'.Str::lower(Str::random(4)),
+            'day_number' => $dayNumber,
             'category' => ($validated['category'] ?? null) ?: 'Umum',
-            'location_post' => $validated['location_post'],
+            'location_post' => ($validated['location_post'] ?? null) ?: null,
             'pic_name' => ($validated['pic_name'] ?? null) ?: null,
             'pic_phone' => ($validated['pic_phone'] ?? null) ?: null,
-            'start_at' => $dayDate->copy()->setTime((int) $sh, (int) $sm),
-            'end_at' => $dayDate->copy()->setTime((int) $eh, (int) $em),
+            'start_at' => $startAt,
+            'end_at' => $endAt,
             'scoring_window_minutes' => (int) (($validated['scoring_window_minutes'] ?? null) ?: 45),
             'min_judges' => 3,
             'max_judges' => 5,
             'assigned_judges_count' => 3,
-            'status' => 'terjadwal',
+            'status' => $effectiveStatus,
             'description' => ($validated['description'] ?? null) ?: 'Mata lomba resmi LT-IV Aceh.',
             'instructions' => ($validated['instructions'] ?? null) ?: 'Regu hadir 15 menit sebelum lomba dimulai.',
             'required_docs' => ['ID Card Peserta Resmi', 'Kartu Tanda Regu'],
@@ -152,22 +188,39 @@ class ManajemenLombaService
      */
     public function perbaruiLomba(Event $event, Competition $competition, array $validated, User $actor, string $logAction = 'ubah_lomba', string $actorPrefix = 'Tim Kwarda'): void
     {
-        $dayDate = $event->start_date->copy()->startOfDay()->addDays($validated['day_number'] - 1);
-        [$sh, $sm] = explode(':', $validated['start_time']);
-        [$eh, $em] = explode(':', $validated['end_time']);
+        $dayNumber = array_key_exists('day_number', $validated)
+            ? (! empty($validated['day_number']) ? (int) $validated['day_number'] : null)
+            : $competition->day_number;
+
+        $startTime = ($validated['start_time'] ?? null) ?: null;
+        $endTime = ($validated['end_time'] ?? null) ?: null;
+
+        $startAt = null;
+        $endAt = null;
+        if ($dayNumber !== null && $startTime && $endTime && $event->start_date) {
+            $dayDate = $event->start_date->copy()->timezone('Asia/Jakarta')->startOfDay()->addDays($dayNumber - 1);
+            [$sh, $sm] = explode(':', $startTime);
+            [$eh, $em] = explode(':', $endTime);
+            $startAt = $dayDate->copy()->setTime((int) $sh, (int) $sm);
+            $endAt = $dayDate->copy()->setTime((int) $eh, (int) $em);
+        }
+
+        $effectiveStatus = ! empty($validated['status'])
+            ? $validated['status']
+            : app(JadwalLombaService::class)->resolveEffectiveStatus($competition->status === 'selesai' ? 'selesai' : 'terjadwal', $startAt, $endAt, 'lomba');
 
         $competition->update([
-            'code' => strtoupper($validated['code']),
+            'code' => ! empty($validated['code']) ? strtoupper($validated['code']) : $competition->code,
             'name' => $validated['name'],
-            'day_number' => $validated['day_number'],
+            'day_number' => $dayNumber,
             'category' => ($validated['category'] ?? null) ?: $competition->category,
-            'location_post' => $validated['location_post'],
+            'location_post' => array_key_exists('location_post', $validated) ? (($validated['location_post'] ?? null) ?: null) : $competition->location_post,
             'pic_name' => ($validated['pic_name'] ?? null) ?: null,
             'pic_phone' => ($validated['pic_phone'] ?? null) ?: null,
-            'start_at' => $dayDate->copy()->setTime((int) $sh, (int) $sm),
-            'end_at' => $dayDate->copy()->setTime((int) $eh, (int) $em),
+            'start_at' => $startAt,
+            'end_at' => $endAt,
             'scoring_window_minutes' => (int) (($validated['scoring_window_minutes'] ?? null) ?: $competition->scoring_window_minutes),
-            'status' => $validated['status'],
+            'status' => $effectiveStatus,
             'description' => $validated['description'] ?? $competition->description,
             'instructions' => $validated['instructions'] ?? $competition->instructions,
         ]);

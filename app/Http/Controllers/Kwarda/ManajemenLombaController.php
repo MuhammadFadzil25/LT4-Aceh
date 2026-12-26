@@ -50,15 +50,14 @@ class ManajemenLombaController extends Controller
         $this->pastikanHakAksesKwarda('kelola_lomba');
 
         $validated = $request->validate([
-            'code' => ['required', 'string', 'max:24', Rule::unique('competitions', 'code')],
             'name' => ['required', 'string', 'max:150'],
-            'day_number' => ['required', 'integer', 'min:1', 'max:4'],
+            'day_number' => ['nullable', 'integer', 'min:1', 'max:4'],
             'category' => ['nullable', 'string', 'max:64'],
-            'location_post' => ['required', 'string', 'max:120'],
+            'location_post' => ['nullable', 'string', 'max:120'],
             'pic_name' => ['nullable', 'string', 'max:120'],
             'pic_phone' => ['nullable', 'string', 'max:30'],
-            'start_time' => ['required', 'date_format:H:i'],
-            'end_time' => ['required', 'date_format:H:i', 'after:start_time'],
+            'start_time' => ['nullable', 'date_format:H:i'],
+            'end_time' => ['nullable', 'date_format:H:i', Rule::when($request->filled('start_time') && $request->filled('end_time'), ['after:start_time'])],
             'scoring_window_minutes' => ['nullable', 'integer', 'min:15', 'max:180'],
             'description' => ['nullable', 'string'],
             'instructions' => ['nullable', 'string'],
@@ -66,7 +65,7 @@ class ManajemenLombaController extends Controller
 
         $competition = $this->manajemenLombaService->simpanLomba($this->activeEvent(), $validated, Auth::user());
 
-        return redirect()->route('kwarda.lomba.index')->with('success', 'Mata lomba '.$competition->name.' berhasil ditambahkan.');
+        return redirect()->route('kwarda.lomba.index')->with('success', 'Mata lomba '.$competition->code.' · '.$competition->name.' berhasil ditambahkan.');
     }
 
     public function perbarui(Request $request, Competition $competition)
@@ -74,17 +73,17 @@ class ManajemenLombaController extends Controller
         $this->pastikanHakAksesKwarda('kelola_lomba');
 
         $validated = $request->validate([
-            'code' => ['required', 'string', 'max:24', Rule::unique('competitions', 'code')->ignore($competition->id)],
+            'code' => ['nullable', 'string', 'max:24', Rule::unique('competitions', 'code')->ignore($competition->id)],
             'name' => ['required', 'string', 'max:150'],
-            'day_number' => ['required', 'integer', 'min:1', 'max:4'],
+            'day_number' => ['nullable', 'integer', 'min:1', 'max:4'],
             'category' => ['nullable', 'string', 'max:64'],
-            'location_post' => ['required', 'string', 'max:120'],
+            'location_post' => ['nullable', 'string', 'max:120'],
             'pic_name' => ['nullable', 'string', 'max:120'],
             'pic_phone' => ['nullable', 'string', 'max:30'],
-            'start_time' => ['required', 'date_format:H:i'],
-            'end_time' => ['required', 'date_format:H:i', 'after:start_time'],
+            'start_time' => ['nullable', 'date_format:H:i'],
+            'end_time' => ['nullable', 'date_format:H:i', Rule::when($request->filled('start_time') && $request->filled('end_time'), ['after:start_time'])],
             'scoring_window_minutes' => ['nullable', 'integer', 'min:15', 'max:180'],
-            'status' => ['required', Rule::in(['terjadwal', 'berlangsung', 'input_nilai', 'selesai', 'eskalasi_telat'])],
+            'status' => ['nullable', Rule::in(['terjadwal', 'berlangsung', 'input_nilai', 'selesai', 'eskalasi_telat'])],
             'description' => ['nullable', 'string'],
             'instructions' => ['nullable', 'string'],
         ]);

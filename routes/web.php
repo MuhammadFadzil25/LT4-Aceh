@@ -3,7 +3,6 @@
 use App\Http\Controllers\AdminIT\ArsipAdminController;
 use App\Http\Controllers\AdminIT\DashboardAdminController;
 use App\Http\Controllers\AdminIT\EskalasiNilaiController;
-use App\Http\Controllers\AdminIT\EventAdminController;
 use App\Http\Controllers\AdminIT\JadwalAdminController;
 use App\Http\Controllers\AdminIT\KendaliPesertaController;
 use App\Http\Controllers\AdminIT\LogAktivitasAdminController;
@@ -173,16 +172,6 @@ Route::middleware(['auth', 'password.changed', 'role:admin_it'])
     ->group(function () {
         Route::get('/dashboard', [DashboardAdminController::class, 'index'])->name('dashboard');
         Route::post('/kunci-pratinjau', [DashboardAdminController::class, 'aturKunciPratinjau'])->name('pratinjau.update');
-
-        Route::get('/event', [EventAdminController::class, 'index'])->name('event.index');
-        Route::post('/event', [EventAdminController::class, 'simpanEvent'])->name('event.store');
-        Route::put('/event/{event}', [EventAdminController::class, 'perbaruiEvent'])->name('event.update');
-        Route::post('/event/{event}/aktifkan', [EventAdminController::class, 'aktifkanEvent'])->name('event.activate');
-        Route::post('/event/{event}/terbitkan-hasil', [EventAdminController::class, 'terbitkanHasilResmi'])->name('event.publish_results');
-        Route::post('/event/{event}/pemberitahuan-publik', [EventAdminController::class, 'simpanPemberitahuanPublik'])->name('event.notices.update');
-        Route::post('/event/{event}/dokumen-keputusan', [EventAdminController::class, 'simpanDokumenKeputusan'])->name('event.documents.store');
-        Route::delete('/event/dokumen-keputusan/{document}', [EventAdminController::class, 'hapusDokumenKeputusan'])->name('event.documents.destroy');
-        Route::delete('/event/{event}', [EventAdminController::class, 'hapusEvent'])->name('event.destroy');
 
         Route::get('/akun', [ManajemenAkunController::class, 'index'])->name('akun.index');
         Route::post('/akun/pengguna', [ManajemenAkunController::class, 'simpanPengguna'])->name('akun.pengguna.store');

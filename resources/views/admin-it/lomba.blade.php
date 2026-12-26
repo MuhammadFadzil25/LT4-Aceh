@@ -54,8 +54,8 @@
                                 <p class="text-sm font-bold text-[#1E293B]" x-text="c.code + ' — ' + c.name"></p>
                             </td>
                             <td class="px-4 py-3.5">
-                                <p class="font-bold tabular-nums text-[#1E293B]" x-text="c.date_label + ' · ' + c.start_time + '–' + c.end_time + ' WIB'"></p>
-                                <p class="mt-0.5 text-[11px] text-slate-500" x-text="c.location_post"></p>
+                                <p class="font-bold tabular-nums text-[#1E293B]" x-text="c.start_time && c.end_time ? (c.date_label + ' · ' + c.start_time + '–' + c.end_time + ' WIB') : (c.day_number ? 'Hari ' + c.day_number + ' · Jam menyusul' : 'Jadwal menyusul')"></p>
+                                <p class="mt-0.5 text-[11px] text-slate-500" x-text="c.location_post || 'Lokasi menyusul'"></p>
                             </td>
                             <td class="px-4 py-3.5">
                                 <p class="font-bold text-[#4A2C1D]" x-text="c.pic_name || 'Belum ditentukan'"></p>
@@ -100,32 +100,31 @@
                 @csrf
                 <template x-if="lombaEditMode"><input type="hidden" name="_method" value="PUT"></template>
 
-                <div class="grid grid-cols-3 gap-3">
-                    <div>
-                        <label class="block font-bold text-slate-700">Kode</label>
-                        <input name="code" x-model="lombaForm.code" required class="mt-1 h-10 w-full rounded-xl border border-black/15 bg-[#FAF8F5] px-3 font-semibold text-[#1E293B]">
+                <div>
+                    <div class="flex items-center justify-between">
+                        <label class="block font-semibold text-slate-700">Nama Mata Lomba</label>
+                        <span x-show="!lombaEditMode" class="text-[11px] font-medium text-slate-500">Kode otomatis (01, 02, ...)</span>
+                        <span x-show="lombaEditMode" x-cloak class="rounded-md bg-[#FAF3EA] px-2 py-0.5 text-[11px] font-semibold tabular-nums text-[#4A2C1D]" x-text="'Kode ' + lombaForm.code"></span>
                     </div>
-                    <div class="col-span-2">
-                        <label class="block font-bold text-slate-700">Nama Mata Lomba</label>
-                        <input name="name" x-model="lombaForm.name" required class="mt-1 h-10 w-full rounded-xl border border-black/15 bg-[#FAF8F5] px-3 font-semibold text-[#1E293B]">
+                    <input name="name" x-model="lombaForm.name" required placeholder="Contoh: Morse & Semaphore" class="mt-1 h-10 w-full rounded-xl border border-black/15 bg-[#FAF8F5] px-3 font-medium text-[#1E293B]">
+                </div>
+
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div>
+                        <label class="block font-semibold text-slate-700">PIC Lomba (Opsional)</label>
+                        <input name="pic_name" x-model="lombaForm.pic_name" placeholder="Boleh dikosongkan / menyusul" class="mt-1 h-10 w-full rounded-xl border border-black/15 bg-[#FAF8F5] px-3 font-medium text-[#1E293B]">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-700">No. HP PIC (Opsional)</label>
+                        <input name="pic_phone" x-model="lombaForm.pic_phone" placeholder="08xx-xxxx-xxxx" class="mt-1 h-10 w-full rounded-xl border border-black/15 bg-[#FAF8F5] px-3 font-medium text-[#1E293B]">
                     </div>
                 </div>
 
-                <div class="grid grid-cols-2 gap-3">
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
                     <div>
-                        <label class="block font-bold text-slate-700">PIC Lomba (Ketua Lomba)</label>
-                        <input name="pic_name" x-model="lombaForm.pic_name" class="mt-1 h-10 w-full rounded-xl border border-black/15 bg-[#FAF8F5] px-3 font-semibold text-[#1E293B]">
-                    </div>
-                    <div>
-                        <label class="block font-bold text-slate-700">No. HP PIC</label>
-                        <input name="pic_phone" x-model="lombaForm.pic_phone" class="mt-1 h-10 w-full rounded-xl border border-black/15 bg-[#FAF8F5] px-3 font-semibold text-[#1E293B]">
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-3 gap-3">
-                    <div>
-                        <label class="block font-bold text-slate-700">Hari</label>
-                        <select name="day_number" x-model="lombaForm.day_number" class="mt-1 h-10 w-full rounded-xl border border-black/15 bg-[#FAF8F5] px-3 font-semibold text-[#1E293B]">
+                        <label class="block font-semibold text-slate-700">Hari (Opsional)</label>
+                        <select name="day_number" x-model="lombaForm.day_number" class="mt-1 h-10 w-full rounded-xl border border-black/15 bg-[#FAF8F5] px-3 font-medium text-[#1E293B]">
+                            <option value="">Menyusul nanti</option>
                             <option value="1">Hari 1 (4 Apr)</option>
                             <option value="2">Hari 2 (5 Apr)</option>
                             <option value="3">Hari 3 (6 Apr)</option>
@@ -133,33 +132,23 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block font-bold text-slate-700">Mulai</label>
-                        <input type="time" name="start_time" x-model="lombaForm.start_time" required class="mt-1 h-10 w-full rounded-xl border border-black/15 bg-[#FAF8F5] px-3 font-semibold text-[#1E293B]">
+                        <label class="block font-semibold text-slate-700">Mulai (Opsional)</label>
+                        <input type="time" name="start_time" x-model="lombaForm.start_time" class="mt-1 h-10 w-full rounded-xl border border-black/15 bg-[#FAF8F5] px-3 font-medium text-[#1E293B]">
                     </div>
                     <div>
-                        <label class="block font-bold text-slate-700">Selesai</label>
-                        <input type="time" name="end_time" x-model="lombaForm.end_time" required class="mt-1 h-10 w-full rounded-xl border border-black/15 bg-[#FAF8F5] px-3 font-semibold text-[#1E293B]">
+                        <label class="block font-semibold text-slate-700">Selesai (Opsional)</label>
+                        <input type="time" name="end_time" x-model="lombaForm.end_time" class="mt-1 h-10 w-full rounded-xl border border-black/15 bg-[#FAF8F5] px-3 font-medium text-[#1E293B]">
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 gap-3" :class="lombaEditMode ? 'sm:grid-cols-2' : ''">
-                    <div>
-                        <label class="block font-bold text-slate-700">Pos Lokasi</label>
-                        <input name="location_post" x-model="lombaForm.location_post" required class="mt-1 h-10 w-full rounded-xl border border-black/15 bg-[#FAF8F5] px-3 font-semibold text-[#1E293B]">
-                    </div>
-                    <template x-if="lombaEditMode">
-                        <div>
-                            <label class="block font-bold text-slate-700">Status</label>
-                            <select name="status" x-model="lombaForm.status" class="mt-1 h-10 w-full rounded-xl border border-black/15 bg-[#FAF8F5] px-3 font-semibold text-[#1E293B]">
-                                <option value="terjadwal">Terjadwal</option>
-                                <option value="berlangsung">Berlangsung</option>
-                                <option value="input_nilai">Input Nilai</option>
-                                <option value="selesai">Final</option>
-                                <option value="eskalasi_telat">Terkunci (Telat)</option>
-                            </select>
-                        </div>
-                    </template>
+                <div>
+                    <label class="block font-semibold text-slate-700">Pos Lokasi (Opsional)</label>
+                    <input name="location_post" x-model="lombaForm.location_post" placeholder="Boleh dikosongkan / menyusul" class="mt-1 h-10 w-full rounded-xl border border-black/15 bg-[#FAF8F5] px-3 font-medium text-[#1E293B]">
                 </div>
+
+                <p class="rounded-xl bg-[#FAF8F5] px-3.5 py-2 text-[11px] font-medium text-slate-500">
+                    Status pelaksanaan (Terjadwal, Berlangsung, Menunggu Input Nilai) dihitung otomatis sesuai waktu WIB.
+                </p>
 
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" @click="lombaModalOpen = false" class="rounded-full border border-black/10 bg-white px-4 py-2 font-bold text-slate-600">Batal</button>
@@ -262,7 +251,7 @@
 
             lombaModalOpen: false,
             lombaEditMode: false,
-            lombaForm: { id: null, code: '', name: '', day_number: 1, location_post: '', pic_name: '', pic_phone: '', start_time: '08:00', end_time: '10:00', status: 'terjadwal' },
+            lombaForm: { id: null, code: '', name: '', day_number: '', location_post: '', pic_name: '', pic_phone: '', start_time: '', end_time: '' },
 
             rubricModalOpen: false,
             judgesModalOpen: false,
@@ -273,24 +262,32 @@
             get filteredCompetitions() {
                 const q = this.search.trim().toLowerCase();
                 return this.competitions.filter((c) => {
-                    if (this.dayFilter !== 0 && c.day_number !== this.dayFilter) return false;
+                    if (this.dayFilter !== 0 && Number(c.day_number) !== this.dayFilter) return false;
                     if (!q) return true;
-                    return c.code.toLowerCase().includes(q)
-                        || c.name.toLowerCase().includes(q)
-                        || c.location_post.toLowerCase().includes(q)
+                    return (c.code || '').toLowerCase().includes(q)
+                        || (c.name || '').toLowerCase().includes(q)
+                        || (c.location_post || '').toLowerCase().includes(q)
                         || (c.pic_name || '').toLowerCase().includes(q);
                 });
             },
 
             openCreateLomba() {
                 this.lombaEditMode = false;
-                this.lombaForm = { id: null, code: '', name: '', day_number: 1, location_post: '', pic_name: '', pic_phone: '', start_time: '08:00', end_time: '10:00', status: 'terjadwal' };
+                this.lombaForm = { id: null, code: '', name: '', day_number: '', location_post: '', pic_name: '', pic_phone: '', start_time: '', end_time: '' };
                 this.lombaModalOpen = true;
             },
 
             openEditLomba(c) {
                 this.lombaEditMode = true;
-                this.lombaForm = { ...c, pic_name: c.pic_name || '', pic_phone: c.pic_phone || '' };
+                this.lombaForm = {
+                    ...c,
+                    day_number: c.day_number ?? '',
+                    location_post: c.location_post || '',
+                    start_time: c.start_time || '',
+                    end_time: c.end_time || '',
+                    pic_name: c.pic_name || '',
+                    pic_phone: c.pic_phone || '',
+                };
                 this.lombaModalOpen = true;
             },
 

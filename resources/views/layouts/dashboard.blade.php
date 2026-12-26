@@ -58,7 +58,6 @@
             }
         }
         $adminLogActive = request()->routeIs('admin.log.*');
-        $adminEventActive = request()->routeIs('admin.event.*');
         $adminAkunActive = request()->routeIs('admin.akun.*');
         $adminPesertaActive = request()->routeIs('admin.peserta.*', 'admin.regu.*');
         $adminPendaftaranActive = request()->routeIs('admin.pendaftaran.*', 'admin.dokumen.*');
@@ -146,16 +145,6 @@
 
                 <p class="{{ $sectionLabel }}">Manajemen Sistem</p>
                 <div class="space-y-1">
-                    <a href="{{ route('admin.event.index') }}"
-                        @if ($adminEventActive) aria-current="page" @endif
-                        class="{{ $navBase }} {{ $adminEventActive ? $navActive : $navInactive }}">
-                        @if ($adminEventActive)
-                            <span class="absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-[#4A2C1D]"></span>
-                        @endif
-                        <i data-lucide="layers" class="{{ $iconBase }} {{ $adminEventActive ? $iconActive : $iconInactive }}"></i>
-                        <span>Manajemen Event</span>
-                    </a>
-
                     <a href="{{ route('admin.akun.index') }}"
                         @if ($adminAkunActive) aria-current="page" @endif
                         class="{{ $navBase }} {{ $adminAkunActive ? $navActive : $navInactive }}">
@@ -213,7 +202,7 @@
                             <span class="absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-[#4A2C1D]"></span>
                         @endif
                         <i data-lucide="shield-alert" class="{{ $iconBase }} {{ $adminNilaiActive ? $iconActive : $iconInactive }}"></i>
-                        <span>Eskalasi &amp; Override Nilai</span>
+                        <span>Koreksi Nilai</span>
                     </a>
 
                     <a href="{{ route('admin.publikasi.index') }}"

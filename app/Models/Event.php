@@ -104,30 +104,21 @@ class Event extends Model
      */
     public function publicNoticeFor(string $section, bool $isEmpty = false): ?array
     {
-        $config = $this->publicNoticeConfig()[$section] ?? null;
+        if (! $isEmpty) {
+            return null;
+        }
+
+        $config = self::defaultPublicNotices()[$section] ?? null;
         if (! $config) {
             return null;
         }
 
-        if ($config['enabled']) {
-            return [
-                'mode' => 'updating',
-                'badge' => 'Sedang Diperbarui',
-                'title' => $config['title'],
-                'message' => $config['message'],
-            ];
-        }
-
-        if ($isEmpty) {
-            return [
-                'mode' => 'empty',
-                'badge' => 'Menunggu Publikasi',
-                'title' => $config['empty_title'],
-                'message' => $config['empty_message'],
-            ];
-        }
-
-        return null;
+        return [
+            'mode' => 'empty',
+            'badge' => 'Menunggu Publikasi',
+            'title' => $config['empty_title'],
+            'message' => $config['empty_message'],
+        ];
     }
 
     public function teams(): HasMany

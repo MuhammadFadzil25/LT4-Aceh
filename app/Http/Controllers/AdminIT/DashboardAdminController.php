@@ -16,6 +16,7 @@ use App\Models\Team;
 use App\Models\User;
 use App\Services\AdminIT\KunciPratinjauService;
 use App\Services\Notifikasi\LogAktivitasService;
+use App\Services\Perlombaan\ManajemenLombaService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -25,6 +26,7 @@ class DashboardAdminController extends Controller
     public function __construct(
         private readonly KunciPratinjauService $kunciPratinjauService,
         private readonly LogAktivitasService $logAktivitasService,
+        private readonly ManajemenLombaService $manajemenLombaService,
     ) {}
 
     public function index()
@@ -57,7 +59,6 @@ class DashboardAdminController extends Controller
                 ->count(),
             'logs_error_count' => ActivityLog::where('status', 'error')->count(),
             'trashed_count' => $trashedCount,
-            'events_count' => Event::count(),
         ];
 
         return view('admin-it.dashboard', [
@@ -67,6 +68,7 @@ class DashboardAdminController extends Controller
             'effectiveRole' => $effectiveRole,
             'stats' => $stats,
             'previewLock' => $this->kunciPratinjauService->konfigurasi(),
+            'allCompetitions' => $this->manajemenLombaService->mappedCompetitions($activeEvent),
         ]);
     }
 

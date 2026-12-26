@@ -168,6 +168,15 @@ class ManajemenAkunService
 
         $plainPassword = ($validated['password'] ?? null) ?: $this->generateTemporaryPassword();
 
+        $roleLabelFallback = match ($validated['role']) {
+            'admin_it' => 'Admin IT',
+            'kwarda' => 'Kwarda Aceh',
+            'panitia' => 'Panitia LT-IV',
+            'juri' => $targetComp ? 'Dewan Juri '.$targetComp->code : 'Dewan Juri',
+            'kwarcab' => 'Operator Kwarcab',
+            default => $validated['role'],
+        };
+
         $account = User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
@@ -176,7 +185,7 @@ class ManajemenAkunService
             'kwarcab_id' => $validated['role'] === 'kwarcab' ? $validated['kwarcab_id'] : null,
             'phone' => ($validated['phone'] ?? null) ?: null,
             'identity_number' => ($validated['identity_number'] ?? null) ?: null,
-            'position' => ($validated['position'] ?? null) ?: ($targetComp ? 'Dewan Juri '.$targetComp->code : $validated['role']),
+            'position' => ($validated['position'] ?? null) ?: $roleLabelFallback,
             'assigned_post' => ($validated['assigned_post'] ?? null) ?: null,
             'unit_name' => ($validated['unit_name'] ?? null) ?: $defaultUnit,
             'committee_type' => $committeeType,
@@ -276,13 +285,14 @@ class ManajemenAkunService
         $updatePayload = [
             'name' => $validated['name'],
             'email' => $validated['email'],
-            'phone' => ($validated['phone'] ?? null) ?: null,
-            'identity_number' => ($validated['identity_number'] ?? null) ?: null,
-            'position' => ($validated['position'] ?? null) ?: $user->position,
-            'assigned_post' => ($validated['assigned_post'] ?? null) ?: null,
-            'unit_name' => ($validated['unit_name'] ?? null) ?: $user->unit_name,
             'is_active' => $user->id === $actor->id ? true : $isActive,
         ];
+
+        foreach (['phone', 'identity_number', 'position', 'assigned_post', 'unit_name'] as $optionalField) {
+            if (array_key_exists($optionalField, $validated)) {
+                $updatePayload[$optionalField] = ($validated[$optionalField] ?? null) ?: null;
+            }
+        }
 
         if (! empty($validated['password'])) {
             $updatePayload['password'] = Hash::make($validated['password']);

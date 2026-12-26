@@ -96,8 +96,8 @@
                                 <p class="text-sm font-bold text-[#1E293B]" x-text="c.code + ' — ' + c.name"></p>
                             </td>
                             <td class="px-4 py-3.5 text-xs">
-                                <p class="font-bold tabular-nums text-[#1E293B]" x-text="c.date_label + ' · ' + c.start_time + '–' + c.end_time + ' WIB'"></p>
-                                <p class="mt-0.5 text-[11px] font-medium text-slate-500" x-text="c.location_post"></p>
+                                <p class="font-bold tabular-nums text-[#1E293B]" x-text="c.start_time && c.end_time ? (c.date_label + ' · ' + c.start_time + '–' + c.end_time + ' WIB') : (c.day_number ? 'Hari ' + c.day_number + ' · Jam menyusul' : 'Jadwal menyusul')"></p>
+                                <p class="mt-0.5 text-[11px] font-medium text-slate-500" x-text="c.location_post || 'Lokasi menyusul'"></p>
                             </td>
                             <td class="px-4 py-3.5 text-xs">
                                 <p class="font-bold text-[#4A2C1D]" x-text="c.pic_name || 'Belum ditentukan'"></p>
@@ -157,7 +157,7 @@
             <div @click.outside="detailModalOpen = false" class="w-full max-w-lg overflow-hidden rounded-[28px] border border-black/[0.08] bg-white shadow-2xl">
                 <div class="flex items-center justify-between bg-gradient-to-r from-[#3B2114] to-[#4A2C1D] px-6 py-4 text-white">
                     <div>
-                        <p class="text-[11px] font-bold text-[#FCD34D]" x-text="activeComp.code + ' · Hari ' + activeComp.day_number"></p>
+                        <p class="text-[11px] font-bold text-[#FCD34D]" x-text="activeComp.code + ' · ' + (activeComp.day_number ? 'Hari ' + activeComp.day_number : 'Jadwal menyusul')"></p>
                         <h3 class="text-base font-bold" x-text="activeComp.name"></h3>
                     </div>
                     <button type="button" @click="detailModalOpen = false" class="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20">
@@ -222,32 +222,31 @@
                         <input type="hidden" name="_method" value="PUT">
                     </template>
 
-                    <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
-                        <div>
-                            <label class="block font-bold text-slate-700">Kode</label>
-                            <input name="code" x-model="form.code" required placeholder="L33" class="mt-1 h-10 w-full rounded-xl border border-black/15 bg-[#FAF8F5] px-3 font-semibold text-[#1E293B] focus:border-[#D97706] focus:bg-white focus:outline-none">
+                    <div>
+                        <div class="flex items-center justify-between">
+                            <label class="block font-semibold text-slate-700">Nama Mata Lomba</label>
+                            <span x-show="!editMode" class="text-[11px] font-medium text-slate-500">Kode otomatis (01, 02, ...)</span>
+                            <span x-show="editMode" x-cloak class="rounded-md bg-[#FAF3EA] px-2 py-0.5 text-[11px] font-semibold tabular-nums text-[#4A2C1D]" x-text="'Kode ' + form.code"></span>
                         </div>
-                        <div class="sm:col-span-2">
-                            <label class="block font-bold text-slate-700">Nama Mata Lomba</label>
-                            <input name="name" x-model="form.name" required placeholder="Nama lomba..." class="mt-1 h-10 w-full rounded-xl border border-black/15 bg-[#FAF8F5] px-3 font-semibold text-[#1E293B] focus:border-[#D97706] focus:bg-white focus:outline-none">
-                        </div>
+                        <input name="name" x-model="form.name" required placeholder="Nama lomba..." class="mt-1 h-10 w-full rounded-xl border border-black/15 bg-[#FAF8F5] px-3 font-medium text-[#1E293B] focus:border-[#D97706] focus:bg-white focus:outline-none">
                     </div>
 
                     <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                         <div>
-                            <label class="block font-bold text-slate-700">PIC Lomba (Ketua Lomba)</label>
-                            <input name="pic_name" x-model="form.pic_name" placeholder="Nama penanggung jawab lomba" class="mt-1 h-10 w-full rounded-xl border border-black/15 bg-[#FAF8F5] px-3 font-semibold text-[#1E293B]">
+                            <label class="block font-semibold text-slate-700">PIC Lomba (Opsional)</label>
+                            <input name="pic_name" x-model="form.pic_name" placeholder="Boleh dikosongkan / menyusul" class="mt-1 h-10 w-full rounded-xl border border-black/15 bg-[#FAF8F5] px-3 font-medium text-[#1E293B]">
                         </div>
                         <div>
-                            <label class="block font-bold text-slate-700">No. HP PIC</label>
-                            <input name="pic_phone" x-model="form.pic_phone" placeholder="0812-xxxx-xxxx" class="mt-1 h-10 w-full rounded-xl border border-black/15 bg-[#FAF8F5] px-3 font-semibold text-[#1E293B]">
+                            <label class="block font-semibold text-slate-700">No. HP PIC (Opsional)</label>
+                            <input name="pic_phone" x-model="form.pic_phone" placeholder="0812-xxxx-xxxx" class="mt-1 h-10 w-full rounded-xl border border-black/15 bg-[#FAF8F5] px-3 font-medium text-[#1E293B]">
                         </div>
                     </div>
 
                     <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
                         <div>
-                            <label class="block font-bold text-slate-700">Hari</label>
-                            <select name="day_number" x-model="form.day_number" class="mt-1 h-10 w-full rounded-xl border border-black/15 bg-[#FAF8F5] px-3 font-semibold text-[#1E293B]">
+                            <label class="block font-semibold text-slate-700">Hari (Opsional)</label>
+                            <select name="day_number" x-model="form.day_number" class="mt-1 h-10 w-full rounded-xl border border-black/15 bg-[#FAF8F5] px-3 font-medium text-[#1E293B]">
+                                <option value="">Menyusul nanti</option>
                                 <option value="1">Hari 1 (4 Apr)</option>
                                 <option value="2">Hari 2 (5 Apr)</option>
                                 <option value="3">Hari 3 (6 Apr)</option>
@@ -255,33 +254,23 @@
                             </select>
                         </div>
                         <div>
-                            <label class="block font-bold text-slate-700">Mulai</label>
-                            <input type="time" name="start_time" x-model="form.start_time" required class="mt-1 h-10 w-full rounded-xl border border-black/15 bg-[#FAF8F5] px-3 font-semibold text-[#1E293B]">
+                            <label class="block font-semibold text-slate-700">Mulai (Opsional)</label>
+                            <input type="time" name="start_time" x-model="form.start_time" class="mt-1 h-10 w-full rounded-xl border border-black/15 bg-[#FAF8F5] px-3 font-medium text-[#1E293B]">
                         </div>
                         <div>
-                            <label class="block font-bold text-slate-700">Selesai</label>
-                            <input type="time" name="end_time" x-model="form.end_time" required class="mt-1 h-10 w-full rounded-xl border border-black/15 bg-[#FAF8F5] px-3 font-semibold text-[#1E293B]">
+                            <label class="block font-semibold text-slate-700">Selesai (Opsional)</label>
+                            <input type="time" name="end_time" x-model="form.end_time" class="mt-1 h-10 w-full rounded-xl border border-black/15 bg-[#FAF8F5] px-3 font-medium text-[#1E293B]">
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 gap-3.5" :class="editMode ? 'sm:grid-cols-2' : ''">
-                        <div>
-                            <label class="block font-bold text-slate-700">Pos Lokasi</label>
-                            <input name="location_post" x-model="form.location_post" required placeholder="Lapangan Utama" class="mt-1 h-10 w-full rounded-xl border border-black/15 bg-[#FAF8F5] px-3 font-semibold text-[#1E293B]">
-                        </div>
-                        <template x-if="editMode">
-                            <div>
-                                <label class="block font-bold text-slate-700">Status</label>
-                                <select name="status" x-model="form.status" class="mt-1 h-10 w-full rounded-xl border border-black/15 bg-[#FAF8F5] px-3 font-semibold text-[#1E293B]">
-                                    <option value="terjadwal">Terjadwal</option>
-                                    <option value="berlangsung">Berlangsung</option>
-                                    <option value="input_nilai">Input Nilai</option>
-                                    <option value="selesai">Final (Selesai)</option>
-                                    <option value="eskalasi_telat">Terkunci (Telat)</option>
-                                </select>
-                            </div>
-                        </template>
+                    <div>
+                        <label class="block font-semibold text-slate-700">Pos Lokasi (Opsional)</label>
+                        <input name="location_post" x-model="form.location_post" placeholder="Boleh dikosongkan / menyusul" class="mt-1 h-10 w-full rounded-xl border border-black/15 bg-[#FAF8F5] px-3 font-medium text-[#1E293B]">
                     </div>
+
+                    <p class="rounded-xl bg-[#FAF8F5] px-3.5 py-2 text-[11px] font-medium text-slate-500">
+                        Status pelaksanaan dihitung otomatis oleh sistem sesuai waktu WIB.
+                    </p>
 
                     <div class="flex justify-end gap-2 pt-3">
                         <button type="button" @click="formModalOpen = false" class="rounded-full border border-black/10 bg-white px-4 py-2 font-bold text-slate-600">Batal</button>
@@ -446,12 +435,12 @@
 
             get filteredCompetitions() {
                 return this.competitions.filter((c) => {
-                    if (this.dayFilter !== 0 && c.day_number !== this.dayFilter) return false;
+                    if (this.dayFilter !== 0 && Number(c.day_number) !== this.dayFilter) return false;
                     if (this.search.trim() !== '') {
                         const q = this.search.toLowerCase();
-                        return c.code.toLowerCase().includes(q)
-                            || c.name.toLowerCase().includes(q)
-                            || c.location_post.toLowerCase().includes(q)
+                        return (c.code || '').toLowerCase().includes(q)
+                            || (c.name || '').toLowerCase().includes(q)
+                            || (c.location_post || '').toLowerCase().includes(q)
                             || (c.pic_name || '').toLowerCase().includes(q);
                     }
                     return true;
@@ -470,12 +459,12 @@
                     id: null,
                     code: '',
                     name: '',
-                    day_number: 1,
+                    day_number: '',
                     location_post: '',
                     pic_name: '',
                     pic_phone: '',
-                    start_time: '08:00',
-                    end_time: '10:00',
+                    start_time: '',
+                    end_time: '',
                     status: 'terjadwal',
                     description: '',
                     instructions: '',
@@ -490,12 +479,12 @@
                     id: c.id,
                     code: c.code,
                     name: c.name,
-                    day_number: c.day_number,
-                    location_post: c.location_post,
+                    day_number: c.day_number ?? '',
+                    location_post: c.location_post || '',
                     pic_name: c.pic_name || '',
                     pic_phone: c.pic_phone || '',
-                    start_time: c.start_time,
-                    end_time: c.end_time,
+                    start_time: c.start_time || '',
+                    end_time: c.end_time || '',
                     status: c.status,
                     description: c.description || '',
                     instructions: c.instructions || '',

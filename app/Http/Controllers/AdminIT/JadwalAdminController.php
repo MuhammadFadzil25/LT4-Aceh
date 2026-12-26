@@ -28,25 +28,33 @@ class JadwalAdminController extends Controller
         $event = $this->activeEvent();
         $competitions = $this->manajemenLombaService->mappedCompetitions($event);
 
+        $nowWib = now('Asia/Jakarta');
+
         $generalSchedules = EventSchedule::where('event_id', $event->id)
             ->orderBy('day_number')
             ->orderBy('start_at')
             ->orderBy('sort_order')
             ->get()
-            ->map(fn (EventSchedule $g) => [
-                'id' => $g->id,
-                'code' => $g->code,
-                'title' => $g->title,
-                'day_number' => (int) $g->day_number,
-                'category' => $g->category,
-                'location_post' => $g->location_post,
-                'pic_name' => $g->pic_name,
-                'pic_phone' => $g->pic_phone,
-                'start_time' => $g->start_at?->copy()->timezone('Asia/Jakarta')->format('H:i') ?? '08:00',
-                'end_time' => $g->end_at?->copy()->timezone('Asia/Jakarta')->format('H:i') ?? '09:00',
-                'status' => $g->status,
-                'description' => $g->description,
-            ])
+            ->map(function (EventSchedule $g) use ($nowWib) {
+                $dayNum = (int) $g->day_number;
+                $effectiveStatus = $this->jadwalLombaService->resolveEffectiveStatus($g->status, $g->start_at, $g->end_at, 'umum', $nowWib);
+
+                return [
+                    'id' => $g->id,
+                    'code' => $g->code,
+                    'title' => $g->title,
+                    'day_number' => $dayNum,
+                    'day_label' => $dayNum === 0 ? 'H-1' : 'Hari '.$dayNum,
+                    'date_label' => $g->start_at?->copy()->timezone('Asia/Jakarta')->translatedFormat('j M Y') ?? ($dayNum === 0 ? 'H-1' : 'Hari '.$dayNum),
+                    'location_post' => $g->location_post,
+                    'pic_name' => $g->pic_name,
+                    'pic_phone' => $g->pic_phone,
+                    'start_time' => $g->start_at?->copy()->timezone('Asia/Jakarta')->format('H:i') ?? '08:00',
+                    'end_time' => $g->end_at?->copy()->timezone('Asia/Jakarta')->format('H:i') ?? '09:00',
+                    'status' => $effectiveStatus,
+                    'description' => $g->description,
+                ];
+            })
             ->values()
             ->all();
 
@@ -78,13 +86,11 @@ class JadwalAdminController extends Controller
             ],
             'title' => ['required', 'string', 'max:255'],
             'day_number' => ['required', 'integer', 'min:0', 'max:4'],
-            'category' => ['required', Rule::in(EventSchedule::CATEGORIES)],
             'location_post' => ['required', 'string', 'max:120'],
             'pic_name' => ['nullable', 'string', 'max:120'],
             'pic_phone' => ['nullable', 'string', 'max:32'],
             'start_time' => ['required', 'date_format:H:i'],
             'end_time' => ['required', 'date_format:H:i', 'after:start_time'],
-            'status' => ['required', Rule::in(['terjadwal', 'berlangsung', 'selesai'])],
             'description' => ['nullable', 'string', 'max:1000'],
         ]);
 
@@ -98,13 +104,11 @@ class JadwalAdminController extends Controller
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'day_number' => ['required', 'integer', 'min:0', 'max:4'],
-            'category' => ['required', Rule::in(EventSchedule::CATEGORIES)],
             'location_post' => ['required', 'string', 'max:120'],
             'pic_name' => ['nullable', 'string', 'max:120'],
             'pic_phone' => ['nullable', 'string', 'max:32'],
             'start_time' => ['required', 'date_format:H:i'],
             'end_time' => ['required', 'date_format:H:i', 'after:start_time'],
-            'status' => ['required', Rule::in(['terjadwal', 'berlangsung', 'selesai'])],
             'description' => ['nullable', 'string', 'max:1000'],
         ]);
 

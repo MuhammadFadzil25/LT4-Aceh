@@ -66,7 +66,6 @@ class ManajemenJadwalController extends Controller
             'end_time' => ['required', 'date_format:H:i', 'after:start_time'],
             'scoring_window_minutes' => ['required', 'integer', 'min:15', 'max:180'],
             'location_post' => ['required', 'string', 'max:120'],
-            'status' => ['required', Rule::in(['terjadwal', 'berlangsung', 'input_nilai', 'selesai', 'eskalasi_telat'])],
         ]);
 
         $this->jadwalLombaService->perbaruiJadwalLomba($this->activeEvent(), $competition, $validated, Auth::user());
@@ -91,13 +90,11 @@ class ManajemenJadwalController extends Controller
             ],
             'title' => ['required', 'string', 'max:255'],
             'day_number' => ['required', 'integer', 'min:0', 'max:4'],
-            'category' => ['required', Rule::in(EventSchedule::CATEGORIES)],
             'location_post' => ['required', 'string', 'max:120'],
             'pic_name' => ['nullable', 'string', 'max:120'],
             'pic_phone' => ['nullable', 'string', 'max:32'],
             'start_time' => ['required', 'date_format:H:i'],
             'end_time' => ['required', 'date_format:H:i', 'after:start_time'],
-            'status' => ['required', Rule::in(['terjadwal', 'berlangsung', 'selesai'])],
             'description' => ['nullable', 'string', 'max:1000'],
         ]);
 
@@ -115,13 +112,11 @@ class ManajemenJadwalController extends Controller
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'day_number' => ['required', 'integer', 'min:0', 'max:4'],
-            'category' => ['required', Rule::in(EventSchedule::CATEGORIES)],
             'location_post' => ['required', 'string', 'max:120'],
             'pic_name' => ['nullable', 'string', 'max:120'],
             'pic_phone' => ['nullable', 'string', 'max:32'],
             'start_time' => ['required', 'date_format:H:i'],
             'end_time' => ['required', 'date_format:H:i', 'after:start_time'],
-            'status' => ['required', Rule::in(['terjadwal', 'berlangsung', 'selesai'])],
             'description' => ['nullable', 'string', 'max:1000'],
         ]);
 

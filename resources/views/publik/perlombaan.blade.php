@@ -156,7 +156,7 @@
                         @foreach($catalogData as $comp)
                             @php
                                 $compId = (int) $comp['id'];
-                                $dayNum = (int) $comp['day_number'];
+                                $dayNum = $comp['day_number'] !== null ? (int) $comp['day_number'] : 0;
                                 $statusVal = $comp['status'] ?? 'terjadwal';
                                 $dotClass = match ($statusVal) {
                                     'selesai' => 'bg-[#15803D]',
@@ -193,7 +193,11 @@
                                 </div>
 
                                 <span class="shrink-0 text-right text-xs font-medium tabular-nums text-[#6B5B4E]">
-                                    H{{ $dayNum }} &middot; {{ $comp['start_time'] ?: '--:--' }}
+                                    @if($dayNum > 0)
+                                        H{{ $dayNum }} &middot; {{ $comp['start_time'] ?: '--:--' }}
+                                    @else
+                                        Menyusul
+                                    @endif
                                 </span>
                             </button>
                         @endforeach
@@ -220,7 +224,7 @@
                                 <div class="mt-5 grid grid-cols-2 gap-3">
                                     <div class="rounded-xl border border-[#EFE6DC] bg-white px-4 py-3">
                                         <p class="text-[11px] font-medium text-[#7A6A5C]">Jadwal</p>
-                                        <p class="mt-1 text-sm font-semibold tabular-nums text-[#2E1A0F]" x-text="'Hari ' + activeComp.day_number + ' · ' + (activeComp.start_time || '-') + '–' + (activeComp.end_time || '-')"></p>
+                                        <p class="mt-1 text-sm font-semibold tabular-nums text-[#2E1A0F]" x-text="activeComp.day_number ? ('Hari ' + activeComp.day_number + (activeComp.start_time && activeComp.end_time ? ' · ' + activeComp.start_time + '–' + activeComp.end_time : '')) : 'Jadwal menyusul'"></p>
                                     </div>
                                     <div class="rounded-xl border border-[#EFE6DC] bg-white px-4 py-3">
                                         <p class="text-[11px] font-medium text-[#7A6A5C]">Dewan Juri</p>
@@ -374,7 +378,7 @@
                 <div class="flex shrink-0 items-start justify-between gap-3 border-b border-[#EFE6DC] bg-[#FAF8F5] px-5 py-4">
                     <div class="min-w-0">
                         <h3 class="font-display text-lg font-bold leading-snug text-[#2E1A0F]" x-text="activeComp.name"></h3>
-                        <p class="mt-0.5 text-xs font-medium text-[#6B5B4E]" x-text="'Hari ' + activeComp.day_number + ' · ' + (activeComp.start_time || '-') + '–' + (activeComp.end_time || '-') + ' WIB · ' + (activeComp.location_post || '-')"></p>
+                        <p class="mt-0.5 text-xs font-medium text-[#6B5B4E]" x-text="(activeComp.day_number ? ('Hari ' + activeComp.day_number + (activeComp.start_time && activeComp.end_time ? ' · ' + activeComp.start_time + '–' + activeComp.end_time + ' WIB' : '')) : 'Jadwal menyusul') + ' · ' + (activeComp.location_post || 'Lokasi menyusul')"></p>
                     </div>
                     <button type="button" @click="closeMobileDetail()" class="lt4-press flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#E7DDD3] bg-white text-[#4A2C1D]">
                         <i data-lucide="x" class="h-4 w-4"></i>

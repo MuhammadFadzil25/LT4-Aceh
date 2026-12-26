@@ -134,7 +134,7 @@
                                     <span
                                         class="rounded-md px-2 py-0.5 text-[10px] font-bold"
                                         :class="item.kind === 'umum' ? 'bg-amber-50 text-[#B45309] ring-1 ring-amber-200/80' : 'bg-[#F5EFE9] text-[#4A2C1D]'"
-                                        x-text="item.kind === 'umum' ? ('Umum · ' + item.category) : ('Lomba · ' + item.code)"
+                                        x-text="item.kind === 'umum' ? item.code : ('Lomba · ' + item.code)"
                                     ></span>
                                 </div>
                                 <p class="mt-0.5 text-sm font-bold text-[#1E293B]" x-text="item.name"></p>
@@ -242,23 +242,18 @@
                         <input type="time" name="end_time" x-model="form.end_time" required class="mt-1.5 h-10 w-full rounded-xl border border-black/15 bg-[#FAF8F5] px-3 font-semibold text-[#1E293B]">
                     </div>
                     <div>
-                        <label class="block font-bold text-slate-700">Jendela Input Nilai</label>
-                        <select name="scoring_window_minutes" x-model="form.scoring_window_minutes" class="mt-1.5 h-10 w-full rounded-xl border border-black/15 bg-[#FAF8F5] px-3 font-semibold text-[#1E293B]">
+                        <label class="block font-semibold text-slate-700">Jendela Input Nilai</label>
+                        <select name="scoring_window_minutes" x-model="form.scoring_window_minutes" class="mt-1.5 h-10 w-full rounded-xl border border-black/15 bg-[#FAF8F5] px-3 font-medium text-[#1E293B]">
                             <option value="30">30 Menit</option>
                             <option value="45">45 Menit</option>
                             <option value="60">60 Menit</option>
                             <option value="90">90 Menit</option>
                         </select>
                     </div>
-                    <div>
-                        <label class="block font-bold text-slate-700">Status</label>
-                        <select name="status" x-model="form.status" class="mt-1.5 h-10 w-full rounded-xl border border-black/15 bg-[#FAF8F5] px-3 font-semibold text-[#1E293B]">
-                            <option value="terjadwal">Terjadwal</option>
-                            <option value="berlangsung">Berlangsung</option>
-                            <option value="input_nilai">Input Nilai</option>
-                            <option value="selesai">Final (Selesai)</option>
-                            <option value="eskalasi_telat">Terkunci (Telat)</option>
-                        </select>
+                    <div class="flex items-end">
+                        <p class="w-full rounded-xl bg-[#FAF8F5] px-3.5 py-2.5 text-[11px] font-medium text-slate-500">
+                            Status dihitung otomatis sesuai waktu WIB.
+                        </p>
                     </div>
                 </div>
 
@@ -296,12 +291,12 @@
 
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div class="sm:col-span-2">
-                        <label class="block font-bold text-slate-700">Nama Kegiatan</label>
-                        <input name="title" x-model="generalForm.title" required placeholder="Contoh: Malam Pentas Seni Kontingen" class="mt-1.5 h-10 w-full rounded-xl border border-black/15 bg-[#FAF8F5] px-3 font-semibold text-[#1E293B]">
+                        <label class="block font-semibold text-slate-700">Nama Kegiatan</label>
+                        <input name="title" x-model="generalForm.title" required placeholder="Contoh: Malam Pentas Seni Kontingen" class="mt-1.5 h-10 w-full rounded-xl border border-black/15 bg-[#FAF8F5] px-3 font-medium text-[#1E293B]">
                     </div>
                     <div>
-                        <label class="block font-bold text-slate-700">Hari</label>
-                        <select name="day_number" x-model="generalForm.day_number" class="mt-1.5 h-10 w-full rounded-xl border border-black/15 bg-[#FAF8F5] px-3 font-semibold text-[#1E293B]">
+                        <label class="block font-semibold text-slate-700">Hari</label>
+                        <select name="day_number" x-model="generalForm.day_number" class="mt-1.5 h-10 w-full rounded-xl border border-black/15 bg-[#FAF8F5] px-3 font-medium text-[#1E293B]">
                             <option value="0">H-1 (Sabtu, 3 Apr)</option>
                             <option value="1">Hari 1 (Minggu, 4 Apr)</option>
                             <option value="2">Hari 2 (Senin, 5 Apr)</option>
@@ -310,46 +305,34 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block font-bold text-slate-700">Kategori</label>
-                        <select name="category" x-model="generalForm.category" class="mt-1.5 h-10 w-full rounded-xl border border-black/15 bg-[#FAF8F5] px-3 font-semibold text-[#1E293B]">
-                            @foreach ($generalCategories as $cat)
-                                <option value="{{ $cat }}">{{ $cat }}</option>
-                            @endforeach
-                        </select>
+                        <label class="block font-semibold text-slate-700">Lokasi / Pos</label>
+                        <input name="location_post" x-model="generalForm.location_post" required placeholder="Lapangan Upacara Saree" class="mt-1.5 h-10 w-full rounded-xl border border-black/15 bg-[#FAF8F5] px-3 font-medium text-[#1E293B]">
                     </div>
                     <div>
-                        <label class="block font-bold text-slate-700">Jam Mulai</label>
-                        <input type="time" name="start_time" x-model="generalForm.start_time" required class="mt-1.5 h-10 w-full rounded-xl border border-black/15 bg-[#FAF8F5] px-3 font-semibold text-[#1E293B]">
+                        <label class="block font-semibold text-slate-700">Jam Mulai</label>
+                        <input type="time" name="start_time" x-model="generalForm.start_time" required class="mt-1.5 h-10 w-full rounded-xl border border-black/15 bg-[#FAF8F5] px-3 font-medium text-[#1E293B]">
                     </div>
                     <div>
-                        <label class="block font-bold text-slate-700">Jam Selesai</label>
-                        <input type="time" name="end_time" x-model="generalForm.end_time" required class="mt-1.5 h-10 w-full rounded-xl border border-black/15 bg-[#FAF8F5] px-3 font-semibold text-[#1E293B]">
+                        <label class="block font-semibold text-slate-700">Jam Selesai</label>
+                        <input type="time" name="end_time" x-model="generalForm.end_time" required class="mt-1.5 h-10 w-full rounded-xl border border-black/15 bg-[#FAF8F5] px-3 font-medium text-[#1E293B]">
                     </div>
                     <div>
-                        <label class="block font-bold text-slate-700">Lokasi / Pos</label>
-                        <input name="location_post" x-model="generalForm.location_post" required placeholder="Lapangan Upacara Saree" class="mt-1.5 h-10 w-full rounded-xl border border-black/15 bg-[#FAF8F5] px-3 font-semibold text-[#1E293B]">
+                        <label class="block font-semibold text-slate-700">Nama PIC</label>
+                        <input name="pic_name" x-model="generalForm.pic_name" placeholder="Nama penanggung jawab" class="mt-1.5 h-10 w-full rounded-xl border border-black/15 bg-[#FAF8F5] px-3 font-medium text-[#1E293B]">
                     </div>
                     <div>
-                        <label class="block font-bold text-slate-700">Status</label>
-                        <select name="status" x-model="generalForm.status" class="mt-1.5 h-10 w-full rounded-xl border border-black/15 bg-[#FAF8F5] px-3 font-semibold text-[#1E293B]">
-                            <option value="terjadwal">Terjadwal</option>
-                            <option value="berlangsung">Berlangsung</option>
-                            <option value="selesai">Selesai</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block font-bold text-slate-700">Nama PIC</label>
-                        <input name="pic_name" x-model="generalForm.pic_name" placeholder="Nama penanggung jawab" class="mt-1.5 h-10 w-full rounded-xl border border-black/15 bg-[#FAF8F5] px-3 font-semibold text-[#1E293B]">
-                    </div>
-                    <div>
-                        <label class="block font-bold text-slate-700">No. Telepon PIC</label>
-                        <input name="pic_phone" x-model="generalForm.pic_phone" placeholder="08xx-xxxx-xxxx" class="mt-1.5 h-10 w-full rounded-xl border border-black/15 bg-[#FAF8F5] px-3 font-semibold text-[#1E293B]">
+                        <label class="block font-semibold text-slate-700">No. Telepon PIC</label>
+                        <input name="pic_phone" x-model="generalForm.pic_phone" placeholder="08xx-xxxx-xxxx" class="mt-1.5 h-10 w-full rounded-xl border border-black/15 bg-[#FAF8F5] px-3 font-medium text-[#1E293B]">
                     </div>
                     <div class="sm:col-span-2">
-                        <label class="block font-bold text-slate-700">Keterangan Singkat</label>
-                        <textarea name="description" x-model="generalForm.description" rows="2" placeholder="Catatan operasional tambahan (opsional)" class="mt-1.5 w-full rounded-xl border border-black/15 bg-[#FAF8F5] p-3 font-semibold text-[#1E293B]"></textarea>
+                        <label class="block font-semibold text-slate-700">Keterangan Singkat</label>
+                        <textarea name="description" x-model="generalForm.description" rows="2" placeholder="Catatan operasional tambahan (opsional)" class="mt-1.5 w-full rounded-xl border border-black/15 bg-[#FAF8F5] p-3 font-medium text-[#1E293B]"></textarea>
                     </div>
                 </div>
+
+                <p class="rounded-xl bg-[#FAF8F5] px-3.5 py-2 text-[11px] font-medium text-slate-500">
+                    Status kegiatan (Terjadwal, Berlangsung, Selesai) dihitung otomatis sesuai waktu WIB.
+                </p>
 
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" @click="generalModalOpen = false" class="rounded-full border border-black/10 bg-white px-4 py-2 font-bold text-slate-600">Batal</button>
@@ -380,20 +363,17 @@
                 start_time: '08:00',
                 end_time: '10:00',
                 scoring_window_minutes: 60,
-                status: 'terjadwal',
             },
             generalForm: {
                 id: null,
                 code: '',
                 title: '',
                 day_number: 0,
-                category: 'Protokoler',
                 location_post: '',
                 pic_name: '',
                 pic_phone: '',
                 start_time: '08:00',
                 end_time: '10:00',
-                status: 'terjadwal',
                 description: '',
             },
 
@@ -423,13 +403,11 @@
                     code: '',
                     title: '',
                     day_number: this.selectedDay,
-                    category: 'Protokoler',
                     location_post: '',
                     pic_name: '',
                     pic_phone: '',
                     start_time: '08:00',
                     end_time: '10:00',
-                    status: 'terjadwal',
                     description: '',
                 };
                 this.generalModalOpen = true;
@@ -443,13 +421,11 @@
                     code: item.code,
                     title: item.name,
                     day_number: item.day_number,
-                    category: item.category,
                     location_post: item.location_post,
                     pic_name: item.pic_name || '',
                     pic_phone: item.pic_phone || '',
                     start_time: item.start_time,
                     end_time: item.end_time,
-                    status: item.status,
                     description: item.description || '',
                 };
                 this.generalModalOpen = true;
