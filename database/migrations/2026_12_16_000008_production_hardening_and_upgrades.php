@@ -24,7 +24,12 @@ return new class extends Migration
             $table->timestamp('arrived_at')->nullable()->after('arrival_status');
         });
 
-        DB::statement('CREATE UNIQUE INDEX IF NOT EXISTS participants_team_slot_active_unique ON participants (team_id, slot_number) WHERE deleted_at IS NULL');
+        if (in_array(DB::getDriverName(), ['mysql', 'mariadb'], true)) {
+            DB::statement('ALTER TABLE `participants` ADD COLUMN `active_slot_flag` TINYINT AS (IF(`deleted_at` IS NULL, 1, NULL)) STORED');
+            DB::statement('CREATE UNIQUE INDEX `participants_team_slot_active_unique` ON `participants` (`team_id`, `slot_number`, `active_slot_flag`)');
+        } else {
+            DB::statement('CREATE UNIQUE INDEX IF NOT EXISTS participants_team_slot_active_unique ON participants (team_id, slot_number) WHERE deleted_at IS NULL');
+        }
 
         Schema::create('score_revisions', function (Blueprint $table) {
             $table->id();
@@ -83,7 +88,12 @@ return new class extends Migration
         Schema::dropIfExists('official_results');
         Schema::dropIfExists('score_revisions');
 
-        DB::statement('DROP INDEX IF EXISTS participants_team_slot_active_unique');
+        if (in_array(DB::getDriverName(), ['mysql', 'mariadb'], true)) {
+            DB::statement('DROP INDEX `participants_team_slot_active_unique` ON `participants`');
+            DB::statement('ALTER TABLE `participants` DROP COLUMN `active_slot_flag`');
+        } else {
+            DB::statement('DROP INDEX IF EXISTS participants_team_slot_active_unique');
+        }
 
         Schema::table('teams', function (Blueprint $table) {
             $table->dropColumn([

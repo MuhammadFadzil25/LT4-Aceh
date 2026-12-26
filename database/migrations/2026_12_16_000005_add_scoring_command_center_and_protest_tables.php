@@ -32,7 +32,7 @@ return new class extends Migration
             $table->string('note', 255)->nullable();
             $table->timestamps();
 
-            $table->unique(['competition_id', 'team_id', 'participant_id']);
+            $table->unique(['competition_id', 'team_id', 'participant_id'], 'comp_checkins_comp_team_part_unique');
         });
 
         Schema::create('score_protests', function (Blueprint $table) {
