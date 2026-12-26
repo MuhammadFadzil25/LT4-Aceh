@@ -19,10 +19,6 @@
                         <i data-lucide="arrow-left" class="h-3.5 w-3.5 text-[#FCD34D]"></i>
                         <span>Beranda</span>
                     </a>
-                    <span class="inline-flex items-center gap-1.5 rounded-full border border-[#F59E0B]/40 bg-[#F59E0B]/15 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-[#FDE68A]">
-                        <i data-lucide="map-pin" class="h-3.5 w-3.5 text-[#F59E0B]"></i>
-                        <span>4–8 Apr 2027 &middot; Pidie</span>
-                    </span>
                 </div>
 
                 {{-- Brand Tengah Ringkas & Fokus --}}
@@ -53,10 +49,6 @@
                 <footer class="border-t border-white/10 pt-4">
                     <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-amber-100/65">
                         <p>&copy; {{ date('Y') }} Kwarda Gerakan Pramuka Aceh</p>
-                        <a href="{{ route('tv-mode') }}" class="inline-flex items-center gap-1 font-extrabold text-[#FCD34D] transition hover:text-white">
-                            <span>Live Score</span>
-                            <i data-lucide="arrow-right" class="h-3.5 w-3.5"></i>
-                        </a>
                     </div>
                 </footer>
             </div>

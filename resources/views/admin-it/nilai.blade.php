@@ -264,7 +264,7 @@
 
                 {{-- KARTU STATUS ON-THE-SPOT DEWAN JURI (NAMA ASLI) --}}
                 <div class="p-5 sm:p-6">
-                    <p class="mb-3 text-xs font-semibold text-[#4A2C1D]">Status On-the-Spot Dewan Juri ({{ currentComp.judges.length }})</p>
+                    <p class="mb-3 text-xs font-semibold text-[#4A2C1D]">Status On-the-Spot Dewan Juri (<span x-text="currentComp.judges.length"></span>)</p>
                     <template x-if="currentComp.judges.length > 0">
                         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                             <template x-for="j in currentComp.judges" :key="'ajcard-' + j.id">
@@ -305,7 +305,7 @@
                             class="cursor-pointer rounded-xl border-2 px-5 py-2 text-xs font-semibold transition"
                             :class="gender === 'putra' ? 'border-[#D97706] bg-[#F59E0B] text-[#24130A] shadow-xs' : 'border-[#DFD2C5] bg-white text-[#4A2C1D] hover:bg-[#FAF8F5]'"
                         >
-                            Regu Putra ({{ (currentComp.standings?.putra || []).length }})
+                            Regu Putra (<span x-text="(currentComp.standings?.putra || []).length"></span>)
                         </button>
                         <button
                             type="button"
@@ -313,7 +313,7 @@
                             class="cursor-pointer rounded-xl border-2 px-5 py-2 text-xs font-semibold transition"
                             :class="gender === 'putri' ? 'border-[#B51F20] bg-[#B51F20] text-white shadow-xs' : 'border-[#DFD2C5] bg-white text-[#4A2C1D] hover:bg-[#FAF8F5]'"
                         >
-                            Regu Putri ({{ (currentComp.standings?.putri || []).length }})
+                            Regu Putri (<span x-text="(currentComp.standings?.putri || []).length"></span>)
                         </button>
                     </div>
 
