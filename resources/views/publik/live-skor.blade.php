@@ -678,6 +678,7 @@
                 this.$nextTick(() => window.refreshLucide?.());
 
                 this.pollTimer = setInterval(() => {
+                    if (document.visibilityState !== 'visible' || !navigator.onLine) return;
                     this.refreshFeed(false);
                 }, 8000);
 

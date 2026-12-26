@@ -9,7 +9,7 @@
         'title' => $post->title,
         'category' => $post->category,
         'competition' => $post->competition?->name,
-        'image' => asset($post->image_path ?? 'images/hero/saree-1.jpg'),
+        'image' => asset($post->image_path ?? 'images/hero/saree-1.webp'),
         'published_short' => $post->published_at?->translatedFormat('d M Y') ?? '',
         'published' => ($post->published_at?->translatedFormat('d M Y · H:i') ?? '') . ' WIB',
         'excerpt' => $post->excerpt,
@@ -22,7 +22,7 @@
     {{-- HERO RINGKAS RATA TENGAH --}}
     <section class="relative flex min-h-[280px] items-center justify-center overflow-hidden bg-[#24130A] sm:min-h-[320px]">
         <div class="absolute inset-0">
-            <img src="{{ asset('images/gallery/seulawah-drone-senja.jpg') }}" alt="Senja Seulawah Scout Camp" class="h-full w-full object-cover object-center">
+            <img src="{{ asset('images/gallery/seulawah-drone-senja.webp') }}" alt="Senja Seulawah Scout Camp" width="1200" height="675" fetchpriority="high" decoding="async" class="h-full w-full object-cover object-center">
         </div>
         <div class="absolute inset-0 z-10" style="background: linear-gradient(180deg, rgba(36, 19, 10, 0.80) 0%, rgba(46, 26, 15, 0.72) 55%, rgba(30, 16, 8, 0.86) 100%);"></div>
         <div class="pointer-events-none absolute -right-20 top-8 z-10 h-64 w-64 rounded-full bg-[#F59E0B]/18 blur-3xl"></div>

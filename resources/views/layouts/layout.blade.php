@@ -19,9 +19,11 @@
         @endif
     </title>
 
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700,800,900|plus-jakarta-sans:600,700,800|nunito:600,700,800,900&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
+    <link rel="preload" as="style" href="https://fonts.bunny.net/css?family=figtree:400,500,600,700|plus-jakarta-sans:700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700|plus-jakarta-sans:700&display=swap" rel="stylesheet"></noscript>
 
+    @stack('head')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('styles')
 </head>
@@ -60,11 +62,11 @@
 
                 <a href="{{ route('landing') }}" class="group flex items-center gap-2.5">
                     <div class="flex h-11 w-11 shrink-0 items-center justify-center">
-                        <img src="{{ asset('images/logos/logo-kwarda-aceh.png') }}" alt="Logo Kwarda Aceh" class="h-full w-full object-contain">
+                        <img src="{{ asset('images/logos/logo-kwarda-aceh.webp') }}" alt="Logo Kwarda Aceh" width="35" height="44" decoding="async" class="h-full w-full object-contain">
                     </div>
                     <span class="h-7 w-px bg-slate-200"></span>
                     <div class="flex h-10 shrink-0 items-center justify-center">
-                        <img src="{{ asset('images/logos/logo-lt4.png') }}" alt="Logo Resmi LT-IV Aceh" class="h-full w-auto object-contain">
+                        <img src="{{ asset('images/logos/logo-lt4.webp') }}" alt="Logo Resmi LT-IV Aceh" width="50" height="40" decoding="async" class="h-full w-auto object-contain">
                     </div>
                     <div class="hidden leading-tight sm:block">
                         <span class="block font-display text-xl font-extrabold tracking-tight lg:text-2xl">
@@ -172,15 +174,15 @@
                         </p>
 
                         <div class="mt-6 inline-flex flex-wrap items-center gap-3.5 rounded-full border border-white/20 bg-white/95 px-5 py-2.5 shadow-[0_14px_34px_-12px_rgba(0,0,0,0.45)] sm:gap-4 sm:px-6">
-                            <img src="{{ asset('images/logos/logo-kwarnas-pramuka.png') }}" alt="Logo Kwarnas" class="h-8 w-8 object-contain sm:h-9 sm:w-9">
+                            <img src="{{ asset('images/logos/logo-kwarnas-pramuka.webp') }}" alt="Logo Kwarnas" width="26" height="36" loading="lazy" decoding="async" class="h-8 w-8 object-contain sm:h-9 sm:w-9">
                             <span class="h-6 w-px bg-[#5B3A29]/20"></span>
-                            <img src="{{ asset('images/logos/logo-gerakan-pramuka-tunas-kelapa.svg') }}" alt="Logo Tunas Kelapa" class="h-8 w-8 object-contain sm:h-9 sm:w-9">
+                            <img src="{{ asset('images/logos/logo-gerakan-pramuka-tunas-kelapa.svg') }}" alt="Logo Tunas Kelapa" width="36" height="36" loading="lazy" decoding="async" class="h-8 w-8 object-contain sm:h-9 sm:w-9">
                             <span class="h-6 w-px bg-[#5B3A29]/20"></span>
-                            <img src="{{ asset('images/logos/logo-kwarda-aceh.png') }}" alt="Logo Kwarda Aceh" class="h-8 w-8 object-contain sm:h-9 sm:w-9">
+                            <img src="{{ asset('images/logos/logo-kwarda-aceh.webp') }}" alt="Logo Kwarda Aceh" width="29" height="36" loading="lazy" decoding="async" class="h-8 w-8 object-contain sm:h-9 sm:w-9">
                             <span class="h-6 w-px bg-[#5B3A29]/20"></span>
-                            <img src="{{ asset('images/logos/logo-lt4.png') }}" alt="Logo Resmi LT-IV Aceh" class="h-8 w-auto object-contain sm:h-9">
+                            <img src="{{ asset('images/logos/logo-lt4.webp') }}" alt="Logo Resmi LT-IV Aceh" width="45" height="36" loading="lazy" decoding="async" class="h-8 w-auto object-contain sm:h-9">
                             <span class="h-6 w-px bg-[#5B3A29]/20"></span>
-                            <img src="{{ asset('images/logos/logo-wosm-scout-2024.svg') }}" alt="Logo WOSM Scout" class="h-8 w-8 object-contain sm:h-9 sm:w-9">
+                            <img src="{{ asset('images/logos/logo-wosm-scout-2024.svg') }}" alt="Logo WOSM Scout" width="36" height="36" loading="lazy" decoding="async" class="h-8 w-8 object-contain sm:h-9 sm:w-9">
                         </div>
                     </div>
 

@@ -1,5 +1,4 @@
 import Alpine from 'alpinejs';
-import Swal from 'sweetalert2';
 import {
     createIcons,
     Activity,
@@ -148,9 +147,21 @@ const lt4Icons = {
 };
 
 window.Alpine = Alpine;
-window.Swal = Swal;
 
-window.Lt4Swal = Swal.mixin({
+let swalPromise = null;
+const loadSwal = async () => {
+    if (!swalPromise) {
+        swalPromise = import('sweetalert2').then((mod) => {
+            const Swal = mod.default || mod;
+            window.Swal = Swal;
+            return Swal;
+        });
+    }
+    return swalPromise;
+};
+window.lt4LoadSwal = loadSwal;
+
+const lt4SwalConfig = {
     customClass: {
         popup: 'lt4-swal-popup',
         title: 'lt4-swal-title',
@@ -160,9 +171,9 @@ window.Lt4Swal = Swal.mixin({
         cancelButton: 'lt4-swal-cancel',
     },
     buttonsStyling: false,
-});
+};
 
-window.Lt4Toast = Swal.mixin({
+const lt4ToastConfig = {
     toast: true,
     position: 'top-end',
     showConfirmButton: false,
@@ -172,7 +183,41 @@ window.Lt4Toast = Swal.mixin({
         popup: 'lt4-swal-toast',
         title: 'lt4-swal-toast-title',
     },
-});
+};
+
+window.Lt4Swal = {
+    fire: async (options = {}, ...rest) => {
+        const Swal = await loadSwal();
+        if (typeof options === 'string') {
+            return Swal.fire(options, ...rest);
+        }
+        return Swal.fire({
+            ...lt4SwalConfig,
+            ...options,
+            customClass: {
+                ...lt4SwalConfig.customClass,
+                ...(options.customClass || {}),
+            },
+        });
+    },
+};
+
+window.Lt4Toast = {
+    fire: async (options = {}, ...rest) => {
+        const Swal = await loadSwal();
+        if (typeof options === 'string') {
+            return Swal.fire({ ...lt4ToastConfig, title: options });
+        }
+        return Swal.fire({
+            ...lt4ToastConfig,
+            ...options,
+            customClass: {
+                ...lt4ToastConfig.customClass,
+                ...(options.customClass || {}),
+            },
+        });
+    },
+};
 
 window.lt4ConfirmSubmit = (formOrEvent, options = {}) => {
     const form = formOrEvent instanceof HTMLFormElement
@@ -230,33 +275,33 @@ window.lt4RejectPrompt = (formOrEvent, noteFieldName = 'note', options = {}) => 
     });
 };
 
-window.lt4CompressFileInput = async (inputEl, maxDim = 1280, quality = 0.76) => {
+window.lt4CompressFileInput = async (inputEl, maxDim = 1280, quality = 0.72) => {
     const file = inputEl?.files?.[0];
-    if (!file) return;
+    if (!file) return null;
 
     const statusEl = inputEl.closest('form')?.querySelector('[data-upload-status]');
     const formatSize = (bytes) => bytes >= 1048576 ? (bytes / 1048576).toFixed(2) + ' MB' : Math.max(1, Math.round(bytes / 1024)) + ' KB';
 
     if (file.type === 'application/pdf') {
-        if (file.size > 2097152) {
-            window.Lt4Toast?.fire({ icon: 'error', title: 'Ukuran PDF maksimal 2 MB (' + formatSize(file.size) + ')' });
+        if (file.size > 3145728) {
+            window.Lt4Toast?.fire({ icon: 'error', title: 'Ukuran PDF maksimal 3 MB (' + formatSize(file.size) + ')' });
             inputEl.value = '';
             if (statusEl) statusEl.textContent = '';
-            return;
+            return null;
         }
         if (statusEl) statusEl.textContent = 'PDF siap unggah (' + formatSize(file.size) + ')';
-        return;
+        return { originalSize: file.size, finalSize: file.size, compressed: false, formatSize };
     }
 
     if (!file.type.startsWith('image/')) {
-        window.Lt4Toast?.fire({ icon: 'error', title: 'Format file wajib PDF, JPG, atau PNG.' });
+        window.Lt4Toast?.fire({ icon: 'error', title: 'Format file wajib PDF, JPG, PNG, atau WebP.' });
         inputEl.value = '';
-        return;
+        return null;
     }
 
-    if (file.size <= 307200) {
+    if (file.size <= 184320) {
         if (statusEl) statusEl.textContent = 'Gambar siap unggah (' + formatSize(file.size) + ')';
-        return;
+        return { originalSize: file.size, finalSize: file.size, compressed: false, formatSize };
     }
 
     try {
@@ -282,14 +327,19 @@ window.lt4CompressFileInput = async (inputEl, maxDim = 1280, quality = 0.76) => 
             if (statusEl) {
                 statusEl.textContent = 'Terkompres: ' + formatSize(file.size) + ' → ' + formatSize(compressed.size);
             }
-        } else if (statusEl) {
+            return { originalSize: file.size, finalSize: compressed.size, compressed: true, formatSize };
+        }
+        if (statusEl) {
             statusEl.textContent = 'Gambar siap (' + formatSize(file.size) + ')';
         }
+        return { originalSize: file.size, finalSize: file.size, compressed: false, formatSize };
     } catch (e) {
-        if (file.size > 2097152) {
-            window.Lt4Toast?.fire({ icon: 'error', title: 'Ukuran file maksimal 2 MB.' });
+        if (file.size > 3145728) {
+            window.Lt4Toast?.fire({ icon: 'error', title: 'Ukuran file maksimal 3 MB.' });
             inputEl.value = '';
+            return null;
         }
+        return { originalSize: file.size, finalSize: file.size, compressed: false, formatSize };
     }
 };
 

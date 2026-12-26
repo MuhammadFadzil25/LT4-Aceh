@@ -168,15 +168,33 @@
         {{-- TAB 1: INPUT NILAI & STATUS PANEL JURI --}}
         <div x-show="activeSection === 'nilai'" class="space-y-4 sm:space-y-5">
 
+            {{-- BANNER STATUS OFFLINE (MUNCUL SAAT SINYAL HILANG) --}}
+            <section x-show="!isOnline" x-cloak class="flex items-center gap-2.5 rounded-[20px] border border-amber-300 bg-amber-50 px-4 py-3 text-xs font-bold text-[#92400E]">
+                <i data-lucide="alert-circle" class="h-4 w-4 shrink-0 text-[#D97706]"></i>
+                <span>Sinyal terputus (mode offline). Nilai yang Anda ketik otomatis tersimpan aman di perangkat dan bisa disinkronkan saat sinyal kembali.</span>
+            </section>
+
             {{-- BANNER ANTREAN OFFLINE (HANYA MUNCUL BILA ADA DRAFT LOKAL) --}}
-            <section x-show="offlineCount > 0" x-cloak class="flex flex-col justify-between gap-3 rounded-[20px] border border-amber-300 bg-amber-50 p-4 text-xs sm:flex-row sm:items-center">
-                <div class="flex items-center gap-2.5 font-bold text-[#92400E]">
-                    <i data-lucide="alert-circle" class="h-4 w-4 shrink-0 text-[#D97706]"></i>
-                    <span>Ada <span x-text="offlineCount"></span> penilaian tersimpan sementara di perangkat ini.</span>
+            <section
+                x-show="offlineCount > 0"
+                x-cloak
+                class="flex flex-col justify-between gap-3 rounded-[20px] border p-4 text-xs sm:flex-row sm:items-center"
+                :class="isOnline ? 'border-emerald-300 bg-emerald-50' : 'border-amber-300 bg-amber-50'"
+            >
+                <div class="flex items-center gap-2.5 font-bold" :class="isOnline ? 'text-[#166534]' : 'text-[#92400E]'">
+                    <i data-lucide="check-circle-2" x-show="isOnline" class="h-4 w-4 shrink-0 text-[#15803D]"></i>
+                    <i data-lucide="alert-circle" x-show="!isOnline" class="h-4 w-4 shrink-0 text-[#D97706]"></i>
+                    <span x-text="isOnline ? ('Koneksi kembali! Ada ' + offlineCount + ' penilaian siap disinkronkan ke server.') : ('Ada ' + offlineCount + ' penilaian tersimpan sementara di perangkat ini.')"></span>
                 </div>
-                <button type="button" @click="syncOfflineQueue()" :disabled="syncingQueue" class="inline-flex h-10 w-full shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#4A2C1D] px-4 text-xs font-bold text-white hover:bg-[#3B2114] disabled:opacity-50 sm:w-auto">
+                <button
+                    type="button"
+                    @click="syncOfflineQueue()"
+                    :disabled="syncingQueue || !isOnline"
+                    class="inline-flex h-10 w-full shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl px-4 text-xs font-bold text-white transition disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+                    :class="isOnline ? 'bg-[#15803D] hover:bg-[#166534]' : 'bg-[#4A2C1D] hover:bg-[#3B2114]'"
+                >
                     <i data-lucide="refresh-cw" class="h-3.5 w-3.5" :class="syncingQueue ? 'animate-spin' : ''"></i>
-                    <span x-text="syncingQueue ? 'Menyinkronkan...' : 'Sinkronkan Sekarang'"></span>
+                    <span x-text="syncingQueue ? 'Menyinkronkan...' : (isOnline ? 'Sinkronkan Sekarang' : 'Menunggu Sinyal')"></span>
                 </button>
             </section>
 
@@ -551,8 +569,14 @@
                     </table>
                 </div>
 
-                {{-- Unggah Berkas Asli Anda --}}
-                <div class="flex flex-col gap-3 border-t border-black/[0.06] bg-[#FAF8F5] px-4 py-4 text-xs sm:flex-row sm:items-center sm:justify-between sm:px-6">
+                {{-- Unggah Berkas Asli Anda (Drag & Drop Desktop + Kamera Mobile) --}}
+                <div
+                    @dragover.prevent="sheetDragOver = true"
+                    @dragleave.prevent="sheetDragOver = false"
+                    @drop.prevent="handleOfficialSheetDrop($event)"
+                    class="flex flex-col gap-3 border-t px-4 py-4 text-xs transition-colors sm:flex-row sm:items-center sm:justify-between sm:px-6"
+                    :class="sheetDragOver ? 'border-[#15803D] bg-emerald-50/70' : 'border-black/[0.06] bg-[#FAF8F5]'"
+                >
                     <div class="min-w-0">
                         <p class="flex flex-wrap items-center gap-1.5 text-sm font-bold text-[#4A2C1D]">
                             <span>Berkas Penilaian Asli Anda (Juri {{ $assignment->judge_index }})</span>
@@ -561,25 +585,36 @@
                             @endif
                         </p>
                         <p class="mt-0.5 truncate text-xs font-medium text-slate-600">
-                            {{ $officialSheet['uploaded'] ? ($officialSheet['filename'] . ' · ' . $officialSheet['uploaded_at']) : 'Unggah foto atau scan PDF lembar penilaian asli bertanda tangan (maks. 5 MB).' }}
+                            {{ $officialSheet['uploaded'] ? ($officialSheet['filename'] . ' · ' . $officialSheet['uploaded_at']) : 'Tarik & lepas file di sini (laptop), foto langsung dari kamera (HP), atau pilih file (JPG/PNG/PDF).' }}
                         </p>
+                        <p x-show="officialSheetStatus" x-cloak class="mt-1 text-[11px] font-bold text-[#15803D]" x-text="officialSheetStatus"></p>
                     </div>
                     <form id="juriOfficialSheetForm" method="POST" action="{{ route('juri.berkas_asli') }}" enctype="multipart/form-data" class="flex w-full flex-col gap-2 sm:w-auto sm:shrink-0 sm:flex-row sm:items-center">
                         @csrf
                         <input type="hidden" name="competition_id" value="{{ $competition->id }}">
                         <input type="hidden" name="lomba" value="{{ $competition->code }}">
                         <input type="hidden" name="scoring_scheme" value="{{ $scoringScheme }}">
+                        <input type="file" x-ref="officialSheetInput" name="official_sheet" accept="image/*,.pdf" class="sr-only" @change="handleOfficialSheetUpload($event)">
+
                         @if ($officialSheet['uploaded'])
                             <a href="{{ $officialSheet['view_url'] }}" target="_blank" rel="noopener" class="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 text-xs font-bold text-slate-800 transition hover:bg-slate-50 sm:w-auto">
                                 <i data-lucide="file-text" class="h-4 w-4 text-[#15803D]"></i>
                                 <span>Lihat Berkas</span>
                             </a>
                         @endif
-                        <label class="inline-flex h-10 w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#4A2C1D] px-4 text-xs font-bold text-white shadow-sm transition hover:bg-[#3B2114] sm:w-auto">
-                            <i data-lucide="camera" class="h-4 w-4 text-[#FCD34D]"></i>
-                            <span x-text="uploadingOfficialSheet ? 'Mengunggah...' : '{{ $officialSheet['uploaded'] ? 'Ganti Berkas Asli' : 'Foto / Upload Berkas Asli' }}'"></span>
-                            <input type="file" name="official_sheet" accept="image/*,.pdf" class="sr-only" @change="handleOfficialSheetUpload($event)">
-                        </label>
+
+                        <div class="grid grid-cols-2 gap-2 sm:flex sm:items-center">
+                            <label class="inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#4A2C1D] px-3.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#3B2114]">
+                                <i data-lucide="camera" class="h-4 w-4 shrink-0 text-[#FCD34D]"></i>
+                                <span x-text="uploadingOfficialSheet ? 'Unggah...' : 'Foto Kamera'"></span>
+                                <input type="file" accept="image/*" capture="environment" class="sr-only" :disabled="uploadingOfficialSheet" @change="pickOfficialSheetFile($event)">
+                            </label>
+                            <label class="inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#4A2C1D] bg-white px-3.5 text-xs font-bold text-[#4A2C1D] transition hover:bg-amber-50">
+                                <i data-lucide="upload" class="h-4 w-4 shrink-0"></i>
+                                <span x-text="uploadingOfficialSheet ? 'Unggah...' : 'Pilih File'"></span>
+                                <input type="file" accept="image/*,.pdf" class="sr-only" :disabled="uploadingOfficialSheet" @change="pickOfficialSheetFile($event)">
+                            </label>
+                        </div>
                     </form>
                 </div>
             </section>
@@ -779,7 +814,10 @@
                                             min="{{ $c['min_score'] }}"
                                             max="{{ $c['max_score'] }}"
                                             name="scores[{{ $c['id'] }}]"
+                                            data-score-input
                                             x-model="formScores[{{ $c['id'] }}]"
+                                            @input="scheduleLocalDraftSave()"
+                                            @keydown.enter.prevent="focusNextScoreInput($event)"
                                             :readonly="readOnlyMode"
                                             required
                                             placeholder="Masukkan nilai {{ (int) $c['min_score'] }} s.d. {{ (int) $c['max_score'] }}"
@@ -833,12 +871,46 @@
                             </template>
 
                             <template x-if="!readOnlyMode">
-                                <div class="rounded-2xl border border-slate-200 bg-[#FAF8F5] p-4">
-                                    <div class="flex items-center justify-between gap-2">
-                                        <label class="font-bold text-[#4A2C1D]">Tanda Tangan Digital (Wajib untuk Finalisasi)</label>
-                                        <button type="button" @click="clearSignature()" class="shrink-0 cursor-pointer text-xs font-bold text-[#B51F20] hover:underline">Bersihkan</button>
+                                <div class="space-y-3">
+                                    {{-- Upload / Foto Lembar Nilai Regu Opsional (Kamera HP & File Desktop) --}}
+                                    <div class="rounded-2xl border border-slate-200 bg-[#FAF8F5] p-4">
+                                        <div class="flex flex-wrap items-center justify-between gap-2">
+                                            <label class="font-bold text-[#4A2C1D]">Foto / Scan Lembar Nilai Regu (Opsional)</label>
+                                            <button type="button" x-show="modalPhotoName" @click="clearModalPhoto()" class="cursor-pointer text-xs font-bold text-[#B51F20] hover:underline">Hapus</button>
+                                        </div>
+                                        <p class="mt-0.5 text-[11px] font-medium text-slate-600">Foto otomatis dikompres agar cepat terkirim di sinyal lemah.</p>
+
+                                        <input type="file" x-ref="modalPhotoInput" name="form_photo" accept="image/*,.pdf" class="sr-only">
+
+                                        <div class="mt-2.5 grid grid-cols-2 gap-2">
+                                            <label class="inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#4A2C1D] px-3 text-xs font-bold text-white transition hover:bg-[#3B2114]">
+                                                <i data-lucide="camera" class="h-4 w-4 shrink-0 text-[#FCD34D]"></i>
+                                                <span>Ambil Foto Kamera</span>
+                                                <input type="file" accept="image/*" capture="environment" class="sr-only" @change="handleModalPhotoSelect($event)">
+                                            </label>
+                                            <label class="inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 text-xs font-bold text-slate-800 transition hover:bg-slate-50">
+                                                <i data-lucide="upload" class="h-4 w-4 shrink-0"></i>
+                                                <span>Pilih File / Galeri</span>
+                                                <input type="file" accept="image/*,.pdf" class="sr-only" @change="handleModalPhotoSelect($event)">
+                                            </label>
+                                        </div>
+
+                                        <div x-show="modalPhotoName" x-cloak class="mt-3 flex items-center gap-3 rounded-xl border border-emerald-200 bg-white p-2.5">
+                                            <img x-show="modalPhotoPreviewUrl" :src="modalPhotoPreviewUrl" alt="Pratinjau foto lembar nilai" class="h-14 w-14 shrink-0 rounded-lg border border-slate-200 object-cover">
+                                            <div class="min-w-0 flex-1">
+                                                <p class="truncate text-xs font-bold text-slate-900" x-text="modalPhotoName"></p>
+                                                <p class="mt-0.5 text-[11px] font-bold text-[#15803D]" x-text="modalPhotoMeta"></p>
+                                            </div>
+                                        </div>
                                     </div>
-                                    <canvas id="juriSignaturePad" width="520" height="140" class="mt-2 h-32 w-full touch-none rounded-xl border-2 border-dashed border-amber-500 bg-white sm:h-36"></canvas>
+
+                                    <div class="rounded-2xl border border-slate-200 bg-[#FAF8F5] p-4">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <label class="font-bold text-[#4A2C1D]">Tanda Tangan Digital (Wajib untuk Finalisasi)</label>
+                                            <button type="button" @click="clearSignature()" class="shrink-0 cursor-pointer text-xs font-bold text-[#B51F20] hover:underline">Bersihkan</button>
+                                        </div>
+                                        <canvas id="juriSignaturePad" width="520" height="140" class="mt-2 h-32 w-full touch-none rounded-xl border-2 border-dashed border-amber-500 bg-white sm:h-36"></canvas>
+                                    </div>
                                 </div>
                             </template>
                         </div>
@@ -899,6 +971,13 @@
             refreshing: false,
             uploadingPhotoTeamId: null,
             uploadingOfficialSheet: false,
+            officialSheetStatus: '',
+            sheetDragOver: false,
+            modalPhotoName: '',
+            modalPhotoMeta: '',
+            modalPhotoPreviewUrl: '',
+            isOnline: navigator.onLine,
+            localDraftTimer: null,
             modalOpen: false,
             readOnlyMode: false,
             activeTeam: null,
@@ -929,10 +1008,18 @@
 
                 this.refreshOfflineCount();
                 this.updateCountdown();
+                window.addEventListener('online', () => {
+                    this.isOnline = true;
+                    this.refreshOfflineCount();
+                    if (!this.modalOpen && statusFeedUrl) this.refreshStatus();
+                });
+                window.addEventListener('offline', () => {
+                    this.isOnline = false;
+                });
                 setInterval(() => this.updateCountdown(), 1000);
                 if (statusFeedUrl) {
                     setInterval(() => {
-                        if (!this.modalOpen && document.visibilityState === 'visible') {
+                        if (!this.modalOpen && document.visibilityState === 'visible' && navigator.onLine) {
                             this.refreshStatus();
                         }
                     }, 20000);
@@ -1008,12 +1095,127 @@
                 this.uploadingOfficialSheet = true;
                 try {
                     if (window.lt4CompressFileInput) {
-                        await window.lt4CompressFileInput(input);
+                        const info = await window.lt4CompressFileInput(input);
+                        if (info) {
+                            this.officialSheetStatus = info.compressed
+                                ? ('Terkompres: ' + info.formatSize(info.originalSize) + ' → ' + info.formatSize(info.finalSize))
+                                : ('Siap unggah (' + info.formatSize(info.finalSize) + ')');
+                        }
+                    }
+                    if (!input.files || !input.files.length) {
+                        this.uploadingOfficialSheet = false;
+                        return;
                     }
                     document.getElementById('juriOfficialSheetForm')?.submit();
                 } catch (e) {
                     this.uploadingOfficialSheet = false;
                 }
+            },
+
+            pickOfficialSheetFile(event) {
+                const file = event.target?.files?.[0];
+                const target = this.$refs.officialSheetInput;
+                if (!file || !target) return;
+                const dt = new DataTransfer();
+                dt.items.add(file);
+                target.files = dt.files;
+                event.target.value = '';
+                this.handleOfficialSheetUpload({ target });
+            },
+
+            handleOfficialSheetDrop(event) {
+                this.sheetDragOver = false;
+                const file = event.dataTransfer?.files?.[0];
+                const target = this.$refs.officialSheetInput;
+                if (!file || !target) return;
+                const dt = new DataTransfer();
+                dt.items.add(file);
+                target.files = dt.files;
+                this.handleOfficialSheetUpload({ target });
+            },
+
+            async handleModalPhotoSelect(event) {
+                const file = event.target?.files?.[0];
+                const target = this.$refs.modalPhotoInput;
+                if (!file || !target) return;
+
+                const dt = new DataTransfer();
+                dt.items.add(file);
+                target.files = dt.files;
+                event.target.value = '';
+
+                if (this.modalPhotoPreviewUrl) {
+                    URL.revokeObjectURL(this.modalPhotoPreviewUrl);
+                    this.modalPhotoPreviewUrl = '';
+                }
+
+                let meta = null;
+                if (window.lt4CompressFileInput) {
+                    meta = await window.lt4CompressFileInput(target);
+                }
+                const finalFile = target.files?.[0];
+                if (!finalFile) {
+                    this.clearModalPhoto();
+                    return;
+                }
+
+                this.modalPhotoName = finalFile.name;
+                if (meta && meta.compressed) {
+                    this.modalPhotoMeta = 'Terkompres: ' + meta.formatSize(meta.originalSize) + ' → ' + meta.formatSize(meta.finalSize);
+                } else if (meta) {
+                    this.modalPhotoMeta = 'Siap unggah (' + meta.formatSize(meta.finalSize) + ')';
+                } else {
+                    this.modalPhotoMeta = 'Siap unggah';
+                }
+
+                if (finalFile.type.startsWith('image/')) {
+                    this.modalPhotoPreviewUrl = URL.createObjectURL(finalFile);
+                }
+            },
+
+            clearModalPhoto() {
+                if (this.modalPhotoPreviewUrl) {
+                    URL.revokeObjectURL(this.modalPhotoPreviewUrl);
+                    this.modalPhotoPreviewUrl = '';
+                }
+                this.modalPhotoName = '';
+                this.modalPhotoMeta = '';
+                if (this.$refs.modalPhotoInput) {
+                    this.$refs.modalPhotoInput.value = '';
+                }
+            },
+
+            focusNextScoreInput(event) {
+                const inputs = Array.from(document.querySelectorAll('#juriScoreForm [data-score-input]'));
+                const idx = inputs.indexOf(event.target);
+                if (idx >= 0 && idx < inputs.length - 1) {
+                    inputs[idx + 1].focus();
+                    inputs[idx + 1].select?.();
+                }
+            },
+
+            scheduleLocalDraftSave() {
+                if (this.readOnlyMode || !this.activeTeam) return;
+                clearTimeout(this.localDraftTimer);
+                this.localDraftTimer = setTimeout(() => {
+                    try {
+                        const q = JSON.parse(localStorage.getItem(storageKey) || '{}');
+                        q[this.activeTeam.team_id] = {
+                            team_id: this.activeTeam.team_id,
+                            team_code: this.activeTeam.code,
+                            scores: { ...this.formScores },
+                            penalty_points: this.penaltyPoints || 0,
+                            penalty_reason: this.penaltyReason || '',
+                            is_disqualified: !!this.isDisqualified,
+                            notes: this.notes || '',
+                            signature_data: this.signatureData || '',
+                            mode: 'draft',
+                            savedAt: Date.now(),
+                        };
+                        localStorage.setItem(storageKey, JSON.stringify(q));
+                        this.refreshOfflineCount();
+                    } catch (e) {}
+                }, 450);
             },
 
             async uploadRowPhoto(row, event) {
@@ -1125,6 +1327,7 @@
             },
 
             openScoreModal(teamRow, isReadOnly) {
+                clearTimeout(this.localDraftTimer);
                 this.activeTeam = teamRow;
                 this.readOnlyMode = isReadOnly;
                 this.formScores = { ...teamRow.item_values };
@@ -1135,6 +1338,7 @@
                 this.showPenalty = this.penaltyPoints > 0 || this.isDisqualified;
                 this.signatureData = '';
                 this.hasDrawnSignature = false;
+                this.clearModalPhoto();
 
                 try {
                     const saved = JSON.parse(localStorage.getItem(storageKey) || '{}');
@@ -1153,7 +1357,14 @@
                 this.modalOpen = true;
                 this.$nextTick(() => {
                     window.refreshLucide?.();
-                    if (!isReadOnly) this.initSignatureCanvas();
+                    if (!isReadOnly) {
+                        this.initSignatureCanvas();
+                        const firstInput = document.querySelector('#juriScoreForm [data-score-input]');
+                        if (firstInput) {
+                            firstInput.focus();
+                            firstInput.select?.();
+                        }
+                    }
                 });
             },
 
@@ -1211,6 +1422,7 @@
             },
 
             submitScore(mode) {
+                clearTimeout(this.localDraftTimer);
                 for (const c of criteria) {
                     const v = parseFloat(this.formScores[c.id]);
                     if (isNaN(v) || v < c.min_score || v > c.max_score) {

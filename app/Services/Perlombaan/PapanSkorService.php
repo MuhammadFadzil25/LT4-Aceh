@@ -144,6 +144,7 @@ class PapanSkorService
             $showcaseTeams = $teams;
         }
 
+        $jadwalService = app(JadwalLombaService::class);
         $result = [];
 
         foreach ($competitions as $comp) {
@@ -156,6 +157,7 @@ class PapanSkorService
                     'index' => $ja->judge_index,
                     'label' => $ja->initial_label,
                     'name' => $forPublic ? null : $ja->user?->name,
+                    'has_official_sheet' => ! $forPublic && ! empty($ja->official_sheet_path),
                 ])
                 ->all();
 
@@ -197,6 +199,7 @@ class PapanSkorService
                 'scoring_window_minutes' => $comp->scoring_window_minutes,
                 'assigned_judges_count' => $comp->assigned_judges_count,
                 'status' => $comp->status,
+                'effective_status' => $jadwalService->resolveEffectiveStatus($comp->status, $comp->start_at, $comp->end_at, 'lomba'),
                 'is_embargoed' => (bool) $comp->is_embargoed,
                 'extended_until' => $comp->extended_until?->timezone('Asia/Jakarta')->translatedFormat('d M · H:i').($comp->extended_until ? ' WIB' : ''),
                 'checkins_count' => $comp->checkins->where('status', 'hadir')->count(),
@@ -246,6 +249,7 @@ class PapanSkorService
 
                 if (! $score) {
                     $judgeCells[] = [
+                        'judge_assignment_id' => $forPublic ? null : $judge['id'],
                         'judge_index' => $judge['index'],
                         'label' => $judge['label'],
                         'name' => $forPublic ? null : ($judge['name'] ?? null),
@@ -270,6 +274,7 @@ class PapanSkorService
                 if ($score->status === 'locked_late') {
                     $hasLateLock = true;
                     $judgeCells[] = [
+                        'judge_assignment_id' => $forPublic ? null : $judge['id'],
                         'judge_index' => $judge['index'],
                         'label' => $judge['label'],
                         'name' => $forPublic ? null : ($judge['name'] ?? null),
@@ -322,6 +327,7 @@ class PapanSkorService
                     })->values()->all();
 
                     $judgeCells[] = [
+                        'judge_assignment_id' => $forPublic ? null : $judge['id'],
                         'judge_index' => $judge['index'],
                         'label' => $judge['label'],
                         'name' => $forPublic ? null : ($judge['name'] ?? null),
@@ -341,6 +347,7 @@ class PapanSkorService
                     ];
                 } else {
                     $judgeCells[] = [
+                        'judge_assignment_id' => $forPublic ? null : $judge['id'],
                         'judge_index' => $judge['index'],
                         'label' => $judge['label'],
                         'name' => $forPublic ? null : ($judge['name'] ?? null),
@@ -382,6 +389,11 @@ class PapanSkorService
             $genderLabel = $team->gender === 'putra' ? 'Putra' : 'Putri';
             $displayName = trim($cleanKwarcab.' '.$genderLabel);
 
+            $scoreSpread = (! $maskEmbargo && ! $forPublic && count($submittedScores) >= 2)
+                ? round(max($submittedScores) - min($submittedScores), 2)
+                : 0.0;
+            $hasAnomaly = (! $maskEmbargo && ! $forPublic && $scoreSpread >= 15.0);
+
             $rows[] = [
                 'team_id' => $team->id,
                 'team_name' => $team->name,
@@ -404,6 +416,8 @@ class PapanSkorService
                 'criterion_averages' => $maskEmbargo ? [] : $criterionAverages,
                 'tie_breaker_note' => null,
                 'public_final_score' => $publicFinalScore,
+                'score_spread' => $scoreSpread,
+                'has_anomaly' => $hasAnomaly,
                 'rank' => null,
                 'is_tied' => false,
             ];

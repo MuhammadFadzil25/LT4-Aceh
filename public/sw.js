@@ -1,9 +1,10 @@
-const CACHE_NAME = 'lt4-static-v2';
+const CACHE_NAME = 'lt4-static-v3';
 const STATIC_ASSETS = [
   '/manifest.webmanifest',
-  '/images/logos/logo-kwarda-aceh.png',
+  '/images/logos/logo-kwarda-aceh.webp',
   '/images/logos/logo-gerakan-pramuka-tunas-kelapa.svg',
-  '/images/logos/logo-kwarnas-pramuka.png',
+  '/images/logos/logo-kwarnas-pramuka.webp',
+  '/images/logos/logo-lt4.webp',
   '/images/logos/logo-wosm-scout-2024.svg'
 ];
 

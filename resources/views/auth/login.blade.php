@@ -28,13 +28,13 @@
                 {{-- Brand Tengah Ringkas & Fokus --}}
                 <div class="my-12 flex flex-col items-center text-center lg:my-0 lg:items-start lg:text-left">
                     <div class="inline-flex items-center gap-3.5 rounded-full border border-white/25 bg-white/95 px-5 py-2.5 shadow-lg backdrop-blur-md">
-                        <img src="{{ asset('images/logos/logo-kwarnas-pramuka.png') }}" alt="Logo Kwarnas" class="h-9 w-9 object-contain">
+                        <img src="{{ asset('images/logos/logo-kwarnas-pramuka.webp') }}" alt="Logo Kwarnas" width="26" height="36" decoding="async" class="h-9 w-9 object-contain">
                         <span class="h-6 w-px bg-[#4A2C1D]/20"></span>
-                        <img src="{{ asset('images/logos/logo-gerakan-pramuka-tunas-kelapa.svg') }}" alt="Tunas Kelapa" class="h-9 w-9 object-contain">
+                        <img src="{{ asset('images/logos/logo-gerakan-pramuka-tunas-kelapa.svg') }}" alt="Tunas Kelapa" width="36" height="36" decoding="async" class="h-9 w-9 object-contain">
                         <span class="h-6 w-px bg-[#4A2C1D]/20"></span>
-                        <img src="{{ asset('images/logos/logo-kwarda-aceh.png') }}" alt="Logo Kwarda Aceh" class="h-9 w-9 object-contain">
+                        <img src="{{ asset('images/logos/logo-kwarda-aceh.webp') }}" alt="Logo Kwarda Aceh" width="29" height="36" decoding="async" class="h-9 w-9 object-contain">
                         <span class="h-6 w-px bg-[#4A2C1D]/20"></span>
-                        <img src="{{ asset('images/logos/logo-lt4.png') }}" alt="Logo Resmi LT-IV Aceh" class="h-8 w-auto object-contain">
+                        <img src="{{ asset('images/logos/logo-lt4.webp') }}" alt="Logo Resmi LT-IV Aceh" width="40" height="32" decoding="async" class="h-8 w-auto object-contain">
                     </div>
 
                     <h1 class="mt-7 font-display text-4xl font-extrabold leading-none tracking-[-0.03em] text-[#FCD34D] sm:text-5xl lg:text-6xl">
@@ -65,7 +65,7 @@
         {{-- PANEL KANAN: DRONE VIEW SEULAWAH + FROSTED GLASS LOGIN CARD --}}
         <section class="relative flex min-h-[540px] items-center justify-center overflow-hidden px-4 py-10 sm:px-6 lg:col-span-7 lg:min-h-0 lg:px-8">
             <div class="absolute inset-0">
-                <img src="{{ asset('images/gallery/seulawah-drone-panorama.jpg') }}" alt="Drone View Seulawah Scout Camp" class="h-full w-full object-cover object-center">
+                <img src="{{ asset('images/gallery/seulawah-drone-panorama.webp') }}" alt="Drone View Seulawah Scout Camp" width="1200" height="675" fetchpriority="high" decoding="async" class="h-full w-full object-cover object-center">
             </div>
             <div
                 class="pointer-events-none absolute inset-0 z-[1]"
@@ -79,9 +79,9 @@
                 <div class="p-6 sm:p-8">
                     <div class="text-center">
                         <div class="mx-auto mb-3.5 inline-flex items-center gap-3 rounded-2xl border border-[#E7DDD3] bg-[#FAF7F3] px-4 py-2">
-                            <img src="{{ asset('images/logos/logo-kwarda-aceh.png') }}" alt="Logo Kwarda Aceh" class="h-9 w-9 object-contain">
+                            <img src="{{ asset('images/logos/logo-kwarda-aceh.webp') }}" alt="Logo Kwarda Aceh" width="29" height="36" decoding="async" class="h-9 w-9 object-contain">
                             <span class="h-6 w-px bg-[#4A2C1D]/20"></span>
-                            <img src="{{ asset('images/logos/logo-lt4.png') }}" alt="Logo Resmi LT-IV Aceh" class="h-8 w-auto object-contain">
+                            <img src="{{ asset('images/logos/logo-lt4.webp') }}" alt="Logo Resmi LT-IV Aceh" width="40" height="32" decoding="async" class="h-8 w-auto object-contain">
                         </div>
 
                         <p class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#B51F20]">

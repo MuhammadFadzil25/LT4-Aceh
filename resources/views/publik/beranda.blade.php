@@ -1,6 +1,9 @@
 @extends('layouts.layout')
 @section('title', 'LT4-Aceh | Beranda')
 
+@push('head')
+    <link rel="preload" as="image" type="image/webp" href="{{ asset('images/gallery/seulawah-drone-panorama.webp') }}" fetchpriority="high">
+@endpush
 
 @section('content')
 
@@ -11,7 +14,7 @@
         <template x-for="(slide, idx) in heroSlides" :key="idx">
             <div class="absolute inset-0 transform-gpu transition-[opacity,transform] duration-[1200ms] ease-out"
                 :class="heroIndex === idx ? 'opacity-100 scale-[1.03] z-0' : 'opacity-0 scale-100 pointer-events-none'">
-                <img :src="slide.image" :alt="slide.caption" class="h-full w-full object-cover object-center">
+                <img :src="slide.image" :alt="slide.caption" width="1200" height="675" :fetchpriority="idx === 0 ? 'high' : 'low'" :loading="idx === 0 ? 'eager' : 'lazy'" decoding="async" class="h-full w-full object-cover object-center">
             </div>
         </template>
 
@@ -132,13 +135,13 @@
 
             {{-- 4. Baris 4 Logo Resmi (Kapsul putih bersih menyambung ke gradasi putih bawah hero) --}}
             <div class="mt-6 mb-2 inline-flex flex-wrap items-center justify-center gap-4 rounded-full border border-[#DFCBB8] bg-white/95 px-7 py-3 shadow-[0_14px_34px_-12px_rgba(46,26,15,0.18)] backdrop-blur-md sm:gap-6 sm:px-10">
-                <img src="{{ asset('images/logos/logo-kwarnas-pramuka.png') }}" alt="Logo Kwarnas" class="h-10 w-10 object-contain sm:h-11 sm:w-11">
+                <img src="{{ asset('images/logos/logo-kwarnas-pramuka.webp') }}" alt="Logo Kwarnas" width="32" height="44" decoding="async" class="h-10 w-10 object-contain sm:h-11 sm:w-11">
                 <span class="h-7 w-[1.5px] rounded-full bg-[#5B3A29]/25"></span>
-                <img src="{{ asset('images/logos/logo-gerakan-pramuka-tunas-kelapa.svg') }}" alt="Tunas Kelapa" class="h-10 w-10 object-contain sm:h-11 sm:w-11">
+                <img src="{{ asset('images/logos/logo-gerakan-pramuka-tunas-kelapa.svg') }}" alt="Tunas Kelapa" width="44" height="44" decoding="async" class="h-10 w-10 object-contain sm:h-11 sm:w-11">
                 <span class="h-7 w-[1.5px] rounded-full bg-[#5B3A29]/25"></span>
-                <img src="{{ asset('images/logos/logo-kwarda-aceh.png') }}" alt="Logo Kwarda Aceh" class="h-10 w-10 object-contain sm:h-11 sm:w-11">
+                <img src="{{ asset('images/logos/logo-kwarda-aceh.webp') }}" alt="Logo Kwarda Aceh" width="35" height="44" decoding="async" class="h-10 w-10 object-contain sm:h-11 sm:w-11">
                 <span class="h-7 w-[1.5px] rounded-full bg-[#5B3A29]/25"></span>
-                <img src="{{ asset('images/logos/logo-wosm-scout-2024.svg') }}" alt="WOSM Scout" class="h-10 w-10 object-contain sm:h-11 sm:w-11">
+                <img src="{{ asset('images/logos/logo-wosm-scout-2024.svg') }}" alt="WOSM Scout" width="44" height="44" decoding="async" class="h-10 w-10 object-contain sm:h-11 sm:w-11">
             </div>
         </div>
     </section>
@@ -172,8 +175,12 @@
                         {{-- Logo Showcase --}}
                         <div class="relative flex items-center justify-center py-9 sm:py-11">
                             <img
-                                src="{{ asset('images/logos/logo-lt4.png') }}"
+                                src="{{ asset('images/logos/logo-lt4.webp') }}"
                                 alt="Logo Resmi Lomba Tingkat IV Aceh 2027"
+                                width="260"
+                                height="208"
+                                loading="lazy"
+                                decoding="async"
                                 class="h-44 w-auto transform-gpu object-contain transition-[transform,filter] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.03] sm:h-52"
                                 :class="logoPreviewBg === 'dark' ? 'brightness-0 invert drop-shadow-[0_12px_28px_rgba(0,0,0,0.45)]' : 'drop-shadow-[0_14px_28px_rgba(181,31,32,0.16)]'"
                             >
@@ -391,8 +398,12 @@
     {{-- SECTION 4: ALUR TERPADU LT-IV (DEEP WARM SCOUT COCOA ANCHOR) --}}
     <section class="relative overflow-hidden border-y border-[#4A2C1D] bg-gradient-to-br from-[#3B2114] via-[#2E190E] to-[#211109] text-white">
         <img
-            src="{{ asset('images/gallery/seulawah-drone-panorama.jpg') }}"
+            src="{{ asset('images/gallery/seulawah-drone-panorama.webp') }}"
             alt=""
+            width="1200"
+            height="675"
+            loading="lazy"
+            decoding="async"
             aria-hidden="true"
             class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-[0.11]"
         >
@@ -790,7 +801,7 @@
                             class="lt4-smooth-card group flex w-[82%] shrink-0 snap-start cursor-pointer flex-col overflow-hidden rounded-[20px] border border-[#E7DDD3] bg-white shadow-xs hover:-translate-y-0.5 hover:border-[#B51F20]/45 hover:shadow-md sm:w-[46%] lg:w-[calc((100%-3rem)/4)]"
                         >
                             <div class="aspect-[16/10] w-full shrink-0 overflow-hidden bg-[#FAF7F3]">
-                                <img src="{{ asset($post->image_path ?? 'images/hero/saree-1.jpg') }}" alt="{{ $post->title }}" loading="lazy" class="h-full w-full transform-gpu object-cover transition-transform duration-500 ease-out group-hover:scale-105">
+                                <img src="{{ asset($post->image_path ?? 'images/hero/saree-1.webp') }}" alt="{{ $post->title }}" width="640" height="400" loading="lazy" decoding="async" class="h-full w-full transform-gpu object-cover transition-transform duration-500 ease-out group-hover:scale-105">
                             </div>
                             <div class="flex flex-1 flex-col p-4">
                                 <div class="flex items-center justify-between gap-2 text-[11px]">
@@ -836,23 +847,23 @@
                 <div class="h-[3px] w-full" style="background: linear-gradient(90deg, #4A2C1D 0%, #B51F20 35%, #F59E0B 70%, #15803D 100%);"></div>
                 <div class="grid grid-cols-2 divide-y divide-[#F0E8DF] sm:grid-cols-3 lg:grid-cols-5 lg:divide-x lg:divide-y-0">
                     <div class="group flex flex-col items-center justify-center px-5 py-7 text-center transition hover:bg-[#FFF9F2]">
-                        <img src="{{ asset('images/logos/logo-kwarnas-pramuka.png') }}" alt="Kwartir Nasional" class="h-14 w-14 transform-gpu object-contain transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 sm:h-16 sm:w-16">
+                        <img src="{{ asset('images/logos/logo-kwarnas-pramuka.webp') }}" alt="Kwartir Nasional" width="47" height="64" loading="lazy" decoding="async" class="h-14 w-14 transform-gpu object-contain transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 sm:h-16 sm:w-16">
                         <p class="mt-3 text-xs font-extrabold text-[#2E1A0F]">Kwartir Nasional</p>
                     </div>
                     <div class="group flex flex-col items-center justify-center px-5 py-7 text-center transition hover:bg-[#FFF9F2]">
-                        <img src="{{ asset('images/logos/logo-kwarda-aceh.png') }}" alt="Kwartir Daerah Aceh" class="h-14 w-14 transform-gpu object-contain transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 sm:h-16 sm:w-16">
+                        <img src="{{ asset('images/logos/logo-kwarda-aceh.webp') }}" alt="Kwartir Daerah Aceh" width="52" height="64" loading="lazy" decoding="async" class="h-14 w-14 transform-gpu object-contain transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 sm:h-16 sm:w-16">
                         <p class="mt-3 text-xs font-extrabold text-[#2E1A0F]">Kwartir Daerah Aceh</p>
                     </div>
                     <div class="group flex flex-col items-center justify-center px-5 py-7 text-center transition hover:bg-[#FFF9F2]">
-                        <img src="{{ asset('images/logos/logo-lt4.png') }}" alt="{{ $eventMeta['display_title'] }}" class="h-14 w-auto transform-gpu object-contain transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 sm:h-16">
+                        <img src="{{ asset('images/logos/logo-lt4.webp') }}" alt="{{ $eventMeta['display_title'] }}" width="80" height="64" loading="lazy" decoding="async" class="h-14 w-auto transform-gpu object-contain transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 sm:h-16">
                         <p class="mt-3 text-xs font-extrabold text-[#2E1A0F]">{{ $eventMeta['display_title'] }}</p>
                     </div>
                     <div class="group flex flex-col items-center justify-center px-5 py-7 text-center transition hover:bg-[#FFF9F2]">
-                        <img src="{{ asset('images/logos/logo-gerakan-pramuka-tunas-kelapa.svg') }}" alt="Gerakan Pramuka" class="h-14 w-14 transform-gpu object-contain transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 sm:h-16 sm:w-16">
+                        <img src="{{ asset('images/logos/logo-gerakan-pramuka-tunas-kelapa.svg') }}" alt="Gerakan Pramuka" width="64" height="64" loading="lazy" decoding="async" class="h-14 w-14 transform-gpu object-contain transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 sm:h-16 sm:w-16">
                         <p class="mt-3 text-xs font-extrabold text-[#2E1A0F]">Gerakan Pramuka</p>
                     </div>
                     <div class="group col-span-2 flex flex-col items-center justify-center px-5 py-7 text-center transition hover:bg-[#FFF9F2] sm:col-span-1">
-                        <img src="{{ asset('images/logos/logo-wosm-scout-2024.svg') }}" alt="WOSM" class="h-14 w-14 transform-gpu object-contain transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 sm:h-16 sm:w-16">
+                        <img src="{{ asset('images/logos/logo-wosm-scout-2024.svg') }}" alt="WOSM" width="64" height="64" loading="lazy" decoding="async" class="h-14 w-14 transform-gpu object-contain transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 sm:h-16 sm:w-16">
                         <p class="mt-3 text-xs font-extrabold text-[#2E1A0F]">WOSM</p>
                     </div>
                 </div>
@@ -1036,7 +1047,7 @@
                     <div class="flex items-start justify-between gap-3 border-b border-[#EFE6DC] pb-4">
                         <div class="flex items-center gap-3">
                             <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-[#E7DDD3] bg-white p-1.5 shadow-xs">
-                                <img src="{{ asset('images/logos/logo-lt4.png') }}" alt="LT-IV Aceh" class="h-full w-auto object-contain">
+                                <img src="{{ asset('images/logos/logo-lt4.webp') }}" alt="LT-IV Aceh" width="35" height="28" loading="lazy" decoding="async" class="h-full w-auto object-contain">
                             </span>
                             <div>
                                 <h3 class="font-display text-lg font-extrabold tracking-tight text-[#2E1A0F] sm:text-xl">Studio Twibbon {{ $eventMeta['display_title'] }}</h3>
@@ -1176,10 +1187,10 @@
             eventMeta: @json($eventMeta),
             heroIndex: 0,
             heroSlides: [
-                { image: '{{ asset("images/gallery/seulawah-drone-panorama.jpg") }}', caption: 'Drone View · Panorama Seulawah Scout Camp, Pidie, Aceh' },
-                { image: '{{ asset("images/gallery/seulawah-gerbang-utama.jpg") }}', caption: 'Gerbang Utama Ikonik Seulawah Scout Camp, Pidie, Aceh' },
-                { image: '{{ asset("images/gallery/seulawah-drone-arena.jpg") }}', caption: 'Drone View · Arena Lomba & Pionering LT-IV Aceh' },
-                { image: '{{ asset("images/gallery/seulawah-drone-senja.jpg") }}', caption: 'Drone View · Suasana Senja Perkemahan Seulawah' },
+                { image: '{{ asset("images/gallery/seulawah-drone-panorama.webp") }}', caption: 'Drone View · Panorama Seulawah Scout Camp, Pidie, Aceh' },
+                { image: '{{ asset("images/gallery/seulawah-gerbang-utama.webp") }}', caption: 'Gerbang Utama Ikonik Seulawah Scout Camp, Pidie, Aceh' },
+                { image: '{{ asset("images/gallery/seulawah-drone-arena.webp") }}', caption: 'Drone View · Arena Lomba & Pionering LT-IV Aceh' },
+                { image: '{{ asset("images/gallery/seulawah-drone-senja.webp") }}', caption: 'Drone View · Suasana Senja Perkemahan Seulawah' },
             ],
             countdown: { days: '00', hours: '00', minutes: '00', seconds: '00' },
             logoPreviewBg: 'warm',
@@ -1217,42 +1228,42 @@
             ],
             galleryItems: [
                 {
-                    image: '{{ asset("images/gallery/seulawah-drone-panorama.jpg") }}',
+                    image: '{{ asset("images/gallery/seulawah-drone-panorama.webp") }}',
                     category: 'drone',
                     categoryLabel: 'Drone View',
                     title: 'Panorama Kawasan Seulawah Scout Camp, Pidie, Aceh',
                     caption: 'Tampak udara pendopo utama, lapangan upacara, dan blok tenda kontingen.',
                 },
                 {
-                    image: '{{ asset("images/gallery/seulawah-gerbang-utama.jpg") }}',
+                    image: '{{ asset("images/gallery/seulawah-gerbang-utama.webp") }}',
                     category: 'gerbang',
                     categoryLabel: 'Gerbang Utama',
                     title: 'Gerbang Utama Seulawah Scout Camp',
                     caption: 'Pintu masuk utama perkemahan Kwarda Aceh di Saree, Pidie.',
                 },
                 {
-                    image: '{{ asset("images/gallery/seulawah-drone-arena.jpg") }}',
+                    image: '{{ asset("images/gallery/seulawah-drone-arena.webp") }}',
                     category: 'drone',
                     categoryLabel: 'Drone View',
                     title: 'Arena Pionering & Lapangan Upacara LT-IV',
                     caption: 'Area menara pionering, formasi apel regu, dan tapak tenda.',
                 },
                 {
-                    image: '{{ asset("images/gallery/seulawah-drone-senja.jpg") }}',
+                    image: '{{ asset("images/gallery/seulawah-drone-senja.webp") }}',
                     category: 'suasana',
                     categoryLabel: 'Suasana Senja',
                     title: 'Lentera Malam & Api Unggun Seulawah',
                     caption: 'Suasana tenda kontingen dan pelataran api unggun saat senja.',
                 },
                 {
-                    image: '{{ asset("images/hero/saree-1.jpg") }}',
+                    image: '{{ asset("images/hero/saree-1.webp") }}',
                     category: 'suasana',
                     categoryLabel: 'Suasana Pagi',
                     title: 'Kabut Pagi Kaki Gunung Seulawah',
                     caption: 'Suasana pagi hari sebelum apel dan rangkaian lomba dimulai.',
                 },
                 {
-                    image: '{{ asset("images/hero/saree-2.jpg") }}',
+                    image: '{{ asset("images/hero/saree-2.webp") }}',
                     category: 'gerbang',
                     categoryLabel: 'Tapak Kemah',
                     title: 'Sektor Kapling Regu Putra & Putri',
@@ -1455,10 +1466,10 @@
                 });
 
                 return Promise.all([
-                    loadImg('{{ asset("images/gallery/seulawah-drone-arena.jpg") }}'),
-                    loadImg('{{ asset("images/logos/logo-kwarnas-pramuka.png") }}'),
-                    loadImg('{{ asset("images/logos/logo-kwarda-aceh.png") }}'),
-                    loadImg('{{ asset("images/logos/logo-lt4.png") }}'),
+                    loadImg('{{ asset("images/gallery/seulawah-drone-arena.webp") }}'),
+                    loadImg('{{ asset("images/logos/logo-kwarnas-pramuka.webp") }}'),
+                    loadImg('{{ asset("images/logos/logo-kwarda-aceh.webp") }}'),
+                    loadImg('{{ asset("images/logos/logo-lt4.webp") }}'),
                     loadImg('{{ asset("images/logos/logo-wosm-scout-2024.svg") }}'),
                 ]).then(([defaultBackdrop, logoKwarnas, logoKwarda, logoLt4, logoWosm]) => {
                     this.twibbonAssets = {

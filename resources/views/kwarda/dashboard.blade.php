@@ -87,7 +87,7 @@
         }
     }"
     x-init="setInterval(async () => {
-        if (document.hidden) return;
+        if (document.visibilityState !== 'visible' || !navigator.onLine) return;
         try {
             const response = await fetch(@js(route('kwarda.dashboard.aktivitas')), { headers: { Accept: 'application/json' } });
             if (response.ok) feed = await response.json();

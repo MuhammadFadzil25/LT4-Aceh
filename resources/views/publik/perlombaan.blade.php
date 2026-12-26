@@ -7,7 +7,7 @@
     {{-- HERO RINGKAS RATA TENGAH --}}
     <section class="relative flex min-h-[280px] items-center justify-center overflow-hidden bg-[#24130A] sm:min-h-[320px]">
         <div class="absolute inset-0">
-            <img src="{{ asset('images/gallery/seulawah-drone-panorama.jpg') }}" alt="Panorama Seulawah Scout Camp" class="h-full w-full object-cover object-center">
+            <img src="{{ asset('images/gallery/seulawah-drone-panorama.webp') }}" alt="Panorama Seulawah Scout Camp" width="1200" height="675" fetchpriority="high" decoding="async" class="h-full w-full object-cover object-center">
         </div>
         <div class="absolute inset-0 z-10" style="background: linear-gradient(180deg, rgba(36, 19, 10, 0.80) 0%, rgba(46, 26, 15, 0.72) 55%, rgba(30, 16, 8, 0.86) 100%);"></div>
         <div class="pointer-events-none absolute -right-20 top-8 z-10 h-64 w-64 rounded-full bg-[#F59E0B]/18 blur-3xl"></div>
@@ -298,7 +298,7 @@
 
     {{-- BAGIAN 3: SISTEM PENILAIAN RESMI (DEEP WARM SCOUT COCOA ANCHOR — GAYA SECTION 4 BERANDA) --}}
     <section class="relative overflow-hidden border-y border-[#4A2C1D] bg-gradient-to-br from-[#3B2114] via-[#2E190E] to-[#211109] text-white">
-        <img src="{{ asset('images/gallery/seulawah-drone-panorama.jpg') }}" alt="" aria-hidden="true" class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-[0.11]">
+        <img src="{{ asset('images/gallery/seulawah-drone-panorama.webp') }}" alt="" width="1200" height="675" loading="lazy" decoding="async" aria-hidden="true" class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-[0.11]">
         <div class="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-[#F59E0B]/20 blur-3xl"></div>
         <div class="pointer-events-none absolute -bottom-24 left-1/4 h-72 w-72 rounded-full bg-[#B51F20]/20 blur-3xl"></div>
 

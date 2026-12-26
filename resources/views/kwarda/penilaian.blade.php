@@ -312,7 +312,10 @@
 
             init() {
                 this.$nextTick(() => window.refreshLucide?.());
-                this.pollTimer = setInterval(() => this.refreshFeed(false), 8000);
+                this.pollTimer = setInterval(() => {
+                    if (document.visibilityState !== 'visible' || !navigator.onLine) return;
+                    this.refreshFeed(false);
+                }, 8000);
             },
 
             async refreshFeed(manual = false) {

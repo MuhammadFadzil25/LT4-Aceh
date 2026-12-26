@@ -18,8 +18,9 @@
         @endif
     </title>
 
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700|plus-jakarta-sans:600,700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
+    <link rel="preload" as="style" href="https://fonts.bunny.net/css?family=figtree:400,500,600,700|plus-jakarta-sans:700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700|plus-jakarta-sans:700&display=swap" rel="stylesheet"></noscript>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('styles')
@@ -100,7 +101,7 @@
         {{-- Header Sidebar Brand --}}
         <div class="flex h-[82px] shrink-0 items-center justify-between border-b border-black/[0.06] px-5">
             <a href="{{ route($dashboardRouteName) }}" class="flex min-w-0 items-center gap-2.5">
-                <img src="{{ asset('images/logos/logo-kwarda-aceh.png') }}" alt="Logo Kwarda Aceh" class="h-11 w-11 shrink-0 object-contain">
+                <img src="{{ asset('images/logos/logo-kwarda-aceh.webp') }}" alt="Logo Kwarda Aceh" width="35" height="44" decoding="async" class="h-11 w-11 shrink-0 object-contain">
                 <div class="min-w-0">
                     <h1 class="font-display text-[22px] font-bold leading-none tracking-tight">
                         <span class="text-[#4A2C1D]">LT4</span><span class="text-[#D97706]">Aceh</span>
@@ -202,7 +203,7 @@
                             <span class="absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-[#4A2C1D]"></span>
                         @endif
                         <i data-lucide="shield-alert" class="{{ $iconBase }} {{ $adminNilaiActive ? $iconActive : $iconInactive }}"></i>
-                        <span>Koreksi Nilai</span>
+                        <span>Manajemen Nilai</span>
                     </a>
 
                     <a href="{{ route('admin.publikasi.index') }}"

@@ -9,9 +9,9 @@
 
         <div class="p-7 sm:p-8">
             <div class="flex items-center justify-center gap-3">
-                <img src="{{ asset('images/logos/logo-kwarda-aceh.png') }}" alt="Logo Kwarda Aceh" class="h-11 w-11 object-contain">
+                <img src="{{ asset('images/logos/logo-kwarda-aceh.webp') }}" alt="Logo Kwarda Aceh" width="35" height="44" fetchpriority="high" decoding="async" class="h-11 w-11 object-contain">
                 <span class="h-7 w-px bg-[#E7DDD3]"></span>
-                <img src="{{ asset('images/logos/logo-lt4.png') }}" alt="Logo Resmi LT-IV Aceh" class="h-10 w-auto object-contain">
+                <img src="{{ asset('images/logos/logo-lt4.webp') }}" alt="Logo Resmi LT-IV Aceh" width="50" height="40" fetchpriority="high" decoding="async" class="h-10 w-auto object-contain">
             </div>
 
             <div class="mt-6 text-center">

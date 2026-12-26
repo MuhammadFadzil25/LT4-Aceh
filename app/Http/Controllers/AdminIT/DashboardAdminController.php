@@ -9,7 +9,6 @@ use App\Models\Event;
 use App\Models\Kwarcab;
 use App\Models\NewsPost;
 use App\Models\Participant;
-use App\Models\RegistrationAppeal;
 use App\Models\RegistrationTemplate;
 use App\Models\Score;
 use App\Models\Team;
@@ -45,6 +44,25 @@ class DashboardAdminController extends Controller
             + RegistrationTemplate::onlyTrashed()->count()
             + Event::onlyTrashed()->count();
 
+        $teamsCount = $teams->count();
+
+        $allCompetitions = collect($this->manajemenLombaService->mappedCompetitions($activeEvent))
+            ->map(function (array $c) use ($teamsCount): array {
+                $expectedInputs = max(0, $teamsCount * count($c['judges'] ?? []));
+                $scoredCount = (int) ($c['scored_teams_count'] ?? 0);
+
+                $c['is_running_now'] = in_array($c['status'] ?? 'terjadwal', ['berlangsung', 'input_nilai'], true);
+                $c['teams_count'] = $teamsCount;
+                $c['expected_inputs'] = $expectedInputs;
+                $c['completion_percent'] = $expectedInputs > 0
+                    ? (int) min(100, round(($scoredCount / $expectedInputs) * 100))
+                    : 0;
+
+                return $c;
+            })
+            ->values()
+            ->all();
+
         $stats = [
             'users_count' => User::where('is_active', true)->count(),
             'kwarcabs_count' => Kwarcab::count(),
@@ -52,8 +70,10 @@ class DashboardAdminController extends Controller
             'participants_count' => Participant::whereHas('team', fn ($q) => $q->where('event_id', $activeEvent->id))
                 ->where('stage1_status', '!=', 'diganti_cadangan')
                 ->count(),
-            'competitions_count' => Competition::where('event_id', $activeEvent->id)->count(),
-            'pending_appeals' => RegistrationAppeal::where('event_id', $activeEvent->id)->where('status', 'menunggu')->count(),
+            'competitions_count' => count($allCompetitions),
+            'running_count' => collect($allCompetitions)->where('is_running_now', true)->count(),
+            'live_count' => collect($allCompetitions)->where('is_embargoed', false)->count(),
+            'hidden_count' => collect($allCompetitions)->where('is_embargoed', true)->count(),
             'locked_late_count' => Score::whereHas('competition', fn ($q) => $q->where('event_id', $activeEvent->id))
                 ->where('status', 'locked_late')
                 ->count(),
@@ -68,7 +88,7 @@ class DashboardAdminController extends Controller
             'effectiveRole' => $effectiveRole,
             'stats' => $stats,
             'previewLock' => $this->kunciPratinjauService->konfigurasi(),
-            'allCompetitions' => $this->manajemenLombaService->mappedCompetitions($activeEvent),
+            'allCompetitions' => $allCompetitions,
         ]);
     }
 

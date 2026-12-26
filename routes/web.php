@@ -208,6 +208,7 @@ Route::middleware(['auth', 'password.changed', 'role:admin_it'])
         Route::delete('/jadwal/umum/{eventSchedule}', [JadwalAdminController::class, 'hapusJadwalUmum'])->name('jadwal.umum.destroy');
 
         Route::get('/nilai', [EskalasiNilaiController::class, 'index'])->name('nilai.index');
+        Route::get('/nilai/feed', [EskalasiNilaiController::class, 'feed'])->name('nilai.feed');
         Route::post('/lomba/live-score-hari', [EskalasiNilaiController::class, 'aturLiveScoreHari'])->name('lomba.embargo_day');
         Route::patch('/lomba/{competition}/embargo', [EskalasiNilaiController::class, 'ubahEmbargo'])->name('lomba.embargo');
         Route::post('/lomba/{competition}/perpanjang', [EskalasiNilaiController::class, 'perpanjangJendela'])->name('lomba.extend');
