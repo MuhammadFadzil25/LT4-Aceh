@@ -14,10 +14,19 @@ use App\Models\RegistrationTemplate;
 use App\Models\Score;
 use App\Models\Team;
 use App\Models\User;
+use App\Services\AdminIT\KunciPratinjauService;
+use App\Services\Notifikasi\LogAktivitasService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class DashboardAdminController extends Controller
 {
+    public function __construct(
+        private readonly KunciPratinjauService $kunciPratinjauService,
+        private readonly LogAktivitasService $logAktivitasService,
+    ) {}
+
     public function index()
     {
         $user = Auth::user();
@@ -57,6 +66,45 @@ class DashboardAdminController extends Controller
             'switchedRole' => $switchedRole,
             'effectiveRole' => $effectiveRole,
             'stats' => $stats,
+            'previewLock' => $this->kunciPratinjauService->konfigurasi(),
         ]);
+    }
+
+    public function aturKunciPratinjau(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'mode' => ['required', 'in:unlock,lock,update_password'],
+            'preview_password' => ['nullable', 'string', 'min:4', 'max:120'],
+        ], [
+            'preview_password.min' => 'Kata sandi pratinjau minimal 4 karakter.',
+        ]);
+
+        $mode = $validated['mode'];
+
+        if ($mode === 'unlock') {
+            $this->kunciPratinjauService->simpan(false);
+            $this->logAktivitasService->catatLog(
+                'admin_buka_kunci_pratinjau',
+                Auth::user()->name.' menonaktifkan kunci pratinjau (situs terbuka untuk publik).',
+                'berhasil'
+            );
+
+            return redirect()->route('admin.dashboard')->with('success', 'Kunci pratinjau dimatikan. Seluruh halaman publik kini terbuka.');
+        }
+
+        $saved = $this->kunciPratinjauService->simpan(true, $validated['preview_password'] ?? null);
+        $request->session()->put('lt4_preview_access_hash', hash('sha256', $saved['password']));
+
+        $pesan = $mode === 'update_password'
+            ? 'Kata sandi kunci pratinjau berhasil diperbarui.'
+            : 'Kunci pratinjau diaktifkan. Pengunjung wajib memasukkan kata sandi untuk melihat situs.';
+
+        $this->logAktivitasService->catatLog(
+            'admin_atur_kunci_pratinjau',
+            Auth::user()->name.' '.($mode === 'update_password' ? 'memperbarui kata sandi kunci pratinjau.' : 'mengaktifkan kunci pratinjau situs.'),
+            'berhasil'
+        );
+
+        return redirect()->route('admin.dashboard')->with('success', $pesan);
     }
 }

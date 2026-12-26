@@ -2,15 +2,18 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\AdminIT\KunciPratinjauService;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 class KunciPratinjauMiddleware
 {
+    public function __construct(private readonly KunciPratinjauService $kunciPratinjauService) {}
+
     public function handle(Request $request, Closure $next): Response
     {
-        $expected = (string) config('app.preview_password', '');
+        $expected = $this->kunciPratinjauService->kataSandiAktif();
 
         if ($expected === '') {
             return $next($request);

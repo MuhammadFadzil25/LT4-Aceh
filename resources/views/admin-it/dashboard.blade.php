@@ -52,6 +52,84 @@
         </div>
     </section>
 
+    {{-- KUNCI PRATINJAU SITUS (LOCK PREVIEW) --}}
+    <section x-data="{ showPreviewKey: false }" class="rounded-[26px] border border-black/[0.08] bg-white p-6 shadow-xs">
+        <div class="flex flex-col justify-between gap-4 border-b border-[#EFE6DC] pb-4 sm:flex-row sm:items-center">
+            <div>
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <h3 class="text-base font-bold text-[#4A2C1D]">Kunci Pratinjau Situs (Lock Preview)</h3>
+                    @if ($previewLock['enabled'] ?? false)
+                        <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-0.5 text-[11px] font-bold text-[#B45309] ring-1 ring-amber-200">
+                            <span class="h-1.5 w-1.5 rounded-full bg-[#D97706]"></span>
+                            Terkunci · Pratinjau Terbatas
+                        </span>
+                    @else
+                        <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-0.5 text-[11px] font-bold text-[#15803D] ring-1 ring-emerald-200">
+                            <span class="h-1.5 w-1.5 rounded-full bg-[#15803D]"></span>
+                            Terbuka untuk Publik
+                        </span>
+                    @endif
+                </div>
+                <p class="mt-1 text-xs text-slate-500">
+                    @if ($previewLock['enabled'] ?? false)
+                        Pengunjung baru wajib memasukkan kata sandi pratinjau sebelum melihat halaman portal.
+                    @else
+                        Seluruh halaman publik dapat diakses langsung tanpa kata sandi pratinjau.
+                    @endif
+                </p>
+            </div>
+
+            @if ($previewLock['enabled'] ?? false)
+                <form method="POST" action="{{ route('admin.pratinjau.update') }}">
+                    @csrf
+                    <input type="hidden" name="mode" value="unlock">
+                    <button type="submit" class="inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#15803D] px-4 text-xs font-bold text-white shadow-xs transition hover:bg-[#166534]">
+                        <i data-lucide="lock-open" class="h-4 w-4"></i>
+                        <span>Buka Akses Publik (Matikan Kunci)</span>
+                    </button>
+                </form>
+            @endif
+        </div>
+
+        <form method="POST" action="{{ route('admin.pratinjau.update') }}" class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end">
+            @csrf
+            <input type="hidden" name="mode" value="{{ ($previewLock['enabled'] ?? false) ? 'update_password' : 'lock' }}">
+
+            <div class="flex-1">
+                <label for="preview_password" class="block text-xs font-semibold text-[#4A2C1D]">
+                    Kata Sandi Pratinjau
+                </label>
+                <div class="relative mt-1.5">
+                    <input
+                        id="preview_password"
+                        name="preview_password"
+                        :type="showPreviewKey ? 'text' : 'password'"
+                        value="{{ old('preview_password', $previewLock['password'] ?? '') }}"
+                        placeholder="Minimal 4 karakter..."
+                        class="h-10 w-full rounded-xl border border-[#DFD2C5] bg-[#FAF8F5] pl-3.5 pr-10 text-xs font-semibold text-[#2E1A0F] focus:border-[#4A2C1D] focus:bg-white focus:outline-none"
+                    >
+                    <button
+                        type="button"
+                        @click="showPreviewKey = !showPreviewKey"
+                        :aria-label="showPreviewKey ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'"
+                        class="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-slate-400 transition hover:text-[#4A2C1D]"
+                    >
+                        <i data-lucide="eye" x-show="!showPreviewKey" class="h-4 w-4"></i>
+                        <i data-lucide="eye-off" x-show="showPreviewKey" x-cloak class="h-4 w-4"></i>
+                    </button>
+                </div>
+                @error('preview_password')
+                    <p class="mt-1 text-xs font-medium text-[#B51F20]">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <button type="submit" class="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl {{ ($previewLock['enabled'] ?? false) ? 'bg-[#4A2C1D] hover:bg-[#3B2114]' : 'bg-[#B51F20] hover:bg-[#991B1B]' }} px-5 text-xs font-bold text-white shadow-xs transition">
+                <i data-lucide="lock" class="h-4 w-4"></i>
+                <span>{{ ($previewLock['enabled'] ?? false) ? 'Simpan Kata Sandi' : 'Aktifkan Kunci Pratinjau' }}</span>
+            </button>
+        </form>
+    </section>
+
     {{-- ROLE SWITCHER + RINGKASAN STATUS MODUL --}}
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <section class="rounded-[26px] border border-black/[0.08] bg-white p-6 shadow-xs lg:col-span-5">

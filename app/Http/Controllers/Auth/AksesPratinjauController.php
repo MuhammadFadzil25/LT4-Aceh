@@ -3,15 +3,18 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Services\AdminIT\KunciPratinjauService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class AksesPratinjauController extends Controller
 {
+    public function __construct(private readonly KunciPratinjauService $kunciPratinjauService) {}
+
     public function show(Request $request): View|RedirectResponse
     {
-        $expected = (string) config('app.preview_password', '');
+        $expected = $this->kunciPratinjauService->kataSandiAktif();
 
         if ($expected === '') {
             return redirect()->route('landing');
@@ -28,7 +31,7 @@ class AksesPratinjauController extends Controller
 
     public function verify(Request $request): RedirectResponse
     {
-        $expected = (string) config('app.preview_password', '');
+        $expected = $this->kunciPratinjauService->kataSandiAktif();
 
         if ($expected === '') {
             return redirect()->route('landing');

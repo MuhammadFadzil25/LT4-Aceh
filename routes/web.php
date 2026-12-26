@@ -172,6 +172,7 @@ Route::middleware(['auth', 'password.changed', 'role:admin_it'])
     ->name('admin.')
     ->group(function () {
         Route::get('/dashboard', [DashboardAdminController::class, 'index'])->name('dashboard');
+        Route::post('/kunci-pratinjau', [DashboardAdminController::class, 'aturKunciPratinjau'])->name('pratinjau.update');
 
         Route::get('/event', [EventAdminController::class, 'index'])->name('event.index');
         Route::post('/event', [EventAdminController::class, 'simpanEvent'])->name('event.store');
