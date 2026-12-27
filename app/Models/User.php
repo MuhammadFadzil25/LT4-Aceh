@@ -153,7 +153,8 @@ class User extends Authenticatable
     {
         return match ($this->effectiveRole()) {
             'admin_it' => 'admin.dashboard',
-            'kwarda', 'panitia', 'kwarda_panitia' => 'kwarda.dashboard',
+            'panitia' => 'panitia.dashboard',
+            'kwarda', 'kwarda_panitia' => 'kwarda.dashboard',
             'kwarcab' => 'kwarcab.dashboard',
             'juri' => 'juri.dashboard',
             default => 'landing',

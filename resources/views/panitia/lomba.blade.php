@@ -134,7 +134,7 @@
                                         <button type="button" @click="openEditModal(c)" class="inline-flex h-8 items-center rounded-full border border-black/15 bg-white px-3.5 text-[11px] font-bold text-[#4A2C1D] transition hover:bg-[#4A2C1D] hover:text-white">
                                             Edit
                                         </button>
-                                        <form :action="'/kwarda/lomba/' + c.id" method="POST" @submit.prevent="lt4ConfirmSubmit($event, { title: 'Hapus Mata Lomba?', text: 'Lomba ' + c.name + ' akan diarsipkan ke tempat sampah Admin IT.', confirmText: 'Ya, Hapus' })">
+                                        <form :action="'/panitia/lomba/' + c.id" method="POST" @submit.prevent="lt4ConfirmSubmit($event, { title: 'Hapus Mata Lomba?', text: 'Lomba ' + c.name + ' akan diarsipkan ke tempat sampah Admin IT.', confirmText: 'Ya, Hapus' })">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="inline-flex h-8 items-center rounded-full border border-red-200 bg-red-50 px-3.5 text-[11px] font-bold text-red-700 transition hover:bg-red-600 hover:text-white">
@@ -212,7 +212,7 @@
 
                 <form
                     method="POST"
-                    :action="editMode ? '/kwarda/lomba/' + form.id : '{{ route('kwarda.lomba.store') }}'"
+                    :action="editMode ? '/panitia/lomba/' + form.id : '{{ route('panitia.lomba.store') }}'"
                     @submit.prevent="lt4ConfirmSubmit($event, { title: editMode ? 'Simpan Perubahan Lomba?' : 'Tambahkan Lomba Baru?', text: 'Data mata lomba, PIC, dan jadwal akan langsung diperbarui.' })"
                     class="space-y-3.5 p-6 text-xs"
                 >
@@ -304,7 +304,7 @@
                                     <p class="text-[11px] font-medium text-slate-500" x-text="crit.min_score + '–' + crit.max_score + ' · Bobot ' + crit.weight_percent + '%'"></p>
                                 </div>
                                 @if ($canManageLomba)
-                                    <form :action="'/kwarda/lomba/' + activeComp.id + '/rubrik/' + crit.id" method="POST" @submit.prevent="lt4ConfirmSubmit($event, { title: 'Hapus Indikator?', text: 'Hapus ' + crit.name + ' dari rubrik lomba ini.', confirmText: 'Ya, Hapus' })">
+                                    <form :action="'/panitia/lomba/' + activeComp.id + '/rubrik/' + crit.id" method="POST" @submit.prevent="lt4ConfirmSubmit($event, { title: 'Hapus Indikator?', text: 'Hapus ' + crit.name + ' dari rubrik lomba ini.', confirmText: 'Ya, Hapus' })">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="inline-flex h-7.5 items-center rounded-full border border-red-200 bg-red-50 px-3 text-[11px] font-bold text-red-700 hover:bg-red-600 hover:text-white">
@@ -317,7 +317,7 @@
                     </div>
 
                     @if ($canManageLomba)
-                        <form :action="'/kwarda/lomba/' + activeComp.id + '/rubrik'" method="POST" @submit.prevent="lt4ConfirmSubmit($event, { title: 'Tambah Indikator Rubrik?', text: 'Indikator baru akan langsung tampil di katalog dan form penilaian.' })" class="space-y-3 rounded-2xl border border-black/[0.08] bg-[#FAF8F5] p-4 text-xs">
+                        <form :action="'/panitia/lomba/' + activeComp.id + '/rubrik'" method="POST" @submit.prevent="lt4ConfirmSubmit($event, { title: 'Tambah Indikator Rubrik?', text: 'Indikator baru akan langsung tampil di katalog dan form penilaian.' })" class="space-y-3 rounded-2xl border border-black/[0.08] bg-[#FAF8F5] p-4 text-xs">
                             @csrf
                             <input name="name" required placeholder="Tambah indikator baru (mis. Kekuatan Simpul)" class="h-9 w-full rounded-xl border border-black/15 bg-white px-3 font-semibold text-[#1E293B]">
                             <div class="grid grid-cols-4 gap-2">
@@ -348,7 +348,7 @@
                 </div>
 
                 @if ($canManageJuri)
-                    <form :action="'/kwarda/lomba/' + activeComp.id + '/juri'" method="POST" @submit.prevent="lt4ConfirmSubmit($event, { title: 'Simpan Penugasan Juri?', text: 'Susunan dewan juri akan berlaku khusus untuk lomba ini.' })" class="space-y-4 p-6 text-xs">
+                    <form :action="'/panitia/lomba/' + activeComp.id + '/juri'" method="POST" @submit.prevent="lt4ConfirmSubmit($event, { title: 'Simpan Penugasan Juri?', text: 'Susunan dewan juri akan berlaku khusus untuk lomba ini.' })" class="space-y-4 p-6 text-xs">
                         @csrf
                         <div>
                             <label class="block font-bold text-slate-700">Jumlah Dewan Juri (3 – 5)</label>

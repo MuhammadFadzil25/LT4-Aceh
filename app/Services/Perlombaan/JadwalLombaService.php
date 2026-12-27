@@ -98,7 +98,7 @@ class JadwalLombaService
 
             $generalItems = $dayGenerals->map(function (EventSchedule $g) use ($d, $canManage, $nowWib) {
                 $effectiveStatus = $this->resolveEffectiveStatus($g->status, $g->start_at, $g->end_at, 'umum', $nowWib);
-                $manageUrl = $canManage ? route('kwarda.jadwal.index', ['hari' => $d, 'edit_umum' => $g->id]) : null;
+                $manageUrl = $canManage ? route('panitia.jadwal.index', ['hari' => $d, 'edit_umum' => $g->id]) : null;
 
                 return [
                     'kind' => 'umum',
@@ -123,7 +123,7 @@ class JadwalLombaService
 
             $compItems = $dayComps->map(function (Competition $comp) use ($canManage, $nowWib) {
                 $effectiveStatus = $this->resolveEffectiveStatus($comp->status, $comp->start_at, $comp->end_at, 'lomba', $nowWib);
-                $manageUrl = $canManage ? route('kwarda.lomba.index') : null;
+                $manageUrl = $canManage ? route('panitia.lomba.index') : null;
 
                 return [
                     'kind' => 'lomba',

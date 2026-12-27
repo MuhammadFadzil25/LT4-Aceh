@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Kwarda;
+namespace App\Http\Controllers\Panitia;
 
 use App\Http\Controllers\Controller;
 use App\Models\Competition;
@@ -12,7 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 
-class ManajemenLombaController extends Controller
+class ManajemenLombaPanitiaController extends Controller
 {
     public function __construct(
         private readonly ManajemenLombaService $manajemenLombaService,
@@ -37,7 +37,7 @@ class ManajemenLombaController extends Controller
             'late_count' => $compCol->where('status', 'eskalasi_telat')->count(),
         ];
 
-        return view('kwarda.lomba', [
+        return view('panitia.lomba', [
             'activeEvent' => $event,
             'competitions' => $competitions,
             'stats' => $stats,
@@ -65,7 +65,7 @@ class ManajemenLombaController extends Controller
 
         $competition = $this->manajemenLombaService->simpanLomba($this->activeEvent(), $validated, Auth::user());
 
-        return redirect()->route('kwarda.lomba.index')->with('success', 'Mata lomba '.$competition->code.' · '.$competition->name.' berhasil ditambahkan.');
+        return redirect()->route('panitia.lomba.index')->with('success', 'Mata lomba '.$competition->code.' · '.$competition->name.' berhasil ditambahkan.');
     }
 
     public function perbarui(Request $request, Competition $competition)
@@ -90,7 +90,7 @@ class ManajemenLombaController extends Controller
 
         $this->manajemenLombaService->perbaruiLomba($this->activeEvent(), $competition, $validated, Auth::user());
 
-        return redirect()->route('kwarda.lomba.index')->with('success', 'Perubahan lomba '.$competition->name.' tersimpan.');
+        return redirect()->route('panitia.lomba.index')->with('success', 'Perubahan lomba '.$competition->name.' tersimpan.');
     }
 
     public function hapus(Competition $competition)
@@ -99,7 +99,7 @@ class ManajemenLombaController extends Controller
 
         $title = $this->manajemenLombaService->hapusLomba($competition, Auth::user());
 
-        return redirect()->route('kwarda.lomba.index')->with('success', 'Mata lomba '.$title.' berhasil dihapus.');
+        return redirect()->route('panitia.lomba.index')->with('success', 'Mata lomba '.$title.' berhasil dihapus.');
     }
 
     public function simpanRubrik(Request $request, Competition $competition)
@@ -116,7 +116,7 @@ class ManajemenLombaController extends Controller
 
         $criterion = $this->manajemenLombaService->simpanRubrik($competition, $validated, Auth::user());
 
-        return redirect()->route('kwarda.lomba.index')->with('success', 'Indikator rubrik "'.$criterion->name.'" ditambahkan.');
+        return redirect()->route('panitia.lomba.index')->with('success', 'Indikator rubrik "'.$criterion->name.'" ditambahkan.');
     }
 
     public function hapusRubrik(Competition $competition, RubricCriterion $criterion)
@@ -129,7 +129,7 @@ class ManajemenLombaController extends Controller
 
         $name = $this->manajemenLombaService->hapusRubrik($competition, $criterion, Auth::user());
 
-        return redirect()->route('kwarda.lomba.index')->with('success', 'Indikator "'.$name.'" dihapus.');
+        return redirect()->route('panitia.lomba.index')->with('success', 'Indikator "'.$name.'" dihapus.');
     }
 
     public function sinkronJuri(Request $request, Competition $competition)

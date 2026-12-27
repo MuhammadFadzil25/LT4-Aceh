@@ -36,7 +36,7 @@
         $roleLabel = $user?->roleLabel($role) ?? 'Pengguna LT4';
 
         $dashboardRouteName = $user?->dashboardRouteName() ?? 'dashboard';
-        $dashboardActive = request()->routeIs('kwarda.dashboard', 'admin.dashboard', 'kwarcab.dashboard', 'juri.dashboard');
+        $dashboardActive = request()->routeIs('kwarda.dashboard', 'panitia.dashboard', 'admin.dashboard', 'kwarcab.dashboard', 'juri.dashboard');
         $kwarcabDataActive = request()->routeIs('kwarcab.data.*');
         $kwarcabBindampingActive = request()->routeIs('kwarcab.bindamping.*');
         $kwarcabPinkoncabActive = request()->routeIs('kwarcab.pinkoncab.*');
@@ -67,15 +67,15 @@
         $adminNilaiActive = request()->routeIs('admin.nilai.*');
         $adminPublikasiActive = request()->routeIs('admin.publikasi.*');
         $adminArsipActive = request()->routeIs('admin.arsip.*');
-        $adminActive = request()->routeIs('kwarda.administrasi*');
-        $monitoringActive = request()->routeIs('kwarda.monitoring*');
         $pendaftaranActive = request()->routeIs('kwarda.pendaftaran*');
         $petugasActive = request()->routeIs('kwarda.petugas*');
-        $lombaActive = request()->routeIs('kwarda.lomba*');
-        $juriActive = request()->routeIs('kwarda.juri*');
         $penilaianJuriActive = request()->routeIs('kwarda.penilaian*');
-        $jadwalActive = request()->routeIs('kwarda.jadwal*');
         $publikasiActive = request()->routeIs('kwarda.publikasi*');
+        $panitiaAdminActive = request()->routeIs('panitia.administrasi*');
+        $panitiaMonitoringActive = request()->routeIs('panitia.monitoring*');
+        $panitiaLombaActive = request()->routeIs('panitia.lomba*');
+        $panitiaJadwalActive = request()->routeIs('panitia.jadwal*');
+        $panitiaJuriActive = request()->routeIs('panitia.juri*');
         $profileActive = request()->routeIs('profile.*');
         $kwarcabTab = request()->query('tab');
 
@@ -226,18 +226,8 @@
                         <span>Arsip &amp; Pemulihan</span>
                     </a>
                 </div>
-            @elseif ($isStaffRole)
+            @elseif (in_array($role, ['kwarda', 'kwarda_panitia'], true))
                 <div class="mt-1 space-y-1">
-                    <a href="{{ route('kwarda.administrasi') }}"
-                        @if ($adminActive) aria-current="page" @endif
-                        class="{{ $navBase }} {{ $adminActive ? $navActive : $navInactive }}">
-                        @if ($adminActive)
-                            <span class="absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-[#4A2C1D]"></span>
-                        @endif
-                        <i data-lucide="file-check-2" class="{{ $iconBase }} {{ $adminActive ? $iconActive : $iconInactive }}"></i>
-                        <span>Administrasi</span>
-                    </a>
-
                     <a href="{{ route('kwarda.pendaftaran.index') }}"
                         @if ($pendaftaranActive) aria-current="page" @endif
                         class="{{ $navBase }} {{ $pendaftaranActive ? $navActive : $navInactive }}">
@@ -246,36 +236,6 @@
                         @endif
                         <i data-lucide="folder-down" class="{{ $iconBase }} {{ $pendaftaranActive ? $iconActive : $iconInactive }}"></i>
                         <span>Manajemen Pendaftaran</span>
-                    </a>
-
-                    <a href="{{ route('kwarda.lomba.index') }}"
-                        @if ($lombaActive) aria-current="page" @endif
-                        class="{{ $navBase }} {{ $lombaActive ? $navActive : $navInactive }}">
-                        @if ($lombaActive)
-                            <span class="absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-[#4A2C1D]"></span>
-                        @endif
-                        <i data-lucide="trophy" class="{{ $iconBase }} {{ $lombaActive ? $iconActive : $iconInactive }}"></i>
-                        <span>Manajemen Lomba</span>
-                    </a>
-
-                    <a href="{{ route('kwarda.jadwal.index') }}"
-                        @if ($jadwalActive) aria-current="page" @endif
-                        class="{{ $navBase }} {{ $jadwalActive ? $navActive : $navInactive }}">
-                        @if ($jadwalActive)
-                            <span class="absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-[#4A2C1D]"></span>
-                        @endif
-                        <i data-lucide="calendar-clock" class="{{ $iconBase }} {{ $jadwalActive ? $iconActive : $iconInactive }}"></i>
-                        <span>Manajemen Jadwal</span>
-                    </a>
-
-                    <a href="{{ route('kwarda.juri.index') }}"
-                        @if ($juriActive) aria-current="page" @endif
-                        class="{{ $navBase }} {{ $juriActive ? $navActive : $navInactive }}">
-                        @if ($juriActive)
-                            <span class="absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-[#4A2C1D]"></span>
-                        @endif
-                        <i data-lucide="user-round-check" class="{{ $iconBase }} {{ $juriActive ? $iconActive : $iconInactive }}"></i>
-                        <span>Manajemen Juri</span>
                     </a>
 
                     @if ($user?->hasKwardaPermission('lihat_penilaian_juri'))
@@ -308,6 +268,48 @@
                         @endif
                         <i data-lucide="newspaper" class="{{ $iconBase }} {{ $publikasiActive ? $iconActive : $iconInactive }}"></i>
                         <span>Berita &amp; Publikasi</span>
+                    </a>
+                </div>
+            @elseif ($role === 'panitia')
+                <div class="mt-1 space-y-1">
+                    <a href="{{ route('panitia.administrasi') }}"
+                        @if ($panitiaAdminActive) aria-current="page" @endif
+                        class="{{ $navBase }} {{ $panitiaAdminActive ? $navActive : $navInactive }}">
+                        @if ($panitiaAdminActive)
+                            <span class="absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-[#4A2C1D]"></span>
+                        @endif
+                        <i data-lucide="file-check-2" class="{{ $iconBase }} {{ $panitiaAdminActive ? $iconActive : $iconInactive }}"></i>
+                        <span>Administrasi</span>
+                    </a>
+
+                    <a href="{{ route('panitia.lomba.index') }}"
+                        @if ($panitiaLombaActive) aria-current="page" @endif
+                        class="{{ $navBase }} {{ $panitiaLombaActive ? $navActive : $navInactive }}">
+                        @if ($panitiaLombaActive)
+                            <span class="absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-[#4A2C1D]"></span>
+                        @endif
+                        <i data-lucide="trophy" class="{{ $iconBase }} {{ $panitiaLombaActive ? $iconActive : $iconInactive }}"></i>
+                        <span>Manajemen Lomba</span>
+                    </a>
+
+                    <a href="{{ route('panitia.jadwal.index') }}"
+                        @if ($panitiaJadwalActive) aria-current="page" @endif
+                        class="{{ $navBase }} {{ $panitiaJadwalActive ? $navActive : $navInactive }}">
+                        @if ($panitiaJadwalActive)
+                            <span class="absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-[#4A2C1D]"></span>
+                        @endif
+                        <i data-lucide="calendar-clock" class="{{ $iconBase }} {{ $panitiaJadwalActive ? $iconActive : $iconInactive }}"></i>
+                        <span>Manajemen Jadwal</span>
+                    </a>
+
+                    <a href="{{ route('panitia.juri.index') }}"
+                        @if ($panitiaJuriActive) aria-current="page" @endif
+                        class="{{ $navBase }} {{ $panitiaJuriActive ? $navActive : $navInactive }}">
+                        @if ($panitiaJuriActive)
+                            <span class="absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-[#4A2C1D]"></span>
+                        @endif
+                        <i data-lucide="user-round-check" class="{{ $iconBase }} {{ $panitiaJuriActive ? $iconActive : $iconInactive }}"></i>
+                        <span>Manajemen Juri</span>
                     </a>
                 </div>
             @elseif ($role === 'kwarcab')

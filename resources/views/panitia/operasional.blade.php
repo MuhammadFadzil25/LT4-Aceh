@@ -26,7 +26,7 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2.5">
-                <a href="{{ route('kwarda.monitoring.result_book') }}" class="inline-flex h-10 items-center justify-center rounded-xl bg-[#F59E0B] px-4 text-xs font-bold text-[#24130A] shadow-sm transition hover:bg-[#FCD34D]">
+                <a href="{{ route('panitia.monitoring.result_book') }}" class="inline-flex h-10 items-center justify-center rounded-xl bg-[#F59E0B] px-4 text-xs font-bold text-[#24130A] shadow-sm transition hover:bg-[#FCD34D]">
                     Unduh Rekapan
                 </a>
             </div>
@@ -99,7 +99,7 @@
                             </td>
                             <td class="px-4 py-4">
                                 @if ($canManageOps)
-                                    <form method="POST" action="{{ route('kwarda.monitoring.embargo', $comp['id']) }}" @submit.prevent="lt4ConfirmSubmit($event, { title: '{{ $comp['is_embargoed'] ? 'Buka Embargo Publik?' : 'Aktifkan Embargo Skor?' }}', text: '{{ $comp['is_embargoed'] ? 'Peringkat dan nilai akan kembali tayang di publik.' : 'Nilai sementara disembunyikan dari publik hingga upacara penutupan.' }}' })">
+                                    <form method="POST" action="{{ route('panitia.monitoring.embargo', $comp['id']) }}" @submit.prevent="lt4ConfirmSubmit($event, { title: '{{ $comp['is_embargoed'] ? 'Buka Embargo Publik?' : 'Aktifkan Embargo Skor?' }}', text: '{{ $comp['is_embargoed'] ? 'Peringkat dan nilai akan kembali tayang di publik.' : 'Nilai sementara disembunyikan dari publik hingga upacara penutupan.' }}' })">
                                         @csrf
                                         @method('PATCH')
                                         <button type="submit" class="inline-flex rounded-full px-3 py-1 text-[11px] font-bold {{ $comp['is_embargoed'] ? 'bg-red-50 text-red-700 ring-1 ring-red-200' : 'bg-emerald-50 text-[#15803D] ring-1 ring-emerald-200' }}">
@@ -163,7 +163,7 @@
                     </div>
                 </div>
 
-                <form method="POST" action="{{ route('kwarda.monitoring.checkin') }}" @submit.prevent="submitCheckin($event)" class="mt-4 space-y-3.5 text-xs">
+                <form method="POST" action="{{ route('panitia.monitoring.checkin') }}" @submit.prevent="submitCheckin($event)" class="mt-4 space-y-3.5 text-xs">
                     @csrf
                     <div>
                         <label class="block font-bold text-slate-700">Pilih Mata Lomba</label>
@@ -274,13 +274,13 @@
 
                         @if ($canManageOps && $pr->status === 'menunggu')
                             <div class="flex shrink-0 items-center gap-2">
-                                <form method="POST" action="{{ route('kwarda.monitoring.protes.resolve', $pr) }}" @submit.prevent="lt4RejectPrompt($event, 'resolution_note', { title: 'Terima Protes Nilai?', text: 'Tuliskan dasar putusan Dewan Hakim & tindak lanjut nilai...', confirmText: 'Terima Protes' })">
+                                <form method="POST" action="{{ route('panitia.monitoring.protes.resolve', $pr) }}" @submit.prevent="lt4RejectPrompt($event, 'resolution_note', { title: 'Terima Protes Nilai?', text: 'Tuliskan dasar putusan Dewan Hakim & tindak lanjut nilai...', confirmText: 'Terima Protes' })">
                                     @csrf
                                     <input type="hidden" name="decision" value="diterima">
                                     <input type="hidden" name="resolution_note" value="">
                                     <button type="submit" class="rounded-full bg-[#15803D] px-4 py-2 font-bold text-white">Terima</button>
                                 </form>
-                                <form method="POST" action="{{ route('kwarda.monitoring.protes.resolve', $pr) }}" @submit.prevent="lt4RejectPrompt($event, 'resolution_note', { title: 'Tolak Protes Nilai?', placeholder: 'Tuliskan alasan resmi Dewan Hakim...' })">
+                                <form method="POST" action="{{ route('panitia.monitoring.protes.resolve', $pr) }}" @submit.prevent="lt4RejectPrompt($event, 'resolution_note', { title: 'Tolak Protes Nilai?', placeholder: 'Tuliskan alasan resmi Dewan Hakim...' })">
                                     @csrf
                                     <input type="hidden" name="decision" value="ditolak">
                                     <input type="hidden" name="resolution_note" value="">
@@ -456,7 +456,7 @@
                     </div>
                     <button type="button" @click="opsModalOpen = false" class="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white"><i data-lucide="x" class="h-4 w-4"></i></button>
                 </div>
-                <form method="POST" :action="'/kwarda/monitoring/regu/' + opsForm.id + '/operasional'" @submit.prevent="lt4ConfirmSubmit($event, { title: 'Simpan Data Kedatangan?', text: 'Status kedatangan, blok tenda, dan catatan medis regu akan diperbarui.' })" class="space-y-3.5 p-6 text-xs">
+                <form method="POST" :action="'/panitia/monitoring/regu/' + opsForm.id + '/operasional'" @submit.prevent="lt4ConfirmSubmit($event, { title: 'Simpan Data Kedatangan?', text: 'Status kedatangan, blok tenda, dan catatan medis regu akan diperbarui.' })" class="space-y-3.5 p-6 text-xs">
                     @csrf
                     @method('PATCH')
                     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -640,7 +640,7 @@
 
                 for (const item of this.offlineCheckins) {
                     try {
-                        const resp = await fetch('{{ route('kwarda.monitoring.checkin') }}', {
+                        const resp = await fetch('{{ route('panitia.monitoring.checkin') }}', {
                             method: 'POST',
                             headers: {
                                 'Content-Type': 'application/json',

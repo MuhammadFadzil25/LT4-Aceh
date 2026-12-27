@@ -1,6 +1,6 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Profil')
+@section('title', 'Profil Kwarda')
 @section('page-heading', 'Profil')
 
 @section('content')
@@ -13,7 +13,7 @@
         ->map(fn ($part) => strtoupper(mb_substr($part, 0, 1)))
         ->implode('');
     $forcePasswordFirst = (bool) $user->must_change_password;
-    $activePermissions = in_array($effectiveRole, ['kwarda', 'panitia', 'kwarda_panitia'], true) ? array_values($user->kwardaPermissionLabels()) : [];
+    $activePermissions = array_values($user->kwardaPermissionLabels());
 @endphp
 
 <div x-data="{ showCurrent: false, showNew: false, showConfirm: false }" class="space-y-6">
@@ -28,7 +28,7 @@
         </div>
     @endif
 
-    {{-- HEADER PROFIL --}}
+    {{-- HEADER PROFIL KWARDA / PANITIA --}}
     <section class="overflow-hidden rounded-[26px] border border-black/[0.08] bg-gradient-to-br from-[#3B2114] via-[#4A2C1D] to-[#24130A] text-white shadow-[0_18px_45px_-26px_rgba(36,19,10,0.4)]">
         <div class="h-[3px] w-full" style="background: linear-gradient(90deg, #4A2C1D 0%, #B51F20 35%, #F59E0B 70%, #15803D 100%);"></div>
         <div class="flex flex-col justify-between gap-5 px-6 py-6 sm:flex-row sm:items-center sm:px-7">
@@ -41,15 +41,6 @@
                         <span class="inline-flex rounded-full bg-white/15 px-3 py-0.5 text-[11px] font-semibold text-[#FCD34D]">
                             {{ $roleLabel }}
                         </span>
-                        @if ($effectiveRole === 'kwarcab' && $kwarcab)
-                            <span class="inline-flex rounded-full bg-[#F59E0B]/20 px-2.5 py-0.5 text-[11px] font-semibold text-[#FCD34D]">
-                                {{ $kwarcab->code }}
-                            </span>
-                        @elseif ($effectiveRole === 'juri' && $judgeAssignment?->competition)
-                            <span class="inline-flex rounded-full bg-[#F59E0B]/20 px-2.5 py-0.5 text-[11px] font-semibold text-[#FCD34D]">
-                                {{ $judgeAssignment->competition->code }} · {{ $judgeAssignment->initial_label }}
-                            </span>
-                        @endif
                     </div>
                     <h2 class="mt-1.5 truncate font-display text-2xl font-bold tracking-tight text-white">
                         {{ $user->name }}
@@ -68,10 +59,10 @@
         </div>
     </section>
 
-    {{-- LAYOUT 2 KOLOM PROFESIONAL --}}
+    {{-- LAYOUT 2 KOLOM --}}
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
 
-        {{-- KOLOM KIRI: RINGKASAN AKUN --}}
+        {{-- KOLOM KIRI: RINGKASAN AKUN & HAK AKSES --}}
         <aside class="space-y-6 lg:col-span-4">
             <section class="overflow-hidden rounded-[24px] border border-[#E7DDD3] bg-white shadow-xs">
                 <div class="border-b border-[#EFE6DC] bg-[#FAF8F5] px-5 py-4">
@@ -105,46 +96,22 @@
                 </dl>
             </section>
 
-            @if (in_array($effectiveRole, ['kwarda', 'panitia', 'kwarda_panitia'], true))
-                <section class="overflow-hidden rounded-[24px] border border-[#E7DDD3] bg-white shadow-xs">
-                    <div class="border-b border-[#EFE6DC] bg-[#FAF8F5] px-5 py-4">
-                        <h3 class="font-display text-sm font-bold text-[#3B2114]">Hak Akses yang Diberikan</h3>
-                    </div>
-                    <div class="p-5">
-                        @if (count($activePermissions) > 0)
-                            <div class="flex flex-wrap gap-2">
-                                @foreach ($activePermissions as $permLabel)
-                                    <span class="rounded-lg bg-[#FAF8F5] px-2.5 py-1.5 text-[11px] font-semibold text-[#4A2C1D] ring-1 ring-[#E7DDD3]">{{ $permLabel }}</span>
-                                @endforeach
-                            </div>
-                        @else
-                            <p class="text-xs font-medium text-slate-500">Hanya Lihat Data</p>
-                        @endif
-                    </div>
-                </section>
-            @endif
-
-            @if ($effectiveRole === 'kwarcab' && $kwarcab)
-                <section class="overflow-hidden rounded-[24px] border border-[#E7DDD3] bg-white shadow-xs">
-                    <div class="border-b border-[#EFE6DC] bg-[#FAF8F5] px-5 py-4">
-                        <h3 class="font-display text-sm font-bold text-[#3B2114]">Kontingen Cabang</h3>
-                    </div>
-                    <div class="space-y-1 p-5 text-xs">
-                        <p class="font-semibold text-[#2E1A0F]">{{ $kwarcab->displayTitle() }}</p>
-                        <p class="text-slate-500">Kode Kwarcab {{ $kwarcab->code }}</p>
-                    </div>
-                </section>
-            @elseif ($effectiveRole === 'juri' && $judgeAssignment?->competition)
-                <section class="overflow-hidden rounded-[24px] border border-[#E7DDD3] bg-white shadow-xs">
-                    <div class="border-b border-[#EFE6DC] bg-[#FAF8F5] px-5 py-4">
-                        <h3 class="font-display text-sm font-bold text-[#3B2114]">Penugasan Juri</h3>
-                    </div>
-                    <div class="space-y-1 p-5 text-xs">
-                        <p class="font-semibold text-[#2E1A0F]">{{ $judgeAssignment->competition->code }} · {{ $judgeAssignment->competition->name }}</p>
-                        <p class="text-slate-500">{{ $judgeAssignment->initial_label }}</p>
-                    </div>
-                </section>
-            @endif
+            <section class="overflow-hidden rounded-[24px] border border-[#E7DDD3] bg-white shadow-xs">
+                <div class="border-b border-[#EFE6DC] bg-[#FAF8F5] px-5 py-4">
+                    <h3 class="font-display text-sm font-bold text-[#3B2114]">Hak Akses yang Diberikan</h3>
+                </div>
+                <div class="p-5">
+                    @if (count($activePermissions) > 0)
+                        <div class="flex flex-wrap gap-2">
+                            @foreach ($activePermissions as $permLabel)
+                                <span class="rounded-lg bg-[#FAF8F5] px-2.5 py-1.5 text-[11px] font-semibold text-[#4A2C1D] ring-1 ring-[#E7DDD3]">{{ $permLabel }}</span>
+                            @endforeach
+                        </div>
+                    @else
+                        <p class="text-xs font-medium text-slate-500">Hanya Lihat Data</p>
+                    @endif
+                </div>
+            </section>
         </aside>
 
         {{-- KOLOM KANAN: FORM PROFIL & KATA SANDI --}}
@@ -213,9 +180,7 @@
             <section class="overflow-hidden rounded-[24px] border border-[#E7DDD3] bg-white shadow-xs">
                 <div class="border-b border-[#EFE6DC] bg-[#FAF8F5] px-6 py-4">
                     <h3 class="font-display text-base font-bold text-[#3B2114]">Informasi Profil</h3>
-                    <p class="mt-0.5 text-xs text-slate-500">
-                        {{ $kwarcab ? 'Kelola akun login sekaligus identitas resmi kontingen Kwarcab format Jambore / LT-IV.' : 'Perbarui data diri, email login, dan kontak aktif Anda.' }}
-                    </p>
+                    <p class="mt-0.5 text-xs text-slate-500">Perbarui data diri, email login, dan kontak aktif Anda.</p>
                 </div>
 
                 <form
@@ -246,84 +211,13 @@
                         </div>
                         <div>
                             <label for="position" class="block font-semibold text-slate-700">Jabatan / Peran</label>
-                            <input id="position" name="position" type="text" value="{{ old('position', $user->position) }}" placeholder="mis. Operator Kwarcab" class="mt-1.5 h-10 w-full rounded-xl border border-[#DFD2C5] bg-[#FAF8F5] px-3.5 text-sm font-medium text-[#1E293B] focus:border-[#4A2C1D] focus:bg-white focus:outline-none">
+                            <input id="position" name="position" type="text" value="{{ old('position', $user->position) }}" placeholder="mis. Pengurus Kwarda Aceh" class="mt-1.5 h-10 w-full rounded-xl border border-[#DFD2C5] bg-[#FAF8F5] px-3.5 text-sm font-medium text-[#1E293B] focus:border-[#4A2C1D] focus:bg-white focus:outline-none">
                         </div>
                         <div>
                             <label for="unit_name" class="block font-semibold text-slate-700">Kwartir / Instansi</label>
                             <input id="unit_name" name="unit_name" type="text" value="{{ old('unit_name', $user->unit_name) }}" placeholder="Kwartir Daerah Gerakan Pramuka Aceh" class="mt-1.5 h-10 w-full rounded-xl border border-[#DFD2C5] bg-[#FAF8F5] px-3.5 text-sm font-medium text-[#1E293B] focus:border-[#4A2C1D] focus:bg-white focus:outline-none">
                         </div>
                     </div>
-
-                    @if ($kwarcab)
-                        <div class="space-y-4 border-t border-[#EFE6DC] pt-6">
-                            <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
-                                <div>
-                                    <h4 class="font-display text-sm font-bold text-[#3B2114]">Identitas Resmi Kontingen Kwarcab (Format Jambore / LT-IV)</h4>
-                                    <p class="mt-0.5 text-[11px] text-slate-500">Digunakan untuk mandat kontingen, surat menyurat Kwarda, dan koordinasi darurat.</p>
-                                </div>
-                                <span class="inline-flex w-fit items-center rounded-full bg-[#FAF8F5] px-3 py-1 text-[11px] font-semibold text-[#4A2C1D] ring-1 ring-[#E7DDD3]">
-                                    {{ $kwarcab->code }} · {{ $kwarcab->displayTitle() }}
-                                </span>
-                            </div>
-
-                            <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-                                <div>
-                                    <label for="chairperson_name" class="block font-semibold text-slate-700">Ketua Kwarcab (Ka Kwarcab)</label>
-                                    <input id="chairperson_name" name="chairperson_name" type="text" value="{{ old('chairperson_name', $kwarcab->chairperson_name) }}" placeholder="Nama lengkap & gelar Ketua Kwarcab" class="mt-1.5 h-10 w-full rounded-xl border border-[#DFD2C5] bg-[#FAF8F5] px-3.5 text-sm font-medium text-[#1E293B] focus:border-[#4A2C1D] focus:bg-white focus:outline-none">
-                                </div>
-                                <div>
-                                    <label for="secretary_name" class="block font-semibold text-slate-700">Sekretaris Kwarcab</label>
-                                    <input id="secretary_name" name="secretary_name" type="text" value="{{ old('secretary_name', $kwarcab->secretary_name) }}" placeholder="Nama lengkap Sekretaris Kwarcab" class="mt-1.5 h-10 w-full rounded-xl border border-[#DFD2C5] bg-[#FAF8F5] px-3.5 text-sm font-medium text-[#1E293B] focus:border-[#4A2C1D] focus:bg-white focus:outline-none">
-                                </div>
-                                <div>
-                                    <label for="office_email" class="block font-semibold text-slate-700">Email Resmi Sekretariat Kwarcab</label>
-                                    <input id="office_email" name="office_email" type="email" value="{{ old('office_email', $kwarcab->office_email) }}" placeholder="sekretariat@kwarcab.or.id" class="mt-1.5 h-10 w-full rounded-xl border border-[#DFD2C5] bg-[#FAF8F5] px-3.5 text-sm font-medium text-[#1E293B] focus:border-[#4A2C1D] focus:bg-white focus:outline-none">
-                                </div>
-                                <div>
-                                    <label for="secretariat_address" class="block font-semibold text-slate-700">Alamat Sekretariat Kwarcab</label>
-                                    <input id="secretariat_address" name="secretariat_address" type="text" value="{{ old('secretariat_address', $kwarcab->secretariat_address) }}" placeholder="Jalan, Kecamatan, Kabupaten/Kota" class="mt-1.5 h-10 w-full rounded-xl border border-[#DFD2C5] bg-[#FAF8F5] px-3.5 text-sm font-medium text-[#1E293B] focus:border-[#4A2C1D] focus:bg-white focus:outline-none">
-                                </div>
-                            </div>
-
-                            <div class="grid grid-cols-1 gap-4 rounded-2xl border border-[#E7DDD3] bg-[#FCFBF9] p-4 md:grid-cols-3">
-                                <div>
-                                    <label for="contingent_leader_name" class="block font-semibold text-slate-700">Pimpinan Kontingen (Pinkoncab)</label>
-                                    <input id="contingent_leader_name" name="contingent_leader_name" type="text" value="{{ old('contingent_leader_name', $kwarcab->contingent_leader_name) }}" placeholder="Nama lengkap Pinkoncab" class="mt-1.5 h-10 w-full rounded-xl border border-[#DFD2C5] bg-white px-3.5 text-sm font-medium text-[#1E293B] focus:border-[#4A2C1D] focus:outline-none">
-                                </div>
-                                <div>
-                                    <label for="contingent_leader_nta" class="block font-semibold text-slate-700">NTA Pinkoncab</label>
-                                    <input id="contingent_leader_nta" name="contingent_leader_nta" type="text" value="{{ old('contingent_leader_nta', $kwarcab->contingent_leader_nta) }}" placeholder="mis. 0101.00.001" class="mt-1.5 h-10 w-full rounded-xl border border-[#DFD2C5] bg-white px-3.5 text-sm font-medium text-[#1E293B] focus:border-[#4A2C1D] focus:outline-none">
-                                </div>
-                                <div>
-                                    <label for="contingent_leader_phone" class="block font-semibold text-slate-700">No. WhatsApp Pinkoncab</label>
-                                    <input id="contingent_leader_phone" name="contingent_leader_phone" type="text" value="{{ old('contingent_leader_phone', $kwarcab->contingent_leader_phone) }}" placeholder="0812-xxxx-xxxx" class="mt-1.5 h-10 w-full rounded-xl border border-[#DFD2C5] bg-white px-3.5 text-sm font-medium text-[#1E293B] focus:border-[#4A2C1D] focus:outline-none">
-                                </div>
-                            </div>
-
-                            <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-                                <div>
-                                    <label for="contact_person" class="block font-semibold text-slate-700">Narahubung Resmi Kwarcab</label>
-                                    <input id="contact_person" name="contact_person" type="text" value="{{ old('contact_person', $kwarcab->contact_person) }}" placeholder="Nama penanggung jawab utama" class="mt-1.5 h-10 w-full rounded-xl border border-[#DFD2C5] bg-[#FAF8F5] px-3.5 text-sm font-medium text-[#1E293B] focus:border-[#4A2C1D] focus:bg-white focus:outline-none">
-                                </div>
-                                <div>
-                                    <label for="contact_phone" class="block font-semibold text-slate-700">No. WhatsApp Narahubung</label>
-                                    <input id="contact_phone" name="contact_phone" type="text" value="{{ old('contact_phone', $kwarcab->contact_phone) }}" placeholder="0812-xxxx-xxxx" class="mt-1.5 h-10 w-full rounded-xl border border-[#DFD2C5] bg-[#FAF8F5] px-3.5 text-sm font-medium text-[#1E293B] focus:border-[#4A2C1D] focus:bg-white focus:outline-none">
-                                </div>
-                                <div>
-                                    <label for="contingent_staff_name" class="block font-semibold text-slate-700">Staf / Operator Kontingen</label>
-                                    <input id="contingent_staff_name" name="contingent_staff_name" type="text" value="{{ old('contingent_staff_name', $kwarcab->contingent_staff_name) }}" placeholder="Nama operator / staf pendukung" class="mt-1.5 h-10 w-full rounded-xl border border-[#DFD2C5] bg-[#FAF8F5] px-3.5 text-sm font-medium text-[#1E293B] focus:border-[#4A2C1D] focus:bg-white focus:outline-none">
-                                </div>
-                                <div>
-                                    <label for="contingent_staff_phone" class="block font-semibold text-slate-700">No. WhatsApp Staf / Operator</label>
-                                    <input id="contingent_staff_phone" name="contingent_staff_phone" type="text" value="{{ old('contingent_staff_phone', $kwarcab->contingent_staff_phone) }}" placeholder="0812-xxxx-xxxx" class="mt-1.5 h-10 w-full rounded-xl border border-[#DFD2C5] bg-[#FAF8F5] px-3.5 text-sm font-medium text-[#1E293B] focus:border-[#4A2C1D] focus:bg-white focus:outline-none">
-                                </div>
-                                <div class="md:col-span-2">
-                                    <label for="contingent_notes" class="block font-semibold text-slate-700">Catatan &amp; Kontak Darurat Kontingen</label>
-                                    <textarea id="contingent_notes" name="contingent_notes" rows="2" placeholder="Informasi tambahan keberangkatan, kebutuhan khusus, atau kontak darurat..." class="mt-1.5 w-full rounded-xl border border-[#DFD2C5] bg-[#FAF8F5] px-3.5 py-2.5 text-sm font-medium text-[#1E293B] focus:border-[#4A2C1D] focus:bg-white focus:outline-none">{{ old('contingent_notes', $kwarcab->contingent_notes) }}</textarea>
-                                </div>
-                            </div>
-                        </div>
-                    @endif
 
                     <div class="flex justify-end border-t border-[#EFE6DC] pt-4">
                         <button type="submit" class="inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl bg-[#4A2C1D] px-6 text-xs font-semibold text-white transition hover:bg-[#3B2114]">

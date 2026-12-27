@@ -17,8 +17,8 @@ class CatatAktivitasKegiatan
         $route = $request->route()?->getName();
 
         if (! $request->user() || ! $route || ! in_array($request->method(), ['POST', 'PUT', 'PATCH', 'DELETE'], true)
-            || ! preg_match('/^(kwarda|kwarcab|juri|admin)\./', $route)
-            || str_starts_with($route, 'admin.akun.') || str_starts_with($route, 'kwarda.notifikasi.') || str_starts_with($route, 'kwarcab.notifikasi.')
+            || ! preg_match('/^(kwarda|panitia|kwarcab|juri|admin)\./', $route)
+            || str_starts_with($route, 'admin.akun.') || str_starts_with($route, 'kwarda.notifikasi.') || str_starts_with($route, 'panitia.notifikasi.') || str_starts_with($route, 'kwarcab.notifikasi.')
             || $request->attributes->get('kegiatan_dicatat') || $response->getStatusCode() >= 400
             || $request->session()->hasAny(['errors', 'error'])) {
             return $response;

@@ -206,7 +206,7 @@ class RekapAdministrasiService
                 'is_lolos_administrasi' => $stageKey === 'lolos_administrasi',
                 'is_lolos_lapangan' => $stageKey === 'lolos_lapangan',
                 'is_belum_submit' => $stageKey === 'belum_submit',
-                'detail_url' => route('kwarda.administrasi.kwarcab', $kw),
+                'detail_url' => route('panitia.administrasi.kwarcab', $kw),
             ];
         });
 

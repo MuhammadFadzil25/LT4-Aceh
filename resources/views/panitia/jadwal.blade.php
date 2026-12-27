@@ -164,7 +164,7 @@
                                                 </button>
                                                 <form
                                                     method="POST"
-                                                    :action="'/kwarda/jadwal/umum/' + item.id"
+                                                    :action="'/panitia/jadwal/umum/' + item.id"
                                                     @submit.prevent="lt4ConfirmSubmit($event, { title: 'Hapus Jadwal Umum?', text: 'Jadwal umum ' + item.code + ' akan dihapus dari rundown Kwarda dan halaman jadwal publik.' })"
                                                 >
                                                     @csrf
@@ -212,7 +212,7 @@
 
             <form
                 method="POST"
-                :action="'/kwarda/jadwal/' + form.id"
+                :action="'/panitia/jadwal/' + form.id"
                 @submit.prevent="lt4ConfirmSubmit($event, { title: 'Simpan Perubahan Jadwal?', text: 'Perubahan jam lomba akan langsung tampil di Jadwal Publik dan memengaruhi jendela input nilai juri.' })"
                 class="space-y-4 p-6 text-xs"
             >
@@ -280,7 +280,7 @@
 
             <form
                 method="POST"
-                :action="generalMode === 'create' ? '{{ route('kwarda.jadwal.umum.store') }}' : ('/kwarda/jadwal/umum/' + generalForm.id)"
+                :action="generalMode === 'create' ? '{{ route('panitia.jadwal.umum.store') }}' : ('/panitia/jadwal/umum/' + generalForm.id)"
                 @submit.prevent="lt4ConfirmSubmit($event, { title: generalMode === 'create' ? 'Tambahkan Jadwal Umum?' : 'Simpan Perubahan Jadwal Umum?', text: 'Perubahan langsung tersinkron ke Rundown Kwarda dan halaman Jadwal Publik.' })"
                 class="space-y-4 p-6 text-xs"
             >

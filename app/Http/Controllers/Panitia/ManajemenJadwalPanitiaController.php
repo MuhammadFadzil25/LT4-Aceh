@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Kwarda;
+namespace App\Http\Controllers\Panitia;
 
 use App\Http\Controllers\Controller;
 use App\Models\Competition;
@@ -11,7 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 
-class ManajemenJadwalController extends Controller
+class ManajemenJadwalPanitiaController extends Controller
 {
     public function __construct(
         private readonly JadwalLombaService $jadwalLombaService,
@@ -40,7 +40,7 @@ class ManajemenJadwalController extends Controller
 
         $scheduleDays = $this->jadwalLombaService->susunAgendaKwarda($event, $competitions, $generalSchedules);
 
-        return view('kwarda.jadwal', [
+        return view('panitia.jadwal', [
             'activeEvent' => $event,
             'scheduleDays' => $scheduleDays,
             'generalCategories' => EventSchedule::CATEGORIES,
@@ -71,7 +71,7 @@ class ManajemenJadwalController extends Controller
         $this->jadwalLombaService->perbaruiJadwalLomba($this->activeEvent(), $competition, $validated, Auth::user());
 
         return redirect()
-            ->route('kwarda.jadwal.index', ['hari' => $validated['day_number']])
+            ->route('panitia.jadwal.index', ['hari' => $validated['day_number']])
             ->with('success', 'Jadwal '.$competition->code.' · '.$competition->name.' berhasil diperbarui.');
     }
 
@@ -101,7 +101,7 @@ class ManajemenJadwalController extends Controller
         $schedule = $this->jadwalLombaService->simpanJadwalUmum($event, $validated, Auth::user());
 
         return redirect()
-            ->route('kwarda.jadwal.index', ['hari' => $validated['day_number']])
+            ->route('panitia.jadwal.index', ['hari' => $validated['day_number']])
             ->with('success', 'Jadwal umum '.$schedule->code.' berhasil ditambahkan.');
     }
 
@@ -123,7 +123,7 @@ class ManajemenJadwalController extends Controller
         $this->jadwalLombaService->perbaruiJadwalUmum($this->activeEvent(), $eventSchedule, $validated, Auth::user());
 
         return redirect()
-            ->route('kwarda.jadwal.index', ['hari' => $validated['day_number']])
+            ->route('panitia.jadwal.index', ['hari' => $validated['day_number']])
             ->with('success', 'Jadwal umum '.$eventSchedule->code.' berhasil diperbarui.');
     }
 
@@ -134,7 +134,7 @@ class ManajemenJadwalController extends Controller
         $result = $this->jadwalLombaService->hapusJadwalUmum($eventSchedule, Auth::user());
 
         return redirect()
-            ->route('kwarda.jadwal.index', ['hari' => $result['day_number']])
+            ->route('panitia.jadwal.index', ['hari' => $result['day_number']])
             ->with('success', 'Jadwal umum '.$result['label'].' berhasil dihapus.');
     }
 }

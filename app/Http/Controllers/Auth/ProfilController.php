@@ -18,17 +18,71 @@ class ProfilController extends Controller
         $user = Auth::user()->load(['kwarcab', 'judgeAssignments.competition']);
         $role = $user->effectiveRole();
 
-        return view('profil.edit', [
+        $viewName = match ($role) {
+            'admin_it' => 'admin-it.profil',
+            'kwarcab' => 'kwarcab.profil',
+            'juri' => 'juri.profil',
+            'panitia' => 'panitia.profil',
+            'kwarda', 'kwarda_panitia' => 'kwarda.profil',
+            default => 'kwarda.profil',
+        };
+
+        $judgeAssignments = $role === 'juri' ? $user->judgeAssignments : collect();
+
+        return view($viewName, [
             'user' => $user,
             'role' => $role,
             'kwarcab' => $role === 'kwarcab' ? $user->kwarcab : null,
-            'judgeAssignment' => $role === 'juri' ? $user->judgeAssignments->first() : null,
+            'judgeAssignment' => $judgeAssignments->first(),
+            'judgeAssignments' => $judgeAssignments,
         ]);
     }
 
     public function perbarui(Request $request)
     {
         $user = Auth::user()->load('kwarcab');
+
+        $isKwarcab = $user->effectiveRole() === 'kwarcab' && $user->kwarcab !== null;
+        $kwarcabRules = [
+            'contact_person' => ['nullable', 'string', 'max:120'],
+            'contact_phone' => ['nullable', 'string', 'max:30'],
+            'chairperson_name' => ['nullable', 'string', 'max:120'],
+            'secretary_name' => ['nullable', 'string', 'max:120'],
+            'secretariat_address' => ['nullable', 'string', 'max:500'],
+            'office_email' => ['nullable', 'email', 'max:150'],
+            'contingent_leader_name' => ['nullable', 'string', 'max:120'],
+            'contingent_leader_nta' => ['nullable', 'string', 'max:60'],
+            'contingent_leader_phone' => ['nullable', 'string', 'max:30'],
+            'contingent_staff_name' => ['nullable', 'string', 'max:120'],
+            'contingent_staff_phone' => ['nullable', 'string', 'max:30'],
+            'contingent_notes' => ['nullable', 'string', 'max:600'],
+        ];
+        $kwarcabFields = array_keys($kwarcabRules);
+
+        if ($isKwarcab && $request->input('section') === 'kwarcab') {
+            $validated = $request->validate($kwarcabRules);
+            $kwarcabUpdates = [];
+            foreach ($kwarcabFields as $field) {
+                if (array_key_exists($field, $validated)) {
+                    $kwarcabUpdates[$field] = ($validated[$field] ?? null) ?: null;
+                }
+            }
+            if (! empty($kwarcabUpdates)) {
+                $user->kwarcab->update($kwarcabUpdates);
+            }
+
+            $this->notifikasiService->catatLog(
+                'update_profil',
+                $user->name.' memperbarui informasi resmi Kwarcab.',
+                'berhasil',
+                User::class,
+                $user->id
+            );
+
+            return redirect()
+                ->route('profile.edit')
+                ->with('success', 'Informasi Kwarcab berhasil diperbarui.');
+        }
 
         $rules = [
             'name' => ['required', 'string', 'max:120'],
@@ -39,22 +93,8 @@ class ProfilController extends Controller
             'unit_name' => ['nullable', 'string', 'max:120'],
         ];
 
-        $isKwarcab = $user->effectiveRole() === 'kwarcab' && $user->kwarcab !== null;
         if ($isKwarcab) {
-            $rules = array_merge($rules, [
-                'contact_person' => ['nullable', 'string', 'max:120'],
-                'contact_phone' => ['nullable', 'string', 'max:30'],
-                'chairperson_name' => ['nullable', 'string', 'max:120'],
-                'secretary_name' => ['nullable', 'string', 'max:120'],
-                'secretariat_address' => ['nullable', 'string', 'max:500'],
-                'office_email' => ['nullable', 'email', 'max:150'],
-                'contingent_leader_name' => ['nullable', 'string', 'max:120'],
-                'contingent_leader_nta' => ['nullable', 'string', 'max:60'],
-                'contingent_leader_phone' => ['nullable', 'string', 'max:30'],
-                'contingent_staff_name' => ['nullable', 'string', 'max:120'],
-                'contingent_staff_phone' => ['nullable', 'string', 'max:30'],
-                'contingent_notes' => ['nullable', 'string', 'max:600'],
-            ]);
+            $rules = array_merge($rules, $kwarcabRules);
         }
 
         $validated = $request->validate($rules);
@@ -70,20 +110,7 @@ class ProfilController extends Controller
 
         if ($isKwarcab) {
             $kwarcabUpdates = [];
-            foreach ([
-                'contact_person',
-                'contact_phone',
-                'chairperson_name',
-                'secretary_name',
-                'secretariat_address',
-                'office_email',
-                'contingent_leader_name',
-                'contingent_leader_nta',
-                'contingent_leader_phone',
-                'contingent_staff_name',
-                'contingent_staff_phone',
-                'contingent_notes',
-            ] as $field) {
+            foreach ($kwarcabFields as $field) {
                 if (array_key_exists($field, $validated)) {
                     $kwarcabUpdates[$field] = ($validated[$field] ?? null) ?: null;
                 }
@@ -95,7 +122,7 @@ class ProfilController extends Controller
 
         $this->notifikasiService->catatLog(
             'update_profil',
-            $user->name.' memperbarui profil akun'.($isKwarcab ? ' dan identitas resmi Kwarcab.' : '.'),
+            $user->name.' memperbarui profil akun'.($isKwarcab && ! empty($kwarcabUpdates) ? ' dan identitas resmi Kwarcab.' : '.'),
             'berhasil',
             User::class,
             $user->id
@@ -103,7 +130,7 @@ class ProfilController extends Controller
 
         return redirect()
             ->route('profile.edit')
-            ->with('success', $isKwarcab ? 'Profil akun dan identitas Kwarcab berhasil diperbarui.' : 'Profil akun berhasil diperbarui.');
+            ->with('success', $isKwarcab && ! empty($kwarcabUpdates) ? 'Profil akun dan identitas Kwarcab berhasil diperbarui.' : 'Profil akun berhasil diperbarui.');
     }
 
     public function perbaruiSandi(Request $request)

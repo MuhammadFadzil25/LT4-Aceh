@@ -1,6 +1,6 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Administrasi Pendaftaran · Kwarda')
+@section('title', 'Administrasi Pendaftaran · Panitia')
 @section('page-heading', 'Administrasi Pendaftaran')
 
 @section('content')
@@ -20,7 +20,7 @@
                 </p>
             </div>
 
-            <a href="{{ route('kwarda.administrasi.export') }}" class="inline-flex h-10 shrink-0 items-center justify-center rounded-xl bg-[#F59E0B] px-4 text-xs font-semibold text-[#24130A] shadow-sm transition hover:bg-[#FCD34D]">
+            <a href="{{ route('panitia.administrasi.export') }}" class="inline-flex h-10 shrink-0 items-center justify-center rounded-xl bg-[#F59E0B] px-4 text-xs font-semibold text-[#24130A] shadow-sm transition hover:bg-[#FCD34D]">
                 Unduh Rekapan
             </a>
         </div>

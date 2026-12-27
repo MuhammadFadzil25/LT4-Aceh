@@ -12,6 +12,7 @@ use App\Models\NewsPost;
 use App\Models\RegistrationAppeal;
 use App\Models\ScoreProtest;
 use App\Models\Team;
+use App\Models\User;
 use App\Services\Administrasi\IdentitasKontingenService;
 use App\Services\Notifikasi\NotifikasiSistemService;
 use App\Services\Perlombaan\JadwalLombaService;
@@ -71,6 +72,8 @@ class DashboardKwardaController extends Controller
             ->count();
         $totalKwarcabs = Kwarcab::count();
         $arrivedTeams = $teams->whereIn('arrival_status', ['tiba_posko', 'siap_lomba'])->count();
+        $staffCount = User::whereIn('role', User::STAFF_ROLES)->where('is_active', true)->count();
+        $canViewScores = $user->hasKwardaPermission('lihat_penilaian_juri');
         $pendingAppealsList = RegistrationAppeal::with(['team.kwarcab'])
             ->where('event_id', $event->id)
             ->where('status', 'menunggu')
@@ -90,6 +93,7 @@ class DashboardKwardaController extends Controller
             'total_kwarcabs' => $totalKwarcabs,
             'submitted_kwarcabs' => $submittedKwarcabs,
             'arrived_teams' => $arrivedTeams,
+            'staff_count' => $staffCount,
             'pending_appeals' => $pendingAppealsList->count(),
             'pending_protests' => $pendingProtestsList->count(),
             'total_competitions' => $competitions->count(),
@@ -100,8 +104,8 @@ class DashboardKwardaController extends Controller
             'competitions_percent' => $competitions->count() > 0 ? (int) round(($completedCompetitions / $competitions->count()) * 100) : 0,
         ];
 
-        $canManageJadwal = $user->hasKwardaPermission('kelola_jadwal');
-        $rundown = $this->jadwalLombaService->susunRundownHarian($event, $canManageJadwal);
+        $canManageJadwal = false;
+        $rundown = $this->jadwalLombaService->susunRundownHarian($event, false);
         $agendaDays = $rundown['agendaDays'];
         $activeAgendaDay = $rundown['activeAgendaDay'];
         $isEventDay = $rundown['isEventDay'];
@@ -128,7 +132,7 @@ class DashboardKwardaController extends Controller
                     'title' => $comp->code.' — '.$comp->name,
                     'detail' => ($lockedLateCount > 0 ? $lockedLateCount.' form juri terkunci terlambat' : 'Jendela input nilai terkunci').' · Menunggu eskalasi Admin IT',
                     'badge' => 'Jendela Terkunci',
-                    'url' => route('kwarda.monitoring.index'),
+                    'url' => $canViewScores ? route('kwarda.penilaian.index', ['lomba' => $comp->code]) : null,
                 ];
             } elseif (in_array($comp->status, ['berlangsung', 'input_nilai'], true)) {
                 $expectedCount = max(1, $activeTeamsCount) * max(1, $judgesTotal);
@@ -140,7 +144,7 @@ class DashboardKwardaController extends Controller
                         'title' => $comp->code.' — '.$comp->name,
                         'detail' => $judgesCompleted.'/'.$judgesTotal.' juri sudah input'.($windowEndLabel ? ' · batas '.$windowEndLabel.' WIB' : ''),
                         'badge' => 'Belum Input Nilai',
-                        'url' => route('kwarda.monitoring.index'),
+                        'url' => $canViewScores ? route('kwarda.penilaian.index', ['lomba' => $comp->code]) : null,
                     ];
                 }
             }
@@ -153,7 +157,7 @@ class DashboardKwardaController extends Controller
                     'title' => $comp->code.' — '.$comp->name,
                     'detail' => 'Nilai ditahan sementara dari publik (menunggu pembukaan embargo).',
                     'badge' => 'Embargo Skor',
-                    'url' => route('kwarda.monitoring.index'),
+                    'url' => $canViewScores ? route('kwarda.penilaian.index', ['lomba' => $comp->code]) : null,
                 ];
             }
         }
@@ -167,7 +171,7 @@ class DashboardKwardaController extends Controller
                 'title' => ($protest->competition?->code ?? 'Lomba').' · '.$kwTitle,
                 'detail' => 'Menunggu keputusan Dewan Hakim atas protes nilai.',
                 'badge' => 'Protes Nilai',
-                'url' => route('kwarda.monitoring.index', ['tab' => 'protes']),
+                'url' => $canViewScores ? route('kwarda.penilaian.index', ['lomba' => $protest->competition?->code]) : null,
             ];
         }
 
@@ -196,7 +200,7 @@ class DashboardKwardaController extends Controller
                     ? 'Menunggu perbaikan berkas / pengecekan ulang.'
                     : 'Sudah submit, menunggu verifikasi Tahap 1.',
                 'badge' => 'Cek Berkas',
-                'url' => route('kwarda.administrasi.kwarcab', ['kwarcab' => $pendingTeam->kwarcab_id, 'tab' => $pendingTeam->gender]),
+                'url' => null,
             ];
         }
 
@@ -231,7 +235,7 @@ class DashboardKwardaController extends Controller
                 'title' => 'Pendaftaran Kontingen',
                 'meta' => $submittedKwarcabs.'/'.$totalKwarcabs.' Kwarcab submit',
                 'state' => $step2State,
-                'url' => route('kwarda.administrasi'),
+                'url' => route('kwarda.pendaftaran.index'),
             ],
             [
                 'num' => '03',
@@ -239,7 +243,7 @@ class DashboardKwardaController extends Controller
                 'title' => 'Verifikasi & Kunci Berkas',
                 'meta' => $verifiedTeams.'/'.$teams->count().' Regu sah',
                 'state' => $step3State,
-                'url' => route('kwarda.administrasi'),
+                'url' => null,
             ],
             [
                 'num' => '04',
@@ -247,7 +251,7 @@ class DashboardKwardaController extends Controller
                 'title' => 'Kapling & Daftar Ulang',
                 'meta' => $arrivedTeams.'/'.$teams->count().' Regu tiba',
                 'state' => $step4State,
-                'url' => route('kwarda.monitoring.index', ['tab' => 'operasional']),
+                'url' => route('kwarda.petugas.index'),
             ],
             [
                 'num' => '05',
@@ -255,7 +259,7 @@ class DashboardKwardaController extends Controller
                 'title' => 'Pelaksanaan & Penetapan Juara',
                 'meta' => $completedCompetitions.'/'.$competitions->count().' Lomba selesai',
                 'state' => $step5State,
-                'url' => route('kwarda.monitoring.index'),
+                'url' => $canViewScores ? route('kwarda.penilaian.index') : route('kwarda.publikasi.index'),
             ],
         ];
 
@@ -330,7 +334,7 @@ class DashboardKwardaController extends Controller
                     'regu_info' => $reguInfo,
                     'verify_badge' => $allStage2 ? 'Lolos Lapangan' : ($allSah ? 'Lolos Administrasi' : 'Proses Verifikasi'),
                     'date' => $team->locked_at->timezone('Asia/Jakarta')->translatedFormat('d M Y · H:i').' WIB',
-                    'url' => route('kwarda.administrasi.kwarcab', ['kwarcab' => $team->kwarcab_id, 'tab' => $team->gender]),
+                    'url' => null,
                 ];
             })->all();
 

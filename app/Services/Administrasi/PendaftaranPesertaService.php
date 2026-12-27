@@ -124,7 +124,7 @@ class PendaftaranPesertaService
             'administrasi',
             'Peserta Baru Ditambahkan · '.$kwTitle,
             $msg,
-            route('kwarda.administrasi.kwarcab', ['kwarcab' => $kwarcab->id, 'tab' => $team->gender, 'peserta' => $participant->id], false),
+            route('panitia.administrasi.kwarcab', ['kwarcab' => $kwarcab->id, 'tab' => $team->gender, 'peserta' => $participant->id], false),
             $actor
         );
 
@@ -200,7 +200,7 @@ class PendaftaranPesertaService
             'administrasi',
             'Biodata Peserta Diperbarui · '.$kwTitle,
             $msg,
-            route('kwarda.administrasi.kwarcab', ['kwarcab' => $kwarcab->id, 'tab' => $team->gender, 'peserta' => $participant->id], false),
+            route('panitia.administrasi.kwarcab', ['kwarcab' => $kwarcab->id, 'tab' => $team->gender, 'peserta' => $participant->id], false),
             $actor
         );
 

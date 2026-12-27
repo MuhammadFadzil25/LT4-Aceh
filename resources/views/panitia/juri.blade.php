@@ -269,7 +269,7 @@
                 </div>
 
                 @if ($canManageJudges)
-                    <form :action="'/kwarda/lomba/' + activeComp.id + '/juri'" method="POST" @submit.prevent="lt4ConfirmSubmit($event, { title: 'Simpan Penugasan Juri?', text: 'Susunan dewan juri akan berlaku khusus pada lomba ini.' })" class="space-y-4 p-6 text-xs">
+                    <form :action="'/panitia/lomba/' + activeComp.id + '/juri'" method="POST" @submit.prevent="lt4ConfirmSubmit($event, { title: 'Simpan Penugasan Juri?', text: 'Susunan dewan juri akan berlaku khusus pada lomba ini.' })" class="space-y-4 p-6 text-xs">
                         @csrf
                         <div>
                             <label class="block font-bold text-slate-700">Jumlah Dewan Juri (3 – 5)</label>

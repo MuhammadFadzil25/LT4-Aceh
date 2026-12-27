@@ -39,7 +39,7 @@
         <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
             <div class="min-w-0">
                 <div class="flex items-center gap-2.5">
-                    <a href="{{ route('kwarda.administrasi') }}" aria-label="Kembali ke daftar Kwarcab"
+                    <a href="{{ route('panitia.administrasi') }}" aria-label="Kembali ke daftar Kwarcab"
                        class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/20 bg-white/10 text-amber-100 transition hover:bg-white/20">
                         <i data-lucide="arrow-left" class="h-4 w-4"></i>
                     </a>
@@ -64,7 +64,7 @@
                         class="inline-flex h-10 items-center justify-center rounded-xl border border-white/20 bg-white/10 px-4 text-xs font-bold text-white transition hover:bg-white/20 disabled:opacity-45">
                         Serah Terima Kit
                     </button>
-                    <a x-show="activeTeamId" x-cloak :href="'/kwarda/administrasi/regu/' + activeTeamId + '/unduh-berkas'"
+                    <a x-show="activeTeamId" x-cloak :href="'/panitia/administrasi/regu/' + activeTeamId + '/unduh-berkas'"
                         class="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-4 text-xs font-bold text-white transition hover:bg-white/20">
                         <i data-lucide="download" class="h-3.5 w-3.5 text-[#FCD34D]"></i>
                         <span>Unduh Berkas (ZIP)</span>
@@ -637,7 +637,7 @@
 
                                                     <div class="flex flex-wrap items-center gap-2">
                                                         @if ($canManageAdmin && $row['can_bulk_berkas'])
-                                                            <form method="POST" action="{{ route('kwarda.administrasi.participant.checklist', $p) }}"
+                                                            <form method="POST" action="{{ route('panitia.administrasi.participant.checklist', $p) }}"
                                                                   @submit.prevent="lt4ConfirmSubmit($event, { title: 'Sahkan Semua Berkas?', text: 'Nyatakan {{ count($row['pending_berkas_ids']) }} berkas terunggah milik {{ $p->full_name }} Valid.', confirmText: 'Ya, Sahkan Semua' })">
                                                                 @csrf
                                                                 <input type="hidden" name="stage" value="berkas">
@@ -651,7 +651,7 @@
                                                         @endif
 
                                                         @if ($canManageAdmin && $row['can_bulk_field'])
-                                                            <form method="POST" action="{{ route('kwarda.administrasi.participant.bulk_field', $p) }}"
+                                                            <form method="POST" action="{{ route('panitia.administrasi.participant.bulk_field', $p) }}"
                                                                   @submit.prevent="lt4ConfirmSubmit($event, { title: 'Sahkan Semua Berkas Fisik?', text: 'Nyatakan seluruh {{ $totalD }} dokumen fisik milik {{ $p->full_name }} sesuai di Posko Saree.', confirmText: 'Ya, Sesuai Semua' })">
                                                                 @csrf
                                                                 <button type="submit" class="inline-flex h-8.5 items-center rounded-lg bg-[#15803D] px-3.5 text-xs font-bold text-white transition hover:brightness-110">
@@ -831,7 +831,7 @@
 
             <form
                 method="POST"
-                :action="'/kwarda/administrasi/regu/' + activeTeamId + '/tetapkan'"
+                :action="'/panitia/administrasi/regu/' + activeTeamId + '/tetapkan'"
                 @submit.prevent="lt4ConfirmSubmit($event, { title: 'Simpan Administrasi Regu?', text: 'Nomor urut, kapling tenda, SIM-P/SIM-T, dan status regu akan diperbarui.' })"
                 class="space-y-4 p-6 text-xs"
             >
@@ -892,7 +892,7 @@
 
             <form
                 method="POST"
-                :action="'/kwarda/administrasi/regu/' + activeTeamId + '/kit'"
+                :action="'/panitia/administrasi/regu/' + activeTeamId + '/kit'"
                 @submit.prevent="lt4ConfirmSubmit($event, { title: 'Catat Serah Terima Kit?', text: 'Checklist perlengkapan regu akan dicatat resmi pada log daftar ulang Saree.' })"
                 class="space-y-4 p-6 text-xs"
             >

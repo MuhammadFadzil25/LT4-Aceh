@@ -1,7 +1,7 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Ringkasan ' . ($user->roleLabel($user->effectiveRole())))
-@section('page-heading', $user->effectiveRole() === 'panitia' ? 'Dashboard Panitia' : 'Dashboard Kwarda')
+@section('title', 'Ringkasan Kwarda')
+@section('page-heading', 'Dashboard Kwarda')
 
 @section('content')
 <div
@@ -117,18 +117,24 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2.5">
-                <a href="{{ route('kwarda.administrasi') }}" class="inline-flex h-10 items-center gap-2 rounded-xl bg-[#F59E0B] px-5 text-sm font-bold text-[#24130A] shadow-md transition hover:bg-[#FCD34D]">
-                    Verifikasi Berkas
+                <a href="{{ route('kwarda.pendaftaran.index') }}" class="inline-flex h-10 items-center gap-2 rounded-xl bg-[#F59E0B] px-5 text-sm font-bold text-[#24130A] shadow-md transition hover:bg-[#FCD34D]">
+                    Manajemen Pendaftaran
                 </a>
-                <a href="{{ route('kwarda.lomba.index') }}" class="inline-flex h-10 items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-5 text-sm font-bold text-white transition hover:bg-white/20">
-                    Manajemen Lomba
-                </a>
+                @if ($user->hasKwardaPermission('lihat_penilaian_juri'))
+                    <a href="{{ route('kwarda.penilaian.index') }}" class="inline-flex h-10 items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-5 text-sm font-bold text-white transition hover:bg-white/20">
+                        Penilaian Dewan Juri
+                    </a>
+                @else
+                    <a href="{{ route('kwarda.publikasi.index') }}" class="inline-flex h-10 items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-5 text-sm font-bold text-white transition hover:bg-white/20">
+                        Berita &amp; Publikasi
+                    </a>
+                @endif
             </div>
         </div>
 
-        {{-- 4 KPI Ringkas di Dalam Hero (Tanpa Ikon, Padding Padat) --}}
+        {{-- 4 KPI Ringkas di Dalam Hero (Koordinasi & Pengawasan Kwarda) --}}
         <div class="mt-3.5 grid grid-cols-2 gap-2.5 border-t border-white/10 pt-3.5 lg:grid-cols-4">
-            <a href="{{ route('kwarda.administrasi') }}" class="rounded-2xl border border-white/15 bg-white/[0.08] px-3.5 py-2.5 backdrop-blur-md transition hover:border-[#F59E0B]/50 hover:bg-white/[0.12]">
+            <a href="{{ route('kwarda.pendaftaran.index') }}" class="rounded-2xl border border-white/15 bg-white/[0.08] px-3.5 py-2.5 backdrop-blur-md transition hover:border-[#F59E0B]/50 hover:bg-white/[0.12]">
                 <span class="block truncate text-[11px] font-bold text-amber-100/80">Regu Terverifikasi</span>
                 <p class="mt-0.5 text-2xl font-extrabold leading-tight tabular-nums text-white">
                     {{ $stats['verified_teams'] }} <span class="text-xs font-semibold text-amber-100/55">/ {{ $stats['total_teams'] }}</span>
@@ -136,22 +142,34 @@
                 <p class="mt-0.5 text-[11px] font-medium text-emerald-200">{{ $stats['verified_percent'] }}% sudah sah</p>
             </a>
 
-            <a href="{{ route('kwarda.administrasi') }}" class="rounded-2xl border border-white/15 bg-white/[0.08] px-3.5 py-2.5 backdrop-blur-md transition hover:border-[#F59E0B]/50 hover:bg-white/[0.12]">
-                <span class="block truncate text-[11px] font-bold text-amber-100/80">Perlu Pemeriksaan</span>
-                <p class="mt-0.5 text-2xl font-extrabold leading-tight tabular-nums text-[#FCD34D]">
-                    {{ $stats['pending_teams'] }}
-                </p>
-                <p class="mt-0.5 text-[11px] font-medium text-amber-100/75">{{ $stats['draft_teams'] }} regu masih draft</p>
-            </a>
+            @if ($user->hasKwardaPermission('lihat_penilaian_juri'))
+                <a href="{{ route('kwarda.penilaian.index') }}" class="rounded-2xl border border-white/15 bg-white/[0.08] px-3.5 py-2.5 backdrop-blur-md transition hover:border-[#F59E0B]/50 hover:bg-white/[0.12]">
+                    <span class="block truncate text-[11px] font-bold text-amber-100/80">Mata Lomba LT-IV</span>
+                    <p class="mt-0.5 text-2xl font-extrabold leading-tight tabular-nums text-white">
+                        {{ $stats['completed_competitions'] }} <span class="text-xs font-semibold text-amber-100/55">/ {{ $stats['total_competitions'] }}</span>
+                    </p>
+                    <p class="mt-0.5 text-[11px] font-medium {{ $stats['late_competitions'] > 0 ? 'text-red-300' : 'text-amber-100/75' }}">
+                        {{ $stats['late_competitions'] > 0 ? $stats['late_competitions'] . ' lomba terkunci telat' : 'Jadwal aman' }}
+                    </p>
+                </a>
+            @else
+                <div class="rounded-2xl border border-white/15 bg-white/[0.08] px-3.5 py-2.5 backdrop-blur-md">
+                    <span class="block truncate text-[11px] font-bold text-amber-100/80">Mata Lomba LT-IV</span>
+                    <p class="mt-0.5 text-2xl font-extrabold leading-tight tabular-nums text-white">
+                        {{ $stats['completed_competitions'] }} <span class="text-xs font-semibold text-amber-100/55">/ {{ $stats['total_competitions'] }}</span>
+                    </p>
+                    <p class="mt-0.5 text-[11px] font-medium {{ $stats['late_competitions'] > 0 ? 'text-red-300' : 'text-amber-100/75' }}">
+                        {{ $stats['late_competitions'] > 0 ? $stats['late_competitions'] . ' lomba terkunci telat' : 'Jadwal aman' }}
+                    </p>
+                </div>
+            @endif
 
-            <a href="{{ route('kwarda.lomba.index') }}" class="rounded-2xl border border-white/15 bg-white/[0.08] px-3.5 py-2.5 backdrop-blur-md transition hover:border-[#F59E0B]/50 hover:bg-white/[0.12]">
-                <span class="block truncate text-[11px] font-bold text-amber-100/80">Mata Lomba LT-IV</span>
-                <p class="mt-0.5 text-2xl font-extrabold leading-tight tabular-nums text-white">
-                    {{ $stats['completed_competitions'] }} <span class="text-xs font-semibold text-amber-100/55">/ {{ $stats['total_competitions'] }}</span>
+            <a href="{{ route('kwarda.petugas.index') }}" class="rounded-2xl border border-white/15 bg-white/[0.08] px-3.5 py-2.5 backdrop-blur-md transition hover:border-[#F59E0B]/50 hover:bg-white/[0.12]">
+                <span class="block truncate text-[11px] font-bold text-amber-100/80">Kwarda &amp; Panitia</span>
+                <p class="mt-0.5 text-2xl font-extrabold leading-tight tabular-nums text-[#FCD34D]">
+                    {{ $stats['staff_count'] ?? 0 }}
                 </p>
-                <p class="mt-0.5 text-[11px] font-medium {{ $stats['late_competitions'] > 0 ? 'text-red-300' : 'text-amber-100/75' }}">
-                    {{ $stats['late_competitions'] > 0 ? $stats['late_competitions'] . ' lomba terkunci telat' : 'Jadwal aman' }}
-                </p>
+                <p class="mt-0.5 text-[11px] font-medium text-amber-100/75">Akun aktif bertugas</p>
             </a>
 
             <a href="{{ route('kwarda.publikasi.index') }}" class="rounded-2xl border border-white/15 bg-white/[0.08] px-3.5 py-2.5 backdrop-blur-md transition hover:border-[#F59E0B]/50 hover:bg-white/[0.12]">
@@ -232,14 +250,7 @@
                                 </button>
                             @endforeach
                         </div>
-                        @if ($canManageJadwal)
-                            <a :href="'{{ route('kwarda.jadwal.index') }}?hari=' + agendaDay" class="inline-flex h-8 items-center gap-1 rounded-xl border border-black/10 bg-white px-3 text-[11px] font-bold text-[#4A2C1D] transition hover:bg-[#FAF8F5]">
-                                <span>Semua Jadwal</span>
-                                <i data-lucide="arrow-up-right" class="h-3.5 w-3.5 text-[#D97706]"></i>
-                            </a>
-                        @else
-                            <span class="inline-flex h-8 items-center rounded-xl bg-[#FAF8F5] px-3 text-[11px] font-semibold text-slate-500">Mode Lihat</span>
-                        @endif
+                        <span class="inline-flex h-8 items-center rounded-xl bg-[#FAF8F5] px-3 text-[11px] font-semibold text-slate-500">Mode Lihat</span>
                     </div>
                 </div>
 
@@ -383,24 +394,45 @@
                             $isDone = $step['state'] === 'selesai';
                             $isActive = $step['state'] === 'berjalan';
                         @endphp
-                        <a href="{{ $step['url'] }}" class="group flex flex-col items-center text-center">
-                            <span class="relative z-10 flex h-10 w-10 items-center justify-center rounded-full text-xs font-extrabold transition group-hover:scale-105 {{ $isDone ? 'bg-[#15803D] text-white ring-4 ring-emerald-50' : ($isActive ? 'bg-[#4A2C1D] text-[#FCD34D] ring-4 ring-[#F59E0B]/25 shadow-sm' : 'border-2 border-[#DFD2C5] bg-white text-slate-500 ring-4 ring-white') }}">
-                                @if ($isDone)
-                                    <i data-lucide="check" class="h-4 w-4"></i>
-                                @else
-                                    {{ $step['num'] }}
-                                @endif
-                            </span>
-                            <span class="mt-2.5 text-[10px] font-extrabold uppercase tracking-wider {{ $isDone ? 'text-[#15803D]' : ($isActive ? 'text-[#B45309]' : 'text-slate-400') }}">
-                                {{ $step['phase'] }}
-                            </span>
-                            <p class="mt-0.5 text-xs font-bold leading-snug text-[#1E293B] group-hover:text-[#4A2C1D]">
-                                {{ $step['title'] }}
-                            </p>
-                            <p class="mt-0.5 text-[11px] font-medium text-slate-500">
-                                {{ $step['meta'] }}
-                            </p>
-                        </a>
+                        @if ($step['url'])
+                            <a href="{{ $step['url'] }}" class="group flex flex-col items-center text-center">
+                                <span class="relative z-10 flex h-10 w-10 items-center justify-center rounded-full text-xs font-extrabold transition group-hover:scale-105 {{ $isDone ? 'bg-[#15803D] text-white ring-4 ring-emerald-50' : ($isActive ? 'bg-[#4A2C1D] text-[#FCD34D] ring-4 ring-[#F59E0B]/25 shadow-sm' : 'border-2 border-[#DFD2C5] bg-white text-slate-500 ring-4 ring-white') }}">
+                                    @if ($isDone)
+                                        <i data-lucide="check" class="h-4 w-4"></i>
+                                    @else
+                                        {{ $step['num'] }}
+                                    @endif
+                                </span>
+                                <span class="mt-2.5 text-[10px] font-extrabold uppercase tracking-wider {{ $isDone ? 'text-[#15803D]' : ($isActive ? 'text-[#B45309]' : 'text-slate-400') }}">
+                                    {{ $step['phase'] }}
+                                </span>
+                                <p class="mt-0.5 text-xs font-bold leading-snug text-[#1E293B] group-hover:text-[#4A2C1D]">
+                                    {{ $step['title'] }}
+                                </p>
+                                <p class="mt-0.5 text-[11px] font-medium text-slate-500">
+                                    {{ $step['meta'] }}
+                                </p>
+                            </a>
+                        @else
+                            <div class="flex flex-col items-center text-center">
+                                <span class="relative z-10 flex h-10 w-10 items-center justify-center rounded-full text-xs font-extrabold {{ $isDone ? 'bg-[#15803D] text-white ring-4 ring-emerald-50' : ($isActive ? 'bg-[#4A2C1D] text-[#FCD34D] ring-4 ring-[#F59E0B]/25 shadow-sm' : 'border-2 border-[#DFD2C5] bg-white text-slate-500 ring-4 ring-white') }}">
+                                    @if ($isDone)
+                                        <i data-lucide="check" class="h-4 w-4"></i>
+                                    @else
+                                        {{ $step['num'] }}
+                                    @endif
+                                </span>
+                                <span class="mt-2.5 text-[10px] font-extrabold uppercase tracking-wider {{ $isDone ? 'text-[#15803D]' : ($isActive ? 'text-[#B45309]' : 'text-slate-400') }}">
+                                    {{ $step['phase'] }}
+                                </span>
+                                <p class="mt-0.5 text-xs font-bold leading-snug text-[#1E293B]">
+                                    {{ $step['title'] }}
+                                </p>
+                                <p class="mt-0.5 text-[11px] font-medium text-slate-500">
+                                    {{ $step['meta'] }}
+                                </p>
+                            </div>
+                        @endif
                     @endforeach
                 </div>
             </div>
@@ -418,7 +450,7 @@
                         <span x-text="feed.registrations.length"></span> / {{ $stats['total_kwarcabs'] }}
                     </span>
                 </div>
-                <a href="{{ route('kwarda.administrasi') }}" class="rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-[#FCD34D] transition hover:bg-white/20 hover:underline">Lihat Semua</a>
+                <a href="{{ route('kwarda.pendaftaran.index') }}" class="rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-[#FCD34D] transition hover:bg-white/20 hover:underline">Lihat Semua</a>
             </div>
 
             <div class="shrink-0 border-b border-black/[0.05] bg-[#FAF8F5]/70 px-5 py-2.5">
@@ -456,9 +488,16 @@
                                 </td>
                                 <td class="whitespace-nowrap px-3 py-3 text-[11px] font-medium text-slate-500" x-text="row.date"></td>
                                 <td class="whitespace-nowrap px-5 py-3 text-right">
-                                    <a :href="row.url" class="inline-flex h-7.5 items-center rounded-lg bg-[#4A2C1D] px-3 text-[11px] font-bold text-[#FCD34D] transition hover:bg-[#3B2114]">
-                                        Verifikasi
-                                    </a>
+                                    <template x-if="row.url">
+                                        <a :href="row.url" class="inline-flex h-7.5 items-center rounded-lg bg-[#4A2C1D] px-3 text-[11px] font-bold text-[#FCD34D] transition hover:bg-[#3B2114]">
+                                            Lihat
+                                        </a>
+                                    </template>
+                                    <template x-if="!row.url">
+                                        <span class="inline-flex h-7.5 items-center rounded-lg bg-[#FAF8F5] px-2.5 text-[10px] font-semibold text-slate-500">
+                                            Pantauan
+                                        </span>
+                                    </template>
                                 </td>
                             </tr>
                         </template>
@@ -562,7 +601,7 @@
         <div class="max-h-[22rem] divide-y divide-black/[0.05] overflow-y-auto overscroll-contain">
             <template x-for="n in filteredNotifications" :key="'notif-'+n.id">
                 <a
-                    :href="n.target_url || '{{ route('kwarda.administrasi') }}'"
+                    :href="n.target_url && !n.target_url.startsWith('/panitia') ? n.target_url : '{{ route('kwarda.pendaftaran.index') }}'"
                     class="block px-6 py-3.5 text-xs transition hover:bg-[#FAF8F5]"
                     :class="n.is_read ? 'bg-white' : 'bg-amber-50/45'"
                 >

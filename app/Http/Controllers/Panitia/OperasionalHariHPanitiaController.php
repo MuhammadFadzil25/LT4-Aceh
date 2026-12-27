@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Kwarda;
+namespace App\Http\Controllers\Panitia;
 
 use App\Http\Controllers\Controller;
 use App\Models\Competition;
@@ -18,7 +18,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 
-class OperasionalHariHController extends Controller
+class OperasionalHariHPanitiaController extends Controller
 {
     public function __construct(
         private readonly IdentitasKontingenService $statusPendaftaranService,
@@ -66,7 +66,7 @@ class OperasionalHariHController extends Controller
             ? $request->query('tab')
             : 'lomba';
 
-        return view('kwarda.operasional', [
+        return view('panitia.operasional', [
             'activeEvent' => $event,
             'competitions' => $competitions,
             'overall' => $overall,
@@ -239,7 +239,7 @@ class OperasionalHariHController extends Controller
         }
 
         return redirect()
-            ->route('kwarda.monitoring.index', ['tab' => 'checkin'])
+            ->route('panitia.monitoring.index', ['tab' => 'checkin'])
             ->with('success', $successMsg);
     }
 
@@ -281,7 +281,7 @@ class OperasionalHariHController extends Controller
         );
 
         return redirect()
-            ->route('kwarda.monitoring.index', ['tab' => 'protes'])
+            ->route('panitia.monitoring.index', ['tab' => 'protes'])
             ->with('success', 'Keputusan Dewan Hakim atas protes '.$kwName.' berhasil disimpan.');
     }
 
@@ -320,7 +320,7 @@ class OperasionalHariHController extends Controller
         );
 
         return redirect()
-            ->route('kwarda.monitoring.index', ['tab' => 'operasional'])
+            ->route('panitia.monitoring.index', ['tab' => 'operasional'])
             ->with('success', 'Data operasional kedatangan & kesehatan '.$team->code.' diperbarui.');
     }
 

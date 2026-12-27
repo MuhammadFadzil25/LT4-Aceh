@@ -1,13 +1,13 @@
 <?php
 
-namespace App\Http\Controllers\Kwarda;
+namespace App\Http\Controllers\Panitia;
 
 use App\Http\Controllers\Controller;
 use App\Models\Event;
 use App\Services\Administrasi\RekapAdministrasiService;
 use Illuminate\Support\Facades\Auth;
 
-class AdministrasiKwardaController extends Controller
+class AdministrasiPanitiaController extends Controller
 {
     public function __construct(
         private readonly RekapAdministrasiService $rekapAdministrasiService,
@@ -23,7 +23,7 @@ class AdministrasiKwardaController extends Controller
         $event = $this->activeEvent();
         $rekap = $this->rekapAdministrasiService->ringkasanKwarda($event);
 
-        return view('kwarda.administrasi', [
+        return view('panitia.administrasi', [
             'user' => Auth::user(),
             'activeEvent' => $event,
             'kwarcabRows' => $rekap['kwarcabRows'],

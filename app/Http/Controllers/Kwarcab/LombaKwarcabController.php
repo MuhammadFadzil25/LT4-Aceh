@@ -124,7 +124,7 @@ class LombaKwarcabController extends Controller
             'protes',
             'Protes Nilai Dewan Hakim · '.$kwTitle,
             $msg.' Alasan: '.$validated['reason'],
-            route('kwarda.monitoring.index', ['tab' => 'protes'], false),
+            route('panitia.monitoring.index', ['tab' => 'protes'], false),
             $user
         );
 

@@ -665,7 +665,7 @@ class PendaftaranReguService
             'administrasi',
             'Pembaruan Data Kwarcab · '.$kwTitle,
             $msg,
-            route('kwarda.administrasi.kwarcab', ['kwarcab' => $kwarcab->id], false),
+            route('panitia.administrasi.kwarcab', ['kwarcab' => $kwarcab->id], false),
             $actor
         );
     }
@@ -719,7 +719,7 @@ class PendaftaranReguService
             'administrasi',
             'Data Pinkoncab Diperbarui · '.$kwTitle,
             $msg,
-            route('kwarda.administrasi.kwarcab', ['kwarcab' => $kwarcab->id, 'tab' => $gender], false),
+            route('panitia.administrasi.kwarcab', ['kwarcab' => $kwarcab->id, 'tab' => $gender], false),
             $actor
         );
 
@@ -753,7 +753,7 @@ class PendaftaranReguService
             'administrasi',
             'Pembaruan Info Regu · '.$kwTitle,
             $msg,
-            route('kwarda.administrasi.kwarcab', ['kwarcab' => $kwarcab->id, 'tab' => $team->gender], false),
+            route('panitia.administrasi.kwarcab', ['kwarcab' => $kwarcab->id, 'tab' => $team->gender], false),
             $actor
         );
     }
@@ -792,7 +792,7 @@ class PendaftaranReguService
             'administrasi',
             'Data Bindamping Diperbarui · '.$kwTitle,
             $msg,
-            route('kwarda.administrasi.kwarcab', ['kwarcab' => $kwarcab->id, 'tab' => $team->gender], false),
+            route('panitia.administrasi.kwarcab', ['kwarcab' => $kwarcab->id, 'tab' => $team->gender], false),
             $actor
         );
 
@@ -817,7 +817,7 @@ class PendaftaranReguService
             'administrasi',
             'Regu Dikunci & Siap Verifikasi · '.$kwTitle,
             $msg,
-            route('kwarda.administrasi.kwarcab', ['kwarcab' => $kwarcab->id, 'tab' => $team->gender], false),
+            route('panitia.administrasi.kwarcab', ['kwarcab' => $kwarcab->id, 'tab' => $team->gender], false),
             $actor
         );
     }
@@ -877,7 +877,7 @@ class PendaftaranReguService
             'administrasi',
             'Promosi Cadangan ke Tim Inti · '.$kwTitle,
             $msg,
-            route('kwarda.administrasi.kwarcab', ['kwarcab' => $kwarcab->id, 'tab' => $team->gender, 'peserta' => $reserve->id], false),
+            route('panitia.administrasi.kwarcab', ['kwarcab' => $kwarcab->id, 'tab' => $team->gender, 'peserta' => $reserve->id], false),
             $actor
         );
 

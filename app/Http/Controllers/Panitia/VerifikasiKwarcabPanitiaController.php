@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Kwarda;
+namespace App\Http\Controllers\Panitia;
 
 use App\Http\Controllers\Controller;
 use App\Models\Document;
@@ -16,7 +16,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 
-class VerifikasiKwarcabController extends Controller
+class VerifikasiKwarcabPanitiaController extends Controller
 {
     public function __construct(
         private readonly RekapAdministrasiService $rekapAdministrasiService,
@@ -35,7 +35,7 @@ class VerifikasiKwarcabController extends Controller
         $detail = $this->rekapAdministrasiService->detailKwarcab($event, $kwarcab, $request->query('tab'));
         $requestedDocGroup = $request->query('dokumen');
 
-        return view('kwarda.administrasi-kwarcab', [
+        return view('panitia.administrasi-kwarcab', [
             'activeEvent' => $event,
             'kwarcab' => $kwarcab,
             'cleanName' => $detail['cleanName'],
@@ -55,7 +55,7 @@ class VerifikasiKwarcabController extends Controller
 
     public function tampilkanRegu(Team $team)
     {
-        return redirect()->route('kwarda.administrasi.kwarcab', [
+        return redirect()->route('panitia.administrasi.kwarcab', [
             'kwarcab' => $team->kwarcab_id,
             'tab' => $team->gender,
         ]);
@@ -79,7 +79,7 @@ class VerifikasiKwarcabController extends Controller
         }
 
         return redirect()
-            ->route('kwarda.administrasi.kwarcab', ['kwarcab' => $team->kwarcab_id, 'tab' => $team->gender])
+            ->route('panitia.administrasi.kwarcab', ['kwarcab' => $team->kwarcab_id, 'tab' => $team->gender])
             ->with('success', 'Administrasi '.$result['display_name'].' berhasil disimpan.');
     }
 
@@ -96,7 +96,7 @@ class VerifikasiKwarcabController extends Controller
         $this->verifikasiLapanganService->simpanChecklistPeserta($participant, $validated['stage'], $validated['documents'], Auth::user());
         $team = $participant->team;
 
-        return redirect()->route('kwarda.administrasi.kwarcab', [
+        return redirect()->route('panitia.administrasi.kwarcab', [
             'kwarcab' => $team->kwarcab_id,
             'tab' => $team->gender,
             'peserta' => $participant->id,
@@ -115,7 +115,7 @@ class VerifikasiKwarcabController extends Controller
         $result = $this->verifikasiBerkasService->verifikasiPeserta($participant, $validated['decision'], $validated['note'] ?? null, Auth::user());
 
         return redirect()
-            ->route('kwarda.administrasi.kwarcab', [
+            ->route('panitia.administrasi.kwarcab', [
                 'kwarcab' => $result['kwarcab_id'],
                 'tab' => $result['tab'],
                 'peserta' => $result['peserta_id'],
@@ -135,7 +135,7 @@ class VerifikasiKwarcabController extends Controller
         $team = $participant->team;
 
         return redirect()
-            ->route('kwarda.administrasi.kwarcab', [
+            ->route('panitia.administrasi.kwarcab', [
                 'kwarcab' => $team->kwarcab_id,
                 'tab' => $team->gender,
                 'peserta' => $participant->id,
@@ -175,7 +175,7 @@ class VerifikasiKwarcabController extends Controller
 
         if ($result['kwarcab_id']) {
             return redirect()
-                ->route('kwarda.administrasi.kwarcab', array_filter([
+                ->route('panitia.administrasi.kwarcab', array_filter([
                     'kwarcab' => $result['kwarcab_id'],
                     'tab' => $result['tab'],
                     'peserta' => $result['peserta_id'],
@@ -201,7 +201,7 @@ class VerifikasiKwarcabController extends Controller
         $displayName = $this->verifikasiLapanganService->simpanSerahTerimaKit($team, $validated, Auth::user());
 
         return redirect()
-            ->route('kwarda.administrasi.kwarcab', ['kwarcab' => $team->kwarcab_id, 'tab' => $team->gender])
+            ->route('panitia.administrasi.kwarcab', ['kwarcab' => $team->kwarcab_id, 'tab' => $team->gender])
             ->with('success', 'Checklist serah terima Kit Peserta '.$displayName.' tercatat.');
     }
 

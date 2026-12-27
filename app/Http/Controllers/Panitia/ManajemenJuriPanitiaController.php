@@ -1,13 +1,13 @@
 <?php
 
-namespace App\Http\Controllers\Kwarda;
+namespace App\Http\Controllers\Panitia;
 
 use App\Http\Controllers\Controller;
 use App\Models\Competition;
 use App\Models\Event;
 use App\Services\Perlombaan\PapanSkorService;
 
-class ManajemenJuriController extends Controller
+class ManajemenJuriPanitiaController extends Controller
 {
     public function __construct(private readonly PapanSkorService $papanSkorService) {}
 
@@ -47,7 +47,7 @@ class ManajemenJuriController extends Controller
             'standby_judges' => collect($judgeUsers)->whereNull('assigned_competition_id')->count(),
         ];
 
-        return view('kwarda.juri', [
+        return view('panitia.juri', [
             'activeEvent' => $event,
             'judgeUsers' => $judgeUsers,
             'competitions' => $competitions,

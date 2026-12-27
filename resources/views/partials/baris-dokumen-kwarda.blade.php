@@ -8,7 +8,7 @@
     $canVerifyS1 = $canVerify && ! $s1Valid;
     $canVerifyS2 = $canVerify && $s1Valid && ! $s2Sesuai;
     $activeTabKey = $tabKey ?? 'putra';
-    $verifyUrl = route('kwarda.administrasi.document.verify', $doc['id']);
+    $verifyUrl = route('panitia.administrasi.document.verify', $doc['id']);
 
     $previewPayload = [
         'id' => $doc['id'],

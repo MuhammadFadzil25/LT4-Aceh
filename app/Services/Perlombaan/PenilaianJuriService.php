@@ -641,7 +641,7 @@ class PenilaianJuriService
             'penilaian',
             'Form Juri Terkunci Telat · '.$comp->code,
             $assignment->initial_label.' melewati jendela waktu input untuk Kode Regu '.$team->code.' pada '.$comp->name.'.',
-            route('kwarda.monitoring.index', ['tab' => 'lomba'], false),
+            route('panitia.monitoring.index', ['tab' => 'lomba'], false),
             $actor
         );
     }
@@ -761,7 +761,7 @@ class PenilaianJuriService
                 'penilaian',
                 'Input Nilai '.$comp->code.' · '.$assignment->initial_label,
                 $assignment->initial_label.' ('.$actor->name.') telah mengunci final nilai Kode Regu '.$team->code.' pada '.$comp->name.'.',
-                route('kwarda.monitoring.index', ['tab' => 'lomba'], false),
+                route('panitia.monitoring.index', ['tab' => 'lomba'], false),
                 $actor
             );
 
@@ -905,7 +905,7 @@ class PenilaianJuriService
             'penilaian',
             'Kesiapan Pos Dewan Juri · '.$comp->code,
             $msg,
-            route('kwarda.monitoring.index', ['tab' => 'lomba'], false),
+            route('panitia.monitoring.index', ['tab' => 'lomba'], false),
             $actor
         );
     }

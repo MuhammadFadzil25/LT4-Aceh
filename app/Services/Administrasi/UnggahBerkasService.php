@@ -98,7 +98,7 @@ class UnggahBerkasService
             'administrasi',
             ($isRevision ? 'Unggah Ulang Berkas · ' : 'Berkas Baru Diunggah · ').$kwTitle,
             $msg,
-            route('kwarda.administrasi.kwarcab', array_filter([
+            route('panitia.administrasi.kwarcab', array_filter([
                 'kwarcab' => $kwarcab->id,
                 'tab' => $ownerTeam?->gender ?? ($fallbackTab ?: 'putra'),
                 'peserta' => $owner instanceof Participant ? $owner->id : null,
@@ -159,7 +159,7 @@ class UnggahBerkasService
             'administrasi',
             'Berkas Siswa Diperbarui · '.$kwTitle,
             $msg,
-            route('kwarda.administrasi.kwarcab', [
+            route('panitia.administrasi.kwarcab', [
                 'kwarcab' => $kwarcab->id,
                 'tab' => $team->gender,
                 'peserta' => $participant->id,

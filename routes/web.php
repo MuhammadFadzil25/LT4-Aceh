@@ -28,17 +28,18 @@ use App\Http\Controllers\Kwarcab\PendaftaranReguController;
 use App\Http\Controllers\Kwarcab\PesertaKwarcabController;
 use App\Http\Controllers\Kwarcab\PinkoncabKwarcabController;
 use App\Http\Controllers\Kwarcab\TemplateKwarcabController;
-use App\Http\Controllers\Kwarda\AdministrasiKwardaController;
 use App\Http\Controllers\Kwarda\DashboardKwardaController;
-use App\Http\Controllers\Kwarda\ManajemenJadwalController;
-use App\Http\Controllers\Kwarda\ManajemenJuriController;
-use App\Http\Controllers\Kwarda\ManajemenLombaController;
 use App\Http\Controllers\Kwarda\ManajemenPendaftaranController;
-use App\Http\Controllers\Kwarda\OperasionalHariHController;
 use App\Http\Controllers\Kwarda\PenilaianKwardaController;
 use App\Http\Controllers\Kwarda\PetugasKwardaController;
 use App\Http\Controllers\Kwarda\PublikasiKwardaController;
-use App\Http\Controllers\Kwarda\VerifikasiKwarcabController;
+use App\Http\Controllers\Panitia\AdministrasiPanitiaController;
+use App\Http\Controllers\Panitia\DashboardPanitiaController;
+use App\Http\Controllers\Panitia\ManajemenJadwalPanitiaController;
+use App\Http\Controllers\Panitia\ManajemenJuriPanitiaController;
+use App\Http\Controllers\Panitia\ManajemenLombaPanitiaController;
+use App\Http\Controllers\Panitia\OperasionalHariHPanitiaController;
+use App\Http\Controllers\Panitia\VerifikasiKwarcabPanitiaController;
 use App\Http\Controllers\Publik\BerandaController;
 use App\Http\Controllers\Publik\BeritaController;
 use App\Http\Controllers\Publik\JadwalController;
@@ -105,34 +106,14 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
     Route::get('/cetak/lomba/{competition}/rekap-juri', [CetakDokumenController::class, 'rekapJuri'])->name('cetak.rekap_juri');
 });
 
-// Role Kwarda / Panitia / Tim Administrasi (1 Controller per Halaman)
-Route::middleware(['auth', 'password.changed', 'role:kwarda,panitia,kwarda_panitia'])
+// Role Kwarda (Koordinasi & Pengawasan: Pendaftaran, Penilaian Juri, Kwarda & Panitia, Publikasi)
+Route::middleware(['auth', 'password.changed', 'role:kwarda,kwarda_panitia'])
     ->prefix('kwarda')
     ->name('kwarda.')
     ->group(function () {
         Route::get('/dashboard', [DashboardKwardaController::class, 'index'])->name('dashboard');
         Route::get('/dashboard/aktivitas', [DashboardKwardaController::class, 'aktivitas'])->name('dashboard.aktivitas');
         Route::post('/notifikasi/baca-semua', [DashboardKwardaController::class, 'tandaiSemuaDibaca'])->name('notifikasi.baca_semua');
-
-        Route::get('/administrasi', [AdministrasiKwardaController::class, 'index'])->name('administrasi');
-        Route::get('/administrasi/export', [AdministrasiKwardaController::class, 'eksporCsv'])->name('administrasi.export');
-
-        Route::get('/administrasi/kwarcab/{kwarcab}', [VerifikasiKwarcabController::class, 'index'])->name('administrasi.kwarcab');
-        Route::get('/administrasi/regu/{team}', [VerifikasiKwarcabController::class, 'tampilkanRegu'])->name('administrasi.team');
-        Route::get('/administrasi/regu/{team}/unduh-berkas', [VerifikasiKwarcabController::class, 'unduhBerkasRegu'])->name('administrasi.team.download_bundle');
-        Route::post('/administrasi/regu/{team}/tetapkan', [VerifikasiKwarcabController::class, 'tetapkanAdministrasiRegu'])->name('administrasi.team.assign');
-        Route::post('/administrasi/regu/{team}/kit', [VerifikasiKwarcabController::class, 'simpanSerahTerimaKit'])->name('administrasi.team.kit');
-        Route::post('/administrasi/peserta/{participant}/verifikasi', [VerifikasiKwarcabController::class, 'verifikasiPeserta'])->name('administrasi.participant.verify');
-        Route::post('/administrasi/peserta/{participant}/checklist', [VerifikasiKwarcabController::class, 'simpanChecklistPeserta'])->name('administrasi.participant.checklist');
-        Route::post('/administrasi/peserta/{participant}/validasi-lapangan-semua', [VerifikasiKwarcabController::class, 'verifikasiLapanganSemua'])->name('administrasi.participant.bulk_field');
-        Route::post('/administrasi/dokumen/{document}/verifikasi', [VerifikasiKwarcabController::class, 'verifikasiDokumen'])->name('administrasi.document.verify');
-
-        Route::get('/monitoring', [OperasionalHariHController::class, 'index'])->name('monitoring.index');
-        Route::patch('/monitoring/lomba/{competition}/embargo', [OperasionalHariHController::class, 'ubahEmbargo'])->name('monitoring.embargo');
-        Route::post('/monitoring/checkin', [OperasionalHariHController::class, 'simpanCheckin'])->name('monitoring.checkin');
-        Route::post('/monitoring/protes/{protest}', [OperasionalHariHController::class, 'putuskanProtes'])->name('monitoring.protes.resolve');
-        Route::patch('/monitoring/regu/{team}/operasional', [OperasionalHariHController::class, 'simpanOperasionalRegu'])->name('monitoring.team_ops');
-        Route::get('/monitoring/result-book', [OperasionalHariHController::class, 'eksporResultBookCsv'])->name('monitoring.result_book');
 
         Route::get('/pendaftaran', [ManajemenPendaftaranController::class, 'index'])->name('pendaftaran.index');
         Route::put('/pendaftaran/jadwal', [ManajemenPendaftaranController::class, 'perbaruiJadwal'])->name('pendaftaran.jadwal');
@@ -141,31 +122,61 @@ Route::middleware(['auth', 'password.changed', 'role:kwarda,panitia,kwarda_panit
         Route::delete('/pendaftaran/template/{template}', [ManajemenPendaftaranController::class, 'hapusTemplate'])->name('pendaftaran.template.destroy');
         Route::post('/pendaftaran/sanggahan/{appeal}', [ManajemenPendaftaranController::class, 'putuskanSanggahan'])->name('pendaftaran.sanggahan.resolve');
 
-        // Petugas Kwarda & Direktori Juri bersifat lihat detail saja (CRUD akun khusus Admin IT)
         Route::get('/petugas', [PetugasKwardaController::class, 'index'])->name('petugas.index');
-        Route::get('/juri', [ManajemenJuriController::class, 'index'])->name('juri.index');
         Route::get('/penilaian-juri', [PenilaianKwardaController::class, 'index'])->name('penilaian.index');
         Route::get('/penilaian-juri/feed', [PenilaianKwardaController::class, 'feed'])->name('penilaian.feed');
-
-        Route::get('/lomba', [ManajemenLombaController::class, 'index'])->name('lomba.index');
-        Route::post('/lomba', [ManajemenLombaController::class, 'simpan'])->name('lomba.store');
-        Route::put('/lomba/{competition}', [ManajemenLombaController::class, 'perbarui'])->name('lomba.update');
-        Route::delete('/lomba/{competition}', [ManajemenLombaController::class, 'hapus'])->name('lomba.destroy');
-        Route::post('/lomba/{competition}/rubrik', [ManajemenLombaController::class, 'simpanRubrik'])->name('lomba.rubrik.store');
-        Route::delete('/lomba/{competition}/rubrik/{criterion}', [ManajemenLombaController::class, 'hapusRubrik'])->name('lomba.rubrik.destroy');
-        Route::post('/lomba/{competition}/juri', [ManajemenLombaController::class, 'sinkronJuri'])->name('lomba.juri.sync');
-
-        Route::get('/jadwal', [ManajemenJadwalController::class, 'index'])->name('jadwal.index');
-        Route::patch('/jadwal/{competition}', [ManajemenJadwalController::class, 'perbarui'])->name('jadwal.update');
-        Route::post('/jadwal/umum', [ManajemenJadwalController::class, 'simpanUmum'])->name('jadwal.umum.store');
-        Route::patch('/jadwal/umum/{eventSchedule}', [ManajemenJadwalController::class, 'perbaruiUmum'])->name('jadwal.umum.update');
-        Route::delete('/jadwal/umum/{eventSchedule}', [ManajemenJadwalController::class, 'hapusUmum'])->name('jadwal.umum.destroy');
 
         Route::get('/publikasi', [PublikasiKwardaController::class, 'index'])->name('publikasi.index');
         Route::post('/publikasi/flyer', [PublikasiKwardaController::class, 'perbaruiFlyer'])->name('publikasi.flyer');
         Route::post('/publikasi/berita', [PublikasiKwardaController::class, 'simpan'])->name('publikasi.store');
         Route::put('/publikasi/berita/{newsPost}', [PublikasiKwardaController::class, 'perbarui'])->name('publikasi.update');
         Route::delete('/publikasi/berita/{newsPost}', [PublikasiKwardaController::class, 'hapus'])->name('publikasi.destroy');
+    });
+
+// Role Panitia (Teknis & Lapangan: Administrasi, Lomba, Jadwal, Juri, Operasional Hari-H)
+Route::middleware(['auth', 'password.changed', 'role:panitia'])
+    ->prefix('panitia')
+    ->name('panitia.')
+    ->group(function () {
+        Route::get('/dashboard', [DashboardPanitiaController::class, 'index'])->name('dashboard');
+        Route::get('/dashboard/aktivitas', [DashboardPanitiaController::class, 'aktivitas'])->name('dashboard.aktivitas');
+        Route::post('/notifikasi/baca-semua', [DashboardPanitiaController::class, 'tandaiSemuaDibaca'])->name('notifikasi.baca_semua');
+
+        Route::get('/administrasi', [AdministrasiPanitiaController::class, 'index'])->name('administrasi');
+        Route::get('/administrasi/export', [AdministrasiPanitiaController::class, 'eksporCsv'])->name('administrasi.export');
+
+        Route::get('/administrasi/kwarcab/{kwarcab}', [VerifikasiKwarcabPanitiaController::class, 'index'])->name('administrasi.kwarcab');
+        Route::get('/administrasi/regu/{team}', [VerifikasiKwarcabPanitiaController::class, 'tampilkanRegu'])->name('administrasi.team');
+        Route::get('/administrasi/regu/{team}/unduh-berkas', [VerifikasiKwarcabPanitiaController::class, 'unduhBerkasRegu'])->name('administrasi.team.download_bundle');
+        Route::post('/administrasi/regu/{team}/tetapkan', [VerifikasiKwarcabPanitiaController::class, 'tetapkanAdministrasiRegu'])->name('administrasi.team.assign');
+        Route::post('/administrasi/regu/{team}/kit', [VerifikasiKwarcabPanitiaController::class, 'simpanSerahTerimaKit'])->name('administrasi.team.kit');
+        Route::post('/administrasi/peserta/{participant}/verifikasi', [VerifikasiKwarcabPanitiaController::class, 'verifikasiPeserta'])->name('administrasi.participant.verify');
+        Route::post('/administrasi/peserta/{participant}/checklist', [VerifikasiKwarcabPanitiaController::class, 'simpanChecklistPeserta'])->name('administrasi.participant.checklist');
+        Route::post('/administrasi/peserta/{participant}/validasi-lapangan-semua', [VerifikasiKwarcabPanitiaController::class, 'verifikasiLapanganSemua'])->name('administrasi.participant.bulk_field');
+        Route::post('/administrasi/dokumen/{document}/verifikasi', [VerifikasiKwarcabPanitiaController::class, 'verifikasiDokumen'])->name('administrasi.document.verify');
+
+        Route::get('/monitoring', [OperasionalHariHPanitiaController::class, 'index'])->name('monitoring.index');
+        Route::patch('/monitoring/lomba/{competition}/embargo', [OperasionalHariHPanitiaController::class, 'ubahEmbargo'])->name('monitoring.embargo');
+        Route::post('/monitoring/checkin', [OperasionalHariHPanitiaController::class, 'simpanCheckin'])->name('monitoring.checkin');
+        Route::post('/monitoring/protes/{protest}', [OperasionalHariHPanitiaController::class, 'putuskanProtes'])->name('monitoring.protes.resolve');
+        Route::patch('/monitoring/regu/{team}/operasional', [OperasionalHariHPanitiaController::class, 'simpanOperasionalRegu'])->name('monitoring.team_ops');
+        Route::get('/monitoring/result-book', [OperasionalHariHPanitiaController::class, 'eksporResultBookCsv'])->name('monitoring.result_book');
+
+        Route::get('/juri', [ManajemenJuriPanitiaController::class, 'index'])->name('juri.index');
+
+        Route::get('/lomba', [ManajemenLombaPanitiaController::class, 'index'])->name('lomba.index');
+        Route::post('/lomba', [ManajemenLombaPanitiaController::class, 'simpan'])->name('lomba.store');
+        Route::put('/lomba/{competition}', [ManajemenLombaPanitiaController::class, 'perbarui'])->name('lomba.update');
+        Route::delete('/lomba/{competition}', [ManajemenLombaPanitiaController::class, 'hapus'])->name('lomba.destroy');
+        Route::post('/lomba/{competition}/rubrik', [ManajemenLombaPanitiaController::class, 'simpanRubrik'])->name('lomba.rubrik.store');
+        Route::delete('/lomba/{competition}/rubrik/{criterion}', [ManajemenLombaPanitiaController::class, 'hapusRubrik'])->name('lomba.rubrik.destroy');
+        Route::post('/lomba/{competition}/juri', [ManajemenLombaPanitiaController::class, 'sinkronJuri'])->name('lomba.juri.sync');
+
+        Route::get('/jadwal', [ManajemenJadwalPanitiaController::class, 'index'])->name('jadwal.index');
+        Route::patch('/jadwal/{competition}', [ManajemenJadwalPanitiaController::class, 'perbarui'])->name('jadwal.update');
+        Route::post('/jadwal/umum', [ManajemenJadwalPanitiaController::class, 'simpanUmum'])->name('jadwal.umum.store');
+        Route::patch('/jadwal/umum/{eventSchedule}', [ManajemenJadwalPanitiaController::class, 'perbaruiUmum'])->name('jadwal.umum.update');
+        Route::delete('/jadwal/umum/{eventSchedule}', [ManajemenJadwalPanitiaController::class, 'hapusUmum'])->name('jadwal.umum.destroy');
     });
 
 // Role Admin IT (11 Menu Sidebar Lengkap — 1 Controller per Halaman)
