@@ -1,4 +1,4 @@
-@extends('layouts.dashboard')
+@extends('layouts.kwarcab')
 
 @section('title', 'Kontingen ' . $cleanName)
 @section('page-heading', 'Kontingen ' . $cleanName)

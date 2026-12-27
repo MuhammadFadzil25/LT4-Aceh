@@ -1,4 +1,4 @@
-@extends('layouts.dashboard')
+@extends('layouts.panitia')
 
 @section('title', 'Ringkasan ' . ($user->roleLabel($user->effectiveRole())))
 @section('page-heading', 'Dashboard Panitia')

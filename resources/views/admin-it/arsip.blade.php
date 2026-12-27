@@ -1,4 +1,4 @@
-@extends('layouts.dashboard')
+@extends('layouts.admin-it')
 
 @section('title', 'Arsip & Pemulihan Data · Admin IT')
 @section('page-heading', 'Pusat Arsip & Pemulihan (Soft Delete)')

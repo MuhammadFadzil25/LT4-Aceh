@@ -1,4 +1,4 @@
-@extends('layouts.dashboard')
+@extends('layouts.kwarcab')
 
 @section('title', 'Profil Kwarcab')
 @section('page-heading', 'Profil')

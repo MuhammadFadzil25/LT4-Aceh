@@ -1,4 +1,4 @@
-@extends('layouts.dashboard')
+@extends('layouts.admin-it')
 
 @section('title', 'Manajemen Peserta & Regu · Admin IT')
 @section('page-heading', 'Manajemen Peserta & Regu')

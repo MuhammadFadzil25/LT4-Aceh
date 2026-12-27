@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#4A2C1D">
+
+    <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
+    <link rel="shortcut icon" href="{{ asset('images/logos/logo-kwarda-aceh.png') }}">
+
+    <title>
+        @hasSection('title')
+            @yield('title') — LT4 Aceh
+        @else
+            Dashboard Kwarda — LT4 Aceh
+        @endif
+    </title>
+
+    <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
+    <link rel="preload" as="style" href="https://fonts.bunny.net/css?family=figtree:400,500,600,700|plus-jakarta-sans:700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700|plus-jakarta-sans:700&display=swap" rel="stylesheet"></noscript>
+
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @stack('styles')
+</head>
+
+<body class="min-h-screen overflow-x-hidden bg-[#FAF8F5] font-[Figtree] antialiased text-[#1E293B]">
+    @include('partials.penanda-role')
+
+    @php
+        $user = auth()->user();
+        $roleLabel = $user?->roleLabel($user?->effectiveRole()) ?? 'Kwarda Aceh';
+        $dashboardActive = request()->routeIs('kwarda.dashboard');
+        $pendaftaranActive = request()->routeIs('kwarda.pendaftaran*');
+        $penilaianJuriActive = request()->routeIs('kwarda.penilaian*');
+        $petugasActive = request()->routeIs('kwarda.petugas*');
+        $publikasiActive = request()->routeIs('kwarda.publikasi*');
+        $profileActive = request()->routeIs('profile.*');
+
+        $navBase = 'group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-semibold transition-all duration-200';
+        $navInactive = 'text-slate-600 hover:bg-[#FAF8F5] hover:text-[#4A2C1D]';
+        $navActive = 'bg-[#F5EFE9] text-[#4A2C1D] font-semibold';
+        $iconBase = 'h-[18px] w-[18px] shrink-0 transition-colors duration-200';
+        $iconInactive = 'text-slate-400 group-hover:text-[#4A2C1D]';
+        $iconActive = 'text-[#4A2C1D]';
+
+        $initials = collect(explode(' ', trim($user?->name ?? 'LT')))
+            ->filter()
+            ->take(2)
+            ->map(fn ($part) => strtoupper(mb_substr($part, 0, 1)))
+            ->implode('');
+    @endphp
+
+    <div id="dashboard-sidebar-overlay" class="fixed inset-0 z-40 hidden bg-slate-950/40 backdrop-blur-[2px] transition-opacity duration-300 lg:hidden" aria-hidden="true"></div>
+
+    <aside id="dashboard-sidebar" class="fixed inset-y-0 left-0 z-50 flex w-72 max-w-[84vw] -translate-x-full flex-col border-r border-black/[0.07] bg-white transition-transform duration-300 ease-in-out lg:translate-x-0">
+        <div class="flex h-[82px] shrink-0 items-center justify-between border-b border-black/[0.06] px-5">
+            <a href="{{ route('kwarda.dashboard') }}" class="flex min-w-0 items-center gap-2.5">
+                <img src="{{ asset('images/logos/logo-kwarda-aceh.webp') }}" alt="Logo Kwarda Aceh" width="35" height="44" decoding="async" class="h-11 w-11 shrink-0 object-contain">
+                <div class="min-w-0">
+                    <h1 class="font-display text-[22px] font-bold leading-none tracking-tight">
+                        <span class="text-[#4A2C1D]">LT4</span><span class="text-[#D97706]">Aceh</span>
+                    </h1>
+                    <p class="ml-0.5 mt-1 truncate text-[10px] font-medium text-slate-500">
+                        Seulawah Scout Camp · Pidie
+                    </p>
+                </div>
+            </a>
+
+            <button type="button" id="dashboard-sidebar-close" class="ml-2 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 lg:hidden" aria-label="Tutup sidebar">
+                <i data-lucide="x" class="h-5 w-5"></i>
+            </button>
+        </div>
+
+        <nav class="flex-1 overflow-y-auto px-4 pb-5 pt-4">
+            <div class="space-y-1">
+                <a href="{{ route('kwarda.dashboard') }}"
+                    @if ($dashboardActive) aria-current="page" @endif
+                    class="{{ $navBase }} {{ $dashboardActive ? $navActive : $navInactive }}">
+                    @if ($dashboardActive)
+                        <span class="absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-[#4A2C1D]"></span>
+                    @endif
+                    <i data-lucide="layout-dashboard" class="{{ $iconBase }} {{ $dashboardActive ? $iconActive : $iconInactive }}"></i>
+                    <span>Dashboard Kwarda</span>
+                </a>
+
+                <a href="{{ route('kwarda.pendaftaran.index') }}"
+                    @if ($pendaftaranActive) aria-current="page" @endif
+                    class="{{ $navBase }} {{ $pendaftaranActive ? $navActive : $navInactive }}">
+                    @if ($pendaftaranActive)
+                        <span class="absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-[#4A2C1D]"></span>
+                    @endif
+                    <i data-lucide="folder-down" class="{{ $iconBase }} {{ $pendaftaranActive ? $iconActive : $iconInactive }}"></i>
+                    <span>Manajemen Pendaftaran</span>
+                </a>
+
+                @if ($user?->hasKwardaPermission('lihat_penilaian_juri'))
+                    <a href="{{ route('kwarda.penilaian.index') }}"
+                        @if ($penilaianJuriActive) aria-current="page" @endif
+                        class="{{ $navBase }} {{ $penilaianJuriActive ? $navActive : $navInactive }}">
+                        @if ($penilaianJuriActive)
+                            <span class="absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-[#4A2C1D]"></span>
+                        @endif
+                        <i data-lucide="award" class="{{ $iconBase }} {{ $penilaianJuriActive ? $iconActive : $iconInactive }}"></i>
+                        <span>Penilaian Dewan Juri</span>
+                    </a>
+                @endif
+
+                <a href="{{ route('kwarda.petugas.index') }}"
+                    @if ($petugasActive) aria-current="page" @endif
+                    class="{{ $navBase }} {{ $petugasActive ? $navActive : $navInactive }}">
+                    @if ($petugasActive)
+                        <span class="absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-[#4A2C1D]"></span>
+                    @endif
+                    <i data-lucide="shield-check" class="{{ $iconBase }} {{ $petugasActive ? $iconActive : $iconInactive }}"></i>
+                    <span>Kwarda &amp; Panitia</span>
+                </a>
+
+                <a href="{{ route('kwarda.publikasi.index') }}"
+                    @if ($publikasiActive) aria-current="page" @endif
+                    class="{{ $navBase }} {{ $publikasiActive ? $navActive : $navInactive }}">
+                    @if ($publikasiActive)
+                        <span class="absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-[#4A2C1D]"></span>
+                    @endif
+                    <i data-lucide="newspaper" class="{{ $iconBase }} {{ $publikasiActive ? $iconActive : $iconInactive }}"></i>
+                    <span>Berita &amp; Publikasi</span>
+                </a>
+
+                <a href="{{ route('profile.edit') }}"
+                    @if ($profileActive) aria-current="page" @endif
+                    class="{{ $navBase }} {{ $profileActive ? $navActive : $navInactive }}">
+                    @if ($profileActive)
+                        <span class="absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-[#4A2C1D]"></span>
+                    @endif
+                    <i data-lucide="user-round" class="{{ $iconBase }} {{ $profileActive ? $iconActive : $iconInactive }}"></i>
+                    <span>Profil</span>
+                </a>
+            </div>
+
+            <div class="mt-3 border-t border-black/[0.06] pt-3">
+                <form action="{{ route('logout') }}" method="POST">
+                    @csrf
+                    <button type="submit" class="group flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-semibold text-[#B51F20] transition-all duration-200 hover:bg-red-50 hover:text-[#8F1718]">
+                        <i data-lucide="log-out" class="h-[18px] w-[18px] shrink-0 text-[#B51F20] transition-colors group-hover:text-[#8F1718]"></i>
+                        <span>Keluar</span>
+                    </button>
+                </form>
+            </div>
+        </nav>
+    </aside>
+
+    <div class="min-h-screen min-w-0 overflow-x-hidden lg:pl-72">
+        <header class="sticky top-0 z-30 border-b border-black/[0.06] bg-white/95 backdrop-blur-xl">
+            <div class="flex h-[64px] items-center justify-between gap-3 px-3.5 sm:h-[76px] sm:gap-4 sm:px-6 lg:px-8">
+                <div class="flex min-w-0 items-center gap-2.5 sm:gap-3">
+                    <button
+                        type="button"
+                        id="dashboard-sidebar-toggle"
+                        aria-label="Buka navigasi"
+                        aria-expanded="false"
+                        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-black/10 bg-white text-gray-700 transition hover:bg-gray-50 lg:hidden"
+                    >
+                        <i data-lucide="menu" class="h-5 w-5"></i>
+                    </button>
+
+                    <div class="min-w-0">
+                        <p class="truncate text-[11px] font-medium text-[#7A523B] sm:text-xs">
+                            LT4 Aceh · {{ $roleLabel }}
+                        </p>
+                        <h1 class="truncate font-display text-sm font-bold tracking-tight text-[#2E1A0F] sm:text-base lg:text-lg">
+                            @yield('page-heading', 'Dashboard')
+                        </h1>
+                    </div>
+                </div>
+
+                <a href="{{ route('profile.edit') }}" class="flex shrink-0 items-center gap-3 rounded-2xl border border-black/[0.06] bg-[#FAF8F5] px-3 py-1.5 transition hover:border-[#D97706]/40 hover:bg-white">
+                    <div class="hidden text-right sm:block">
+                        <p class="max-w-[210px] truncate text-xs font-semibold text-gray-900">
+                            {{ $user?->name ?? 'Pengurus Kwarda' }}
+                        </p>
+                        <p class="max-w-[210px] truncate text-[11px] font-medium text-slate-500">
+                            {{ $user?->position ?: $roleLabel }}
+                        </p>
+                    </div>
+
+                    <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-[#4A2C1D] text-xs font-bold text-[#FCD34D]">
+                        {{ $initials }}
+                    </div>
+                </a>
+            </div>
+        </header>
+
+        @if ($errors->any())
+            <div class="px-4 pt-4 sm:px-6 lg:px-8">
+                <div role="alert" class="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-semibold text-red-700">
+                    <div class="mb-1.5 flex items-center gap-2 font-extrabold">
+                        <i data-lucide="alert-circle" class="h-4 w-4"></i>
+                        <span>Ada data yang perlu diperiksa:</span>
+                    </div>
+                    <ul class="list-inside list-disc space-y-0.5">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            </div>
+        @endif
+
+        <main class="min-h-[calc(100vh-150px)] px-3.5 py-4 sm:px-6 sm:py-6 lg:px-8">
+            @yield('content')
+        </main>
+
+        <footer class="border-t border-black/[0.06] bg-white/70">
+            <div class="flex flex-col items-center justify-between gap-2 px-4 py-5 text-center sm:flex-row sm:px-6 sm:text-left lg:px-8">
+                <p class="text-xs font-semibold text-gray-600">
+                    © {{ date('Y') }} LT4 Aceh · Kwartir Daerah Gerakan Pramuka Aceh
+                </p>
+                <div class="flex items-center gap-2 text-[11px] font-semibold text-gray-500">
+                    <span class="h-2 w-2 rounded-full bg-emerald-600"></span>
+                    <span>{{ $roleLabel }}</span>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const sidebar = document.getElementById('dashboard-sidebar');
+            const overlay = document.getElementById('dashboard-sidebar-overlay');
+            const toggle = document.getElementById('dashboard-sidebar-toggle');
+            const close = document.getElementById('dashboard-sidebar-close');
+
+            function openSidebar() {
+                sidebar?.classList.remove('-translate-x-full');
+                overlay?.classList.remove('hidden');
+                toggle?.setAttribute('aria-expanded', 'true');
+                document.body.classList.add('overflow-hidden');
+            }
+
+            function closeSidebar() {
+                sidebar?.classList.add('-translate-x-full');
+                overlay?.classList.add('hidden');
+                toggle?.setAttribute('aria-expanded', 'false');
+                document.body.classList.remove('overflow-hidden');
+            }
+
+            toggle?.addEventListener('click', function () {
+                const isOpen = !sidebar?.classList.contains('-translate-x-full');
+                isOpen ? closeSidebar() : openSidebar();
+            });
+
+            close?.addEventListener('click', closeSidebar);
+            overlay?.addEventListener('click', closeSidebar);
+
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape') closeSidebar();
+            });
+
+            window.addEventListener('resize', function () {
+                if (window.innerWidth >= 1024) closeSidebar();
+            });
+        });
+    </script>
+
+    @stack('scripts')
+
+    @if (session('success') || session('status') || session('error') || $errors->any())
+        <script id="lt4-flash-data" type="application/json">@json([
+            'success' => session('success') ?: session('status'),
+            'error' => session('error') ?: ($errors->any() ? $errors->first() : null),
+        ])</script>
+    @endif
+</body>
+</html>

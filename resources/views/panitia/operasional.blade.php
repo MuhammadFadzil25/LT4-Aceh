@@ -1,4 +1,4 @@
-@extends('layouts.dashboard')
+@extends('layouts.panitia')
 
 @section('title', 'Operasional Hari-H · Kwarda')
 @section('page-heading', 'Operasional Hari-H (4–7 April)')

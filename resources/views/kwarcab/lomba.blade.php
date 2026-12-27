@@ -1,7 +1,7 @@
-@extends('layouts.dashboard')
+@extends('layouts.kwarcab')
 
-@section('title', 'Lomba & Capaian · ' . $kwarcabTitle)
-@section('page-heading', 'Lomba & Capaian')
+@section('title', 'Informasi Perlombaan · ' . $kwarcabTitle)
+@section('page-heading', 'Informasi Perlombaan')
 
 @section('content')
 @php
@@ -35,80 +35,14 @@
             <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
                 <div class="min-w-0">
                     <h2 class="font-display text-xl font-bold leading-tight tracking-tight text-white sm:text-[1.95rem]">
-                        Daftar Lomba Diikuti &amp; Capaian
+                        Informasi Perlombaan dan Juknis Lomba
                     </h2>
                     <p class="mt-1.5 text-sm font-medium text-amber-100/90">
                         {{ $kwarcabTitle }} · {{ $competitions->count() }} mata lomba resmi LT-IV Aceh diikuti otomatis oleh Regu Putra &amp; Putri.
                     </p>
                 </div>
-
-                <a href="{{ route('kwarcab.dashboard') }}" class="inline-flex h-10 w-full shrink-0 items-center justify-center rounded-xl border border-white/25 bg-[#2B170D]/80 px-4 text-xs font-bold text-amber-50 transition hover:bg-white/15 sm:w-auto">
-                    Dashboard
-                </a>
-            </div>
-
-            <div class="mt-4 border-t border-white/15 pt-4">
-                <p class="mb-2 text-xs font-bold text-[#FCD34D]">Pilih Capaian Regu:</p>
-                <div class="grid grid-cols-2 gap-2.5 sm:gap-3">
-                    <button
-                        type="button"
-                        @click="resultTab = 'putra'"
-                        class="flex cursor-pointer flex-col items-start justify-between gap-2 rounded-2xl border-2 px-3.5 py-3 text-left transition sm:flex-row sm:items-center sm:px-5 sm:py-3.5"
-                        :class="resultTab === 'putra'
-                            ? 'border-[#FDE68A] bg-[#F59E0B] text-[#24130A] shadow-md'
-                            : 'border-white/25 bg-[#2B170D]/90 text-amber-50 hover:border-[#FCD34D]/60 hover:bg-[#3F2315]'"
-                    >
-                        <div class="min-w-0">
-                            <p class="text-sm font-semibold sm:text-base" :class="resultTab === 'putra' ? 'text-[#24130A]' : 'text-white'">Regu Putra</p>
-                            <p class="mt-0.5 text-[11px] font-medium sm:text-xs" :class="resultTab === 'putra' ? 'text-[#24130A]/80' : 'text-amber-200/85'">{{ count($putraResults['results']) }} hasil terbuka</p>
-                        </div>
-                    </button>
-
-                    <button
-                        type="button"
-                        @click="resultTab = 'putri'"
-                        class="flex cursor-pointer flex-col items-start justify-between gap-2 rounded-2xl border-2 px-3.5 py-3 text-left transition sm:flex-row sm:items-center sm:px-5 sm:py-3.5"
-                        :class="resultTab === 'putri'
-                            ? 'border-[#F59E0B] bg-white text-[#4A2C1D] shadow-md'
-                            : 'border-white/25 bg-[#2B170D]/90 text-amber-50 hover:border-[#FCD34D]/60 hover:bg-[#3F2315]'"
-                    >
-                        <div class="min-w-0">
-                            <p class="text-sm font-semibold sm:text-base" :class="resultTab === 'putri' ? 'text-[#4A2C1D]' : 'text-white'">Regu Putri</p>
-                            <p class="mt-0.5 text-[11px] font-medium sm:text-xs" :class="resultTab === 'putri' ? 'text-slate-600' : 'text-amber-200/85'">{{ count($putriResults['results']) }} hasil terbuka</p>
-                        </div>
-                    </button>
-                </div>
             </div>
         </div>
-    </section>
-
-    {{-- CAPAIAN REGU PUTRA & PUTRI --}}
-    <section class="overflow-hidden rounded-[22px] border border-black/[0.08] bg-white shadow-xs sm:rounded-[24px]">
-        <div class="h-1 w-full transition-colors duration-200" :class="resultTab === 'putra' ? 'bg-[#D97706]' : 'bg-[#B51F20]'"></div>
-        <div class="flex flex-col justify-between gap-3 border-b px-4 py-3.5 sm:flex-row sm:items-center sm:px-6" :class="resultTab === 'putra' ? 'border-[#E7DDD1] bg-[#FAF6F0]' : 'border-[#F3D8D8] bg-[#FDF5F5]'">
-            <h3 class="font-display text-base font-bold" :class="resultTab === 'putra' ? 'text-[#4A2C1D]' : 'text-[#7F1D1D]'" x-text="resultTab === 'putra' ? 'Capaian Regu Putra' : 'Capaian Regu Putri'"></h3>
-        </div>
-
-        @foreach (['putra' => $putraResults, 'putri' => $putriResults] as $gKey => $resBlock)
-            <div x-show="resultTab === '{{ $gKey }}'" @if ($gKey === 'putri') x-cloak @endif class="p-4 sm:p-6">
-                <div class="mb-3 flex items-center justify-between">
-                    <p class="text-xs font-semibold text-[#4A2C1D]">Hasil Lomba Selesai ({{ count($resBlock['results']) }})</p>
-                    <span class="text-[11px] font-semibold text-[#15803D]">Hadir Pos: {{ $resBlock['checkins_count'] }}</span>
-                </div>
-                <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                    @forelse ($resBlock['results'] as $res)
-                        <div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-[#FAF8F5] px-4 py-3 text-xs">
-                            <span class="min-w-0 truncate font-semibold text-slate-900">{{ $res['code'] }} · {{ $res['name'] }}</span>
-                            <span class="shrink-0 font-bold tabular-nums text-[#4A2C1D]">
-                                {{ $res['is_disqualified'] ? 'DQ' : ($res['rank'] ? 'Juara #' . $res['rank'] . ' (' . number_format($res['score'], 2) . ')' : number_format($res['score'], 2)) }}
-                            </span>
-                        </div>
-                    @empty
-                        <p class="col-span-full rounded-xl border border-dashed border-slate-300 p-6 text-center text-xs font-medium text-slate-500">Belum ada hasil akhir mata lomba yang terbuka.</p>
-                    @endforelse
-                </div>
-            </div>
-        @endforeach
     </section>
 
     {{-- DAFTAR MATA LOMBA & RUBRIK PENILAIAN --}}

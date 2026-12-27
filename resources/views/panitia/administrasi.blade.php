@@ -1,4 +1,4 @@
-@extends('layouts.dashboard')
+@extends('layouts.panitia')
 
 @section('title', 'Administrasi Pendaftaran · Panitia')
 @section('page-heading', 'Administrasi Pendaftaran')

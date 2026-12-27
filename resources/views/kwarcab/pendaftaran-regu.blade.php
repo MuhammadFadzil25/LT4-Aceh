@@ -1,4 +1,4 @@
-@extends('layouts.dashboard')
+@extends('layouts.kwarcab')
 
 @section('title', 'Regu ' . $genderLabel . ' · ' . $kwarcabTitle)
 @section('page-heading', 'Regu ' . $genderLabel . ' ' . $kwarcabTitle)

@@ -1,4 +1,4 @@
-@extends('layouts.dashboard')
+@extends('layouts.juri')
 
 @section('title', 'Data Regu · Dewan Juri')
 @section('page-heading', 'Data Regu')

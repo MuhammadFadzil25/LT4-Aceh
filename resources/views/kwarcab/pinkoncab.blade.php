@@ -1,4 +1,4 @@
-@extends('layouts.dashboard')
+@extends('layouts.kwarcab')
 
 @section('title', 'Data Pinkoncab · ' . $kwarcabTitle)
 @section('page-heading', 'Data Pinkoncab')

@@ -1,4 +1,4 @@
-@extends('layouts.dashboard')
+@extends('layouts.kwarda')
 
 @section('title', 'Berita & Publikasi · Kwarda')
 @section('page-heading', 'Berita & Publikasi LT-IV')

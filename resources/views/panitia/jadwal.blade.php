@@ -1,4 +1,4 @@
-@extends('layouts.dashboard')
+@extends('layouts.panitia')
 
 @section('title', 'Manajemen Jadwal · Kwarda')
 @section('page-heading', 'Manajemen Jadwal')

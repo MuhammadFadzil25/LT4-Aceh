@@ -1,4 +1,4 @@
-@extends('layouts.dashboard')
+@extends('layouts.admin-it')
 
 @section('title', 'Manajemen Lomba & PIC · Admin IT')
 @section('page-heading', 'Manajemen Lomba, PIC & Dewan Juri')

@@ -1,4 +1,4 @@
-@extends('layouts.dashboard')
+@extends('layouts.admin-it')
 
 @section('title', 'Profil Admin IT')
 @section('page-heading', 'Profil')

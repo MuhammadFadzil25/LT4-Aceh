@@ -1,4 +1,4 @@
-@extends('layouts.dashboard')
+@extends('layouts.juri')
 
 @section('title', $competition ? $competition->name . ' · Dewan Juri' : 'Input Nilai · Dewan Juri')
 @section('page-heading', $competition ? $competition->name : 'Input Nilai')

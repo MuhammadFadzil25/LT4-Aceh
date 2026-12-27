@@ -1,4 +1,4 @@
-@extends('layouts.dashboard')
+@extends('layouts.panitia')
 
 @section('title', 'Manajemen Dewan Juri · Kwarda')
 @section('page-heading', 'Manajemen Dewan Juri')

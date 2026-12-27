@@ -1,4 +1,4 @@
-@extends('layouts.dashboard')
+@extends('layouts.admin-it')
 
 @section('title', 'Log Aktivitas Semua Role · Admin IT')
 @section('page-heading', 'Log Aktivitas Semua Role')

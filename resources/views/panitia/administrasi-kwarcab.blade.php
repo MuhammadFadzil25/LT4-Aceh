@@ -1,4 +1,4 @@
-@extends('layouts.dashboard')
+@extends('layouts.panitia')
 
 @section('title', 'Kelola Administrasi ' . $kwarcabTitle . ' · Kwarda')
 @section('page-heading', 'Administrasi ' . $kwarcabTitle)
