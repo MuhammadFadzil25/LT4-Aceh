@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Participant extends Model
 {
     use SoftDeletes;
+
     protected $fillable = [
         'team_id',
         'slot_number',
@@ -27,6 +28,7 @@ class Participant extends Model
         'photo_path',
         'kta_number',
         'sku_level',
+        'health_notes',
         'stage1_status',
         'stage2_status',
         'replaced_from_id',

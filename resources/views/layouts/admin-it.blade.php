@@ -37,6 +37,7 @@
         $adminAkunActive = request()->routeIs('admin.akun.*');
         $adminPesertaActive = request()->routeIs('admin.peserta.*', 'admin.regu.*');
         $adminPendaftaranActive = request()->routeIs('admin.pendaftaran.*', 'admin.dokumen.*');
+        $adminAdministrasiActive = request()->routeIs('panitia.administrasi*');
         $adminLombaActive = request()->routeIs('admin.lomba.*');
         $adminJadwalActive = request()->routeIs('admin.jadwal.*');
         $adminNilaiActive = request()->routeIs('admin.nilai.*');
@@ -133,6 +134,16 @@
                     @endif
                     <i data-lucide="folder-down" class="{{ $iconBase }} {{ $adminPendaftaranActive ? $iconActive : $iconInactive }}"></i>
                     <span>Manajemen Pendaftaran</span>
+                </a>
+
+                <a href="{{ route('panitia.administrasi') }}"
+                    @if ($adminAdministrasiActive) aria-current="page" @endif
+                    class="{{ $navBase }} {{ $adminAdministrasiActive ? $navActive : $navInactive }}">
+                    @if ($adminAdministrasiActive)
+                        <span class="absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-[#4A2C1D]"></span>
+                    @endif
+                    <i data-lucide="file-check-2" class="{{ $iconBase }} {{ $adminAdministrasiActive ? $iconActive : $iconInactive }}"></i>
+                    <span>Administrasi</span>
                 </a>
 
                 <a href="{{ route('admin.lomba.index') }}"

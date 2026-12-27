@@ -49,7 +49,7 @@ class CetakDokumenService
      */
     public function dataBukti(Team $team): array
     {
-        $team->load(['event', 'kwarcab', 'advisor.documents', 'participants.documents', 'kitHandedBy']);
+        $team->load(['event', 'kwarcab', 'advisor.documents', 'participants.documents']);
         $cleanName = $this->identitasKontingenService->cleanRegionName($team->kwarcab?->name);
 
         return [
@@ -60,52 +60,6 @@ class CetakDokumenService
             'participants' => $team->participants->where('stage1_status', '!=', 'diganti_cadangan')->values(),
             'qrGrid' => $this->makeQrGrid('BUKTI|'.$team->id.'|'.$team->code.'|'.($team->order_number ?? '0')),
             'verificationCode' => strtoupper(substr(hash('sha1', 'LT4-BUKTI-'.$team->id.'-'.$team->code), 0, 10)),
-        ];
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    public function dataIdCard(Team $team): array
-    {
-        $team->load(['event', 'kwarcab', 'advisor', 'participants']);
-        $cleanName = $this->identitasKontingenService->cleanRegionName($team->kwarcab?->name);
-        $cards = collect();
-
-        if ($team->advisor) {
-            $cards->push([
-                'name' => $team->advisor->full_name,
-                'role' => 'PEMBINA PENDAMPING',
-                'number' => $team->advisor->nta_number ?: ($team->code.'-BP'),
-                'photo' => $this->identitasKontingenService->advisorPhotoUrl($team->advisor, $team->gender),
-                'sub' => $team->advisor->qualification.' · '.($team->school_name ?: $cleanName),
-                'badge_cls' => 'bg-amber-500 text-[#2A160C]',
-                'qr' => $this->makeQrGrid('BP|'.$team->advisor->id.'|'.$team->code),
-            ]);
-        }
-
-        foreach ($team->participants->where('stage1_status', '!=', 'diganti_cadangan') as $p) {
-            $roleTitle = $p->is_pinru
-                ? 'PIMPINAN REGU (PINRU)'
-                : ($p->slot_type === 'cadangan' ? 'PESERTA CADANGAN '.max(1, $p->slot_number - 6) : 'PESERTA INTI '.$p->slot_number);
-
-            $cards->push([
-                'name' => $p->full_name,
-                'role' => $roleTitle,
-                'number' => $p->participant_number ?: ($team->code.'-'.str_pad((string) $p->slot_number, 2, '0', STR_PAD_LEFT)),
-                'photo' => $this->identitasKontingenService->participantPhotoUrl($p),
-                'sub' => $team->name.' · '.($team->school_name ?: $cleanName),
-                'badge_cls' => $p->is_pinru ? 'bg-[#F59E0B] text-[#2A160C]' : 'bg-[#4A2C1D] text-[#FCD34D]',
-                'qr' => $this->makeQrGrid('PESERTA|'.$p->id.'|'.($p->participant_number ?? $p->slot_label)),
-            ]);
-        }
-
-        return [
-            'team' => $team,
-            'event' => $team->event,
-            'kwarcabTitle' => 'Kwarcab '.$cleanName,
-            'cleanName' => $cleanName,
-            'cards' => $cards,
         ];
     }
 

@@ -39,10 +39,26 @@ class ManajemenJadwalPanitiaController extends Controller
             ->get();
 
         $scheduleDays = $this->jadwalLombaService->susunAgendaKwarda($event, $competitions, $generalSchedules);
+        $unscheduledCompetitions = $competitions
+            ->filter(fn (Competition $c) => $c->day_number === null || $c->start_at === null || $c->end_at === null)
+            ->map(fn (Competition $c) => [
+                'id' => $c->id,
+                'code' => $c->code,
+                'name' => $c->name,
+                'day_number' => $c->day_number ?? 1,
+                'location_post' => $c->location_post ?: '',
+                'start_time' => $c->start_at?->copy()->timezone('Asia/Jakarta')->format('H:i') ?? '08:00',
+                'end_time' => $c->end_at?->copy()->timezone('Asia/Jakarta')->format('H:i') ?? '10:00',
+                'scoring_window_minutes' => $c->scoring_window_minutes ?? 45,
+                'pic_name' => $c->pic_name,
+            ])
+            ->values()
+            ->all();
 
         return view('panitia.jadwal', [
             'activeEvent' => $event,
             'scheduleDays' => $scheduleDays,
+            'unscheduledCompetitions' => $unscheduledCompetitions,
             'generalCategories' => EventSchedule::CATEGORIES,
             'initialDay' => max(0, min(4, (int) $request->query('hari', 0))),
             'editGeneralId' => $request->query('edit_umum') ? (int) $request->query('edit_umum') : null,
@@ -51,7 +67,6 @@ class ManajemenJadwalPanitiaController extends Controller
                 'general_count' => $generalSchedules->count(),
                 'competitions_count' => $competitions->count(),
                 'completed_count' => $competitions->where('status', 'selesai')->count(),
-                'window_range' => '30–60 Menit',
             ],
         ]);
     }
@@ -64,9 +79,10 @@ class ManajemenJadwalPanitiaController extends Controller
             'day_number' => ['required', 'integer', 'min:1', 'max:4'],
             'start_time' => ['required', 'date_format:H:i'],
             'end_time' => ['required', 'date_format:H:i', 'after:start_time'],
-            'scoring_window_minutes' => ['required', 'integer', 'min:15', 'max:180'],
+            'scoring_window_minutes' => ['nullable', 'integer', 'min:15', 'max:180'],
             'location_post' => ['required', 'string', 'max:120'],
         ]);
+        $validated['scoring_window_minutes'] = (int) (($validated['scoring_window_minutes'] ?? null) ?: ($competition->scoring_window_minutes ?? 45));
 
         $this->jadwalLombaService->perbaruiJadwalLomba($this->activeEvent(), $competition, $validated, Auth::user());
 

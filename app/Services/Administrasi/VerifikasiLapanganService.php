@@ -201,30 +201,4 @@ class VerifikasiLapanganService
 
         return $docs->count();
     }
-
-    /**
-     * @param  array{kit_receiver_name: string, simp_number?: string|null, kit_items: array<int, string>}  $validated
-     */
-    public function simpanSerahTerimaKit(Team $team, array $validated, User $actor): string
-    {
-        $team->update([
-            'simp_number' => trim((string) ($validated['simp_number'] ?? '')) ?: $team->simp_number,
-            'kit_received_at' => now(),
-            'kit_handed_by' => $actor->id,
-            'kit_receiver_name' => $validated['kit_receiver_name'],
-            'kit_items' => array_values($validated['kit_items']),
-        ]);
-
-        $displayName = $this->identitasKontingenService->teamDisplayName($team->load('kwarcab'));
-        $this->logAktivitasService->catatLog(
-            'serah_terima_kit',
-            $actor->name.' menyerahkan Kit Peserta & SIM-P/SIM-T untuk '.$displayName.' kepada '.$validated['kit_receiver_name'].'.',
-            'berhasil',
-            Team::class,
-            $team->id,
-            actor: $actor
-        );
-
-        return $displayName;
-    }
 }

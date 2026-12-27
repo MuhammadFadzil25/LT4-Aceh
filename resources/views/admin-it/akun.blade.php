@@ -193,7 +193,7 @@
                     <tr>
                         <th class="px-6 py-3.5">Dewan Juri &amp; Email</th>
                         <th class="px-4 py-3.5">NTA &amp; Kontak</th>
-                        <th class="px-4 py-3.5">Cabang Lomba (1 Lomba)</th>
+                        <th class="px-4 py-3.5">Cabang Lomba</th>
                         <th class="px-4 py-3.5">Status</th>
                         <th class="px-6 py-3.5 text-right">Aksi Admin IT</th>
                     </tr>

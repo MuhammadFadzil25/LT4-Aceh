@@ -24,7 +24,7 @@ class ManajemenLombaPanitiaController extends Controller
         return Event::where('is_active', true)->first() ?? Event::firstOrFail();
     }
 
-    public function index()
+    public function index(Request $request)
     {
         $event = $this->activeEvent();
         $competitions = $this->manajemenLombaService->mappedCompetitions($event);
@@ -42,6 +42,7 @@ class ManajemenLombaPanitiaController extends Controller
             'competitions' => $competitions,
             'stats' => $stats,
             'judges' => $this->papanSkorService->daftarJuri(),
+            'openLombaId' => $request->query('open_lomba') ? (int) $request->query('open_lomba') : null,
         ]);
     }
 
@@ -90,7 +91,8 @@ class ManajemenLombaPanitiaController extends Controller
 
         $this->manajemenLombaService->perbaruiLomba($this->activeEvent(), $competition, $validated, Auth::user());
 
-        return redirect()->route('panitia.lomba.index')->with('success', 'Perubahan lomba '.$competition->name.' tersimpan.');
+        return redirect()->route('panitia.lomba.index', ['open_lomba' => $competition->id])
+            ->with('success', 'Perubahan lomba '.$competition->name.' tersimpan.');
     }
 
     public function hapus(Competition $competition)
@@ -116,7 +118,30 @@ class ManajemenLombaPanitiaController extends Controller
 
         $criterion = $this->manajemenLombaService->simpanRubrik($competition, $validated, Auth::user());
 
-        return redirect()->route('panitia.lomba.index')->with('success', 'Indikator rubrik "'.$criterion->name.'" ditambahkan.');
+        return redirect()->route('panitia.lomba.index', ['open_lomba' => $competition->id])
+            ->with('success', 'Indikator rubrik "'.$criterion->name.'" ditambahkan.');
+    }
+
+    public function perbaruiRubrik(Request $request, Competition $competition, RubricCriterion $criterion)
+    {
+        $this->pastikanHakAksesKwarda('kelola_lomba');
+
+        if ($criterion->competition_id !== $competition->id) {
+            abort(404);
+        }
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:150'],
+            'description' => ['nullable', 'string', 'max:255'],
+            'min_score' => ['required', 'numeric', 'min:0', 'max:100'],
+            'max_score' => ['required', 'numeric', 'gt:min_score', 'max:100'],
+            'weight_percent' => ['required', 'integer', 'min:1', 'max:100'],
+        ]);
+
+        $this->manajemenLombaService->perbaruiRubrik($competition, $criterion, $validated, Auth::user());
+
+        return redirect()->route('panitia.lomba.index', ['open_lomba' => $competition->id])
+            ->with('success', 'Indikator "'.$validated['name'].'" diperbarui.');
     }
 
     public function hapusRubrik(Competition $competition, RubricCriterion $criterion)
@@ -129,27 +154,34 @@ class ManajemenLombaPanitiaController extends Controller
 
         $name = $this->manajemenLombaService->hapusRubrik($competition, $criterion, Auth::user());
 
-        return redirect()->route('panitia.lomba.index')->with('success', 'Indikator "'.$name.'" dihapus.');
+        return redirect()->route('panitia.lomba.index', ['open_lomba' => $competition->id])
+            ->with('success', 'Indikator "'.$name.'" dihapus.');
     }
 
     public function sinkronJuri(Request $request, Competition $competition)
     {
         $this->pastikanHakAksesKwarda('kelola_juri', 'kelola_lomba');
 
+        $filteredIds = array_values(array_filter(
+            (array) $request->input('judge_user_ids', []),
+            fn ($v) => $v !== null && $v !== ''
+        ));
+        $request->merge(['judge_user_ids' => $filteredIds]);
+
         $validated = $request->validate([
-            'judge_user_ids' => ['required', 'array', 'min:3', 'max:5'],
+            'judge_user_ids' => ['nullable', 'array', 'max:5'],
             'judge_user_ids.*' => ['required', 'integer', 'distinct', Rule::exists('users', 'id')->where('role', 'juri')],
         ], [
-            'judge_user_ids.min' => 'Pilih minimal 3 dewan juri.',
             'judge_user_ids.max' => 'Maksimal 5 dewan juri per mata lomba.',
             'judge_user_ids.*.distinct' => 'Setiap kursi juri harus diisi oleh orang yang berbeda.',
         ]);
 
-        $result = $this->manajemenLombaService->sinkronJuri($competition, $validated['judge_user_ids'], Auth::user());
+        $result = $this->manajemenLombaService->sinkronJuri($competition, $validated['judge_user_ids'] ?? [], Auth::user());
         if (! $result['ok']) {
             return back()->with('error', $result['error']);
         }
 
-        return back()->with('success', 'Penugasan '.$result['count'].' Dewan Juri pada '.$competition->code.' berhasil diperbarui.');
+        return redirect()->route('panitia.lomba.index', ['open_lomba' => $competition->id])
+            ->with('success', 'Penugasan '.$result['count'].' Dewan Juri pada '.$competition->code.' berhasil diperbarui.');
     }
 }

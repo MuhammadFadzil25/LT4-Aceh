@@ -24,7 +24,7 @@ class LombaAdminController extends Controller
         return Event::where('is_active', true)->first() ?? Event::firstOrFail();
     }
 
-    public function index()
+    public function index(Request $request)
     {
         $event = $this->activeEvent();
 
@@ -32,6 +32,7 @@ class LombaAdminController extends Controller
             'activeEvent' => $event,
             'competitions' => $this->manajemenLombaService->mappedCompetitions($event),
             'judges' => $this->papanSkorService->daftarJuri(),
+            'openLombaId' => $request->query('open_lomba') ? (int) $request->query('open_lomba') : null,
         ]);
     }
 
@@ -76,9 +77,12 @@ class LombaAdminController extends Controller
 
         $this->manajemenLombaService->perbaruiLomba($this->activeEvent(), $competition, $validated, Auth::user(), 'admin_ubah_lomba', Auth::user()->name);
 
-        $targetRoute = $request->input('redirect_to') === 'jadwal' ? 'admin.jadwal.index' : 'admin.lomba.index';
+        if ($request->input('redirect_to') === 'jadwal') {
+            return redirect()->route('admin.jadwal.index')->with('success', 'Perubahan jadwal lomba '.$competition->code.' tersimpan.');
+        }
 
-        return redirect()->route($targetRoute)->with('success', 'Perubahan lomba '.$competition->code.' tersimpan.');
+        return redirect()->route('admin.lomba.index', ['open_lomba' => $competition->id])
+            ->with('success', 'Perubahan lomba '.$competition->code.' tersimpan.');
     }
 
     public function hapusLomba(Competition $competition)
@@ -100,7 +104,28 @@ class LombaAdminController extends Controller
 
         $criterion = $this->manajemenLombaService->simpanRubrik($competition, $validated, Auth::user(), 'admin_tambah_rubrik', Auth::user()->name);
 
-        return redirect()->route('admin.lomba.index')->with('success', 'Indikator "'.$criterion->name.'" ditambahkan.');
+        return redirect()->route('admin.lomba.index', ['open_lomba' => $competition->id])
+            ->with('success', 'Indikator "'.$criterion->name.'" ditambahkan.');
+    }
+
+    public function perbaruiRubrik(Request $request, Competition $competition, RubricCriterion $criterion)
+    {
+        if ($criterion->competition_id !== $competition->id) {
+            abort(404);
+        }
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:150'],
+            'description' => ['nullable', 'string', 'max:255'],
+            'min_score' => ['required', 'numeric', 'min:0', 'max:100'],
+            'max_score' => ['required', 'numeric', 'gt:min_score', 'max:100'],
+            'weight_percent' => ['required', 'integer', 'min:1', 'max:100'],
+        ]);
+
+        $this->manajemenLombaService->perbaruiRubrik($competition, $criterion, $validated, Auth::user(), 'admin_ubah_rubrik', Auth::user()->name);
+
+        return redirect()->route('admin.lomba.index', ['open_lomba' => $competition->id])
+            ->with('success', 'Indikator "'.$validated['name'].'" diperbarui.');
     }
 
     public function hapusRubrik(Competition $competition, RubricCriterion $criterion)
@@ -111,21 +136,32 @@ class LombaAdminController extends Controller
 
         $name = $this->manajemenLombaService->hapusRubrik($competition, $criterion, Auth::user(), 'admin_hapus_rubrik', Auth::user()->name);
 
-        return redirect()->route('admin.lomba.index')->with('success', 'Indikator "'.$name.'" dihapus.');
+        return redirect()->route('admin.lomba.index', ['open_lomba' => $competition->id])
+            ->with('success', 'Indikator "'.$name.'" dihapus.');
     }
 
     public function sinkronJuri(Request $request, Competition $competition)
     {
+        $filteredIds = array_values(array_filter(
+            (array) $request->input('judge_user_ids', []),
+            fn ($v) => $v !== null && $v !== ''
+        ));
+        $request->merge(['judge_user_ids' => $filteredIds]);
+
         $validated = $request->validate([
-            'judge_user_ids' => ['required', 'array', 'min:3', 'max:5'],
+            'judge_user_ids' => ['nullable', 'array', 'max:5'],
             'judge_user_ids.*' => ['required', 'integer', 'distinct', Rule::exists('users', 'id')->where('role', 'juri')],
+        ], [
+            'judge_user_ids.max' => 'Maksimal 5 dewan juri per mata lomba.',
+            'judge_user_ids.*.distinct' => 'Setiap kursi juri harus diisi oleh orang yang berbeda.',
         ]);
 
-        $result = $this->manajemenLombaService->sinkronJuri($competition, $validated['judge_user_ids'], Auth::user(), 'admin_atur_juri', Auth::user()->name);
+        $result = $this->manajemenLombaService->sinkronJuri($competition, $validated['judge_user_ids'] ?? [], Auth::user(), 'admin_atur_juri', Auth::user()->name);
         if (! $result['ok']) {
             return back()->with('error', $result['error']);
         }
 
-        return redirect()->route('admin.lomba.index')->with('success', 'Susunan dewan juri '.$competition->code.' diperbarui.');
+        return redirect()->route('admin.lomba.index', ['open_lomba' => $competition->id])
+            ->with('success', 'Susunan dewan juri '.$competition->code.' diperbarui ('.$result['count'].' juri).');
     }
 }

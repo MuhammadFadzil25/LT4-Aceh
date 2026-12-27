@@ -44,15 +44,6 @@ class SyaratBerkasService
         'surat_izin_ortu' => 'Surat Izin Orang Tua / Wali',
     ];
 
-    public const KIT_ITEMS = [
-        'id_card' => 'ID Card Kontingen',
-        'scarf' => 'Scarf / Hasduk LT-IV',
-        'kaos' => 'Kaos Resmi LT-IV Aceh',
-        'handbook' => 'Buku Panduan & Jadwal',
-        'tanda_peserta' => 'Tanda Peserta & Nomor Dada',
-        'simp_simt' => 'Lembar SIM-P & SIM-T',
-    ];
-
     public function ensureDocumentsForKwarcab(Kwarcab $kwarcab): void
     {
         foreach (self::KONTINGEN_DOCS as $docType => $docLabel) {

@@ -36,7 +36,6 @@
         $panitiaAdminActive = request()->routeIs('panitia.administrasi*');
         $panitiaLombaActive = request()->routeIs('panitia.lomba*');
         $panitiaJadwalActive = request()->routeIs('panitia.jadwal*');
-        $panitiaJuriActive = request()->routeIs('panitia.juri*');
         $profileActive = request()->routeIs('profile.*');
 
         $navBase = 'group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-semibold transition-all duration-200';
@@ -114,16 +113,6 @@
                     @endif
                     <i data-lucide="calendar-clock" class="{{ $iconBase }} {{ $panitiaJadwalActive ? $iconActive : $iconInactive }}"></i>
                     <span>Manajemen Jadwal</span>
-                </a>
-
-                <a href="{{ route('panitia.juri.index') }}"
-                    @if ($panitiaJuriActive) aria-current="page" @endif
-                    class="{{ $navBase }} {{ $panitiaJuriActive ? $navActive : $navInactive }}">
-                    @if ($panitiaJuriActive)
-                        <span class="absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-[#4A2C1D]"></span>
-                    @endif
-                    <i data-lucide="user-round-check" class="{{ $iconBase }} {{ $panitiaJuriActive ? $iconActive : $iconInactive }}"></i>
-                    <span>Manajemen Juri</span>
                 </a>
 
                 <a href="{{ route('profile.edit') }}"

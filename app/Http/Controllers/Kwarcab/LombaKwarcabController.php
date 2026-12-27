@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Kwarcab;
 
 use App\Http\Controllers\Controller;
 use App\Models\Competition;
-use App\Models\CompetitionCheckin;
 use App\Models\Event;
 use App\Models\ScoreProtest;
 use App\Models\Team;
@@ -36,53 +35,19 @@ class LombaKwarcabController extends Controller
     {
         $ctx = $this->pendaftaranReguService->muatKonteksKwarcab(Auth::user(), $this->activeEvent());
         $event = $ctx['event'];
-        $teams = $ctx['teams'];
 
         $competitions = Competition::with('rubricCriteria')
             ->where('event_id', $event->id)
-            ->orderBy('day_number')
-            ->orderBy('start_at')
             ->orderBy('code')
-            ->get();
-
-        $publicComps = $this->papanSkorService->buildForEvent($event, true);
-
-        $buildTeamResults = function (?Team $team) use ($publicComps): array {
-            if (! $team) {
-                return ['results' => [], 'protests' => collect(), 'checkins_count' => 0];
-            }
-
-            $results = [];
-            foreach ($publicComps as $c) {
-                $row = collect($c['standings'][$team->gender] ?? [])->firstWhere('team_id', $team->id);
-                if ($row && $row['all_judges_submitted'] && $row['public_final_score'] !== null) {
-                    $results[] = [
-                        'comp_id' => $c['id'],
-                        'code' => $c['code'],
-                        'name' => $c['name'],
-                        'rank' => $row['rank'],
-                        'score' => $row['public_final_score'],
-                        'is_disqualified' => $row['is_disqualified'],
-                    ];
-                }
-            }
-
-            return [
-                'results' => $results,
-                'protests' => ScoreProtest::with(['competition', 'resolver'])->where('team_id', $team->id)->latest()->get(),
-                'checkins_count' => CompetitionCheckin::where('team_id', $team->id)->where('status', 'hadir')->count(),
-            ];
-        };
+            ->get()
+            ->sortBy(fn (Competition $c) => [$c->day_number ?? 99, $c->start_at?->timestamp ?? PHP_INT_MAX, $c->code])
+            ->values();
 
         return view('kwarcab.lomba', [
             'user' => $ctx['user'],
             'activeEvent' => $event,
             'kwarcabTitle' => $ctx['kwarcabTitle'],
             'competitions' => $competitions,
-            'putraTeam' => $teams->get('putra'),
-            'putriTeam' => $teams->get('putri'),
-            'putraResults' => $buildTeamResults($teams->get('putra')),
-            'putriResults' => $buildTeamResults($teams->get('putri')),
         ]);
     }
 

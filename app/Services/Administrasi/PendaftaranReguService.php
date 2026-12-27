@@ -51,7 +51,6 @@ class PendaftaranReguService
             'participants.documents.stage2Verifier',
             'appeals.participant',
             'appeals.reviewer',
-            'kitHandedBy',
         ])
             ->where('event_id', $event->id)
             ->where('kwarcab_id', $kwarcab->id)
@@ -161,7 +160,7 @@ class PendaftaranReguService
             $cadanganFilled = (int) ($sp['cadangan_filled'] ?? 0);
             $reguDocsUploaded = (int) ($data['regu_docs_summary']['uploaded'] ?? 0);
             $reguDocsTotal = (int) ($data['regu_docs_summary']['total'] ?? count(SyaratBerkasService::REGU_DOCS));
-            $schoolOk = filled($team?->school_name) && filled($team?->name);
+            $schoolOk = filled($team?->school_name) && filled($team?->school_gudep_number);
             $submitted = $team && $team->registration_status !== 'draft';
             $totalPart = (int) ($data['participants_count'] ?? 0);
             $uploaded = (int) ($data['uploaded_docs'] ?? 0);
@@ -179,7 +178,7 @@ class PendaftaranReguService
             return [
                 'step' => $num,
                 'title' => $title,
-                'subtitle' => $schoolOk ? ($team->school_name.' · '.$team->name) : 'Isi sekolah & regu terlebih dahulu',
+                'subtitle' => $schoolOk ? ($team->school_name.($team->name ? ' · '.$team->name : '')) : 'Isi asal sekolah & gugusdepan terlebih dahulu',
                 'detail' => $totalPart.'/8 siswa ('.$intiFilled.'/6 inti, '.$cadanganFilled.'/2 cad.) · '.$reguDocsUploaded.'/'.$reguDocsTotal.' berkas sekolah',
                 'meta' => $uploaded.'/'.$expected.' total berkas terunggah',
                 'percent' => min(100, $pct),
@@ -295,8 +294,8 @@ class PendaftaranReguService
         foreach ($missingDocuments($team->kwarcab?->documents ?? [], SyaratBerkasService::KONTINGEN_DOCS) as $label) {
             $steps['kwarcab']['missing'][] = 'Unggah '.$label.'.';
         }
-        if (blank($team->school_name) || blank($team->name) || blank($team->school_gudep_number)) {
-            $steps['sekolah']['missing'][] = 'Isi asal sekolah, nomor gugusdepan, dan nama regu.';
+        if (blank($team->school_name) || blank($team->school_gudep_number)) {
+            $steps['sekolah']['missing'][] = 'Isi asal sekolah dan nomor gugusdepan.';
         }
         foreach ($missingDocuments($team->documents, SyaratBerkasService::REGU_DOCS) as $label) {
             $steps['dokumen_sekolah']['missing'][] = 'Unggah '.$label.'.';
@@ -378,7 +377,7 @@ class PendaftaranReguService
             'participants.documents',
         ]);
 
-        $step1SchoolSaved = ! empty(trim((string) $team->school_name)) && ! empty(trim((string) $team->name));
+        $step1SchoolSaved = ! empty(trim((string) $team->school_name)) && ! empty(trim((string) $team->school_gudep_number));
         $kontingenTotal = count(SyaratBerkasService::KONTINGEN_DOCS);
         $kontingenDocs = $team->kwarcab?->documents ?? collect();
         $kontingenUploaded = $kontingenDocs->filter(fn (Document $d) => ! empty($d->file_path))->count();
@@ -389,7 +388,7 @@ class PendaftaranReguService
 
         $missingStep1 = [];
         if (! $step1SchoolSaved) {
-            $missingStep1[] = 'Simpan Asal Sekolah dan Nama Regu terlebih dahulu.';
+            $missingStep1[] = 'Simpan Asal Sekolah dan Nomor Gugusdepan terlebih dahulu.';
         }
         if ($kontingenDocs->count() < $kontingenTotal || $kontingenUploaded < $kontingenTotal) {
             $missingStep1[] = 'Lengkapi 2 Dokumen Pendukung Kwarcab ('.$kontingenUploaded.'/'.$kontingenTotal.').';

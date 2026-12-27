@@ -11,8 +11,10 @@ use App\Services\Notifikasi\LogAktivitasService;
 use App\Services\Notifikasi\NotifikasiSistemService;
 use Carbon\Carbon;
 use Illuminate\Database\QueryException;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class PendaftaranPesertaService
 {
@@ -31,8 +33,8 @@ class PendaftaranPesertaService
      */
     public function simpan(Team $team, Kwarcab $kwarcab, Event $event, array $validated, ?UploadedFile $photo, User $actor): array
     {
-        if (blank($team->school_name) || blank($team->name)) {
-            return ['ok' => false, 'error' => 'Isi Data Sekolah & Nama Regu terlebih dahulu sebelum mendaftarkan siswa.'];
+        if (blank($team->school_name) || blank($team->school_gudep_number)) {
+            return ['ok' => false, 'error' => 'Isi Asal Sekolah dan Nomor Gugusdepan terlebih dahulu sebelum mendaftarkan peserta.'];
         }
 
         $ageCheck = $this->validasiSistemService->evaluateAge(Carbon::parse($validated['birth_date']), $event);
@@ -59,7 +61,7 @@ class PendaftaranPesertaService
         }
 
         $slot = (int) $validated['slot_number'];
-        if ($team->participants()->where('slot_number', $slot)->exists()) {
+        if ($team->participants()->where('slot_number', $slot)->where('stage1_status', '!=', 'diganti_cadangan')->exists()) {
             return ['ok' => false, 'error' => 'Slot peserta nomor '.$slot.' sudah terisi.'];
         }
 
@@ -72,33 +74,43 @@ class PendaftaranPesertaService
 
         $photoPath = $photo ? $photo->store('foto/peserta/kwarcab-'.$kwarcab->code, 'local') : null;
 
+        $payload = [
+            'team_id' => $team->id,
+            'slot_number' => $slot,
+            'slot_type' => $isCadangan ? 'cadangan' : 'inti',
+            'is_pinru' => $slot === 1,
+            'slot_label' => $slotLabel,
+            'participant_number' => $team->participant_number_prefix
+                ? $team->participant_number_prefix.'-'.str_pad((string) $slot, 2, '0', STR_PAD_LEFT)
+                : null,
+            'full_name' => $validated['full_name'],
+            'birth_date' => $validated['birth_date'],
+            'birth_place' => $validated['birth_place'] ?? null,
+            'school_class' => $validated['school_class'] ?? null,
+            'gudep_number' => filled($validated['gudep_number'] ?? null) ? $validated['gudep_number'] : $team->school_gudep_number,
+            'nisn' => $validated['nisn'],
+            'bpjs_number' => $validated['bpjs_number'],
+            'photo_path' => $photoPath,
+            'kta_number' => $validated['kta_number'] ?? null,
+            'sku_level' => filled($validated['sku_level'] ?? null) ? $validated['sku_level'] : 'Rakit',
+            'stage1_status' => 'menunggu',
+            'stage2_status' => 'belum_daftar_ulang',
+        ];
+
+        if (Schema::hasColumn('participants', 'health_notes')) {
+            $payload['health_notes'] = filled($validated['health_notes'] ?? null) ? trim($validated['health_notes']) : null;
+        }
+
         try {
-            $participant = DB::transaction(function () use ($team, $slot, $isCadangan, $slotLabel, $validated, $photoPath) {
-                return Participant::create([
-                    'team_id' => $team->id,
-                    'slot_number' => $slot,
-                    'slot_type' => $isCadangan ? 'cadangan' : 'inti',
-                    'is_pinru' => $slot === 1,
-                    'slot_label' => $slotLabel,
-                    'participant_number' => $team->participant_number_prefix
-                        ? $team->participant_number_prefix.'-'.str_pad((string) $slot, 2, '0', STR_PAD_LEFT)
-                        : null,
-                    'full_name' => $validated['full_name'],
-                    'birth_date' => $validated['birth_date'],
-                    'birth_place' => $validated['birth_place'] ?? null,
-                    'school_class' => $validated['school_class'] ?? null,
-                    'gudep_number' => filled($validated['gudep_number'] ?? null) ? $validated['gudep_number'] : $team->school_gudep_number,
-                    'nisn' => $validated['nisn'],
-                    'bpjs_number' => $validated['bpjs_number'],
-                    'photo_path' => $photoPath,
-                    'kta_number' => $validated['kta_number'] ?? null,
-                    'sku_level' => filled($validated['sku_level'] ?? null) ? $validated['sku_level'] : 'Rakit',
-                    'stage1_status' => 'menunggu',
-                    'stage2_status' => 'belum_daftar_ulang',
-                ]);
+            $participant = DB::transaction(function () use ($payload) {
+                return Participant::create($payload);
             });
-        } catch (QueryException) {
+        } catch (UniqueConstraintViolationException) {
             return ['ok' => false, 'error' => 'Slot peserta nomor '.$slot.' baru saja terisi. Silakan pilih slot lain.'];
+        } catch (QueryException $e) {
+            report($e);
+
+            return ['ok' => false, 'error' => 'Gagal menyimpan data peserta ke database. Pastikan migrasi terbaru sudah dijalankan.'];
         }
 
         $this->syaratBerkasService->ensureDocumentsForParticipant($participant);
@@ -176,7 +188,7 @@ class PendaftaranPesertaService
             ]);
         }
 
-        $participant->update([
+        $updateData = [
             'full_name' => $validated['full_name'],
             'birth_date' => $validated['birth_date'],
             'birth_place' => array_key_exists('birth_place', $validated) ? $validated['birth_place'] : $participant->birth_place,
@@ -187,7 +199,13 @@ class PendaftaranPesertaService
             'kta_number' => $validated['kta_number'] ?? $participant->kta_number,
             'sku_level' => filled($validated['sku_level'] ?? null) ? $validated['sku_level'] : ($participant->sku_level ?: 'Rakit'),
             'photo_path' => $photoPath,
-        ]);
+        ];
+
+        if (Schema::hasColumn('participants', 'health_notes')) {
+            $updateData['health_notes'] = array_key_exists('health_notes', $validated) ? (filled($validated['health_notes']) ? trim($validated['health_notes']) : null) : $participant->health_notes;
+        }
+
+        $participant->update($updateData);
 
         $this->sinkronisasiStatusService->syncParticipant($participant);
         $this->sinkronisasiStatusService->syncTeam($team);

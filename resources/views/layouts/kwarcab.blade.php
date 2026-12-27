@@ -146,7 +146,7 @@
                         <span class="absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-[#4A2C1D]"></span>
                     @endif
                     <i data-lucide="trophy" class="{{ $iconBase }} {{ $kwarcabLombaActive ? $iconActive : $iconInactive }}"></i>
-                    <span>Lomba &amp; Capaian</span>
+                    <span>Informasi Lomba</span>
                 </a>
 
                 <a href="{{ route('kwarcab.template') }}"

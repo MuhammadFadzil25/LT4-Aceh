@@ -36,7 +36,6 @@ use App\Http\Controllers\Kwarda\PublikasiKwardaController;
 use App\Http\Controllers\Panitia\AdministrasiPanitiaController;
 use App\Http\Controllers\Panitia\DashboardPanitiaController;
 use App\Http\Controllers\Panitia\ManajemenJadwalPanitiaController;
-use App\Http\Controllers\Panitia\ManajemenJuriPanitiaController;
 use App\Http\Controllers\Panitia\ManajemenLombaPanitiaController;
 use App\Http\Controllers\Panitia\OperasionalHariHPanitiaController;
 use App\Http\Controllers\Panitia\VerifikasiKwarcabPanitiaController;
@@ -98,7 +97,6 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
     Route::get('/dokumen/revisi/{revision}', [AksesDokumenController::class, 'buktiRevisi'])->name('dokumen.bukti.revisi');
 
     Route::get('/cetak/regu/{team}/bukti', [CetakDokumenController::class, 'bukti'])->name('cetak.bukti');
-    Route::get('/cetak/regu/{team}/idcard', [CetakDokumenController::class, 'idcard'])->name('cetak.idcard');
     Route::get('/cetak/regu/{team}/piagam', [CetakDokumenController::class, 'piagam'])->name('cetak.piagam');
     Route::get('/cetak/lomba/{competition}/berita-acara', [CetakDokumenController::class, 'beritaAcara'])->name('cetak.berita_acara');
     Route::get('/cetak/lomba/{competition}/form-juri', [CetakDokumenController::class, 'formJuri'])->name('cetak.form_juri');
@@ -133,7 +131,24 @@ Route::middleware(['auth', 'password.changed', 'role:kwarda,kwarda_panitia'])
         Route::delete('/publikasi/berita/{newsPost}', [PublikasiKwardaController::class, 'hapus'])->name('publikasi.destroy');
     });
 
-// Role Panitia (Teknis & Lapangan: Administrasi, Lomba, Jadwal, Juri, Operasional Hari-H)
+// Administrasi & Verifikasi Bersama (Panitia & Admin IT)
+Route::middleware(['auth', 'password.changed', 'role:panitia,admin_it'])
+    ->prefix('panitia')
+    ->name('panitia.')
+    ->group(function () {
+        Route::get('/administrasi', [AdministrasiPanitiaController::class, 'index'])->name('administrasi');
+        Route::get('/administrasi/export', [AdministrasiPanitiaController::class, 'eksporCsv'])->name('administrasi.export');
+
+        Route::get('/administrasi/kwarcab/{kwarcab}', [VerifikasiKwarcabPanitiaController::class, 'index'])->name('administrasi.kwarcab');
+        Route::get('/administrasi/regu/{team}', [VerifikasiKwarcabPanitiaController::class, 'tampilkanRegu'])->name('administrasi.team');
+        Route::post('/administrasi/regu/{team}/tetapkan', [VerifikasiKwarcabPanitiaController::class, 'tetapkanAdministrasiRegu'])->name('administrasi.team.assign');
+        Route::post('/administrasi/peserta/{participant}/verifikasi', [VerifikasiKwarcabPanitiaController::class, 'verifikasiPeserta'])->name('administrasi.participant.verify');
+        Route::post('/administrasi/peserta/{participant}/checklist', [VerifikasiKwarcabPanitiaController::class, 'simpanChecklistPeserta'])->name('administrasi.participant.checklist');
+        Route::post('/administrasi/peserta/{participant}/validasi-lapangan-semua', [VerifikasiKwarcabPanitiaController::class, 'verifikasiLapanganSemua'])->name('administrasi.participant.bulk_field');
+        Route::post('/administrasi/dokumen/{document}/verifikasi', [VerifikasiKwarcabPanitiaController::class, 'verifikasiDokumen'])->name('administrasi.document.verify');
+    });
+
+// Role Panitia (Teknis & Lapangan: Lomba, Jadwal, Juri, Operasional Hari-H)
 Route::middleware(['auth', 'password.changed', 'role:panitia'])
     ->prefix('panitia')
     ->name('panitia.')
@@ -142,19 +157,6 @@ Route::middleware(['auth', 'password.changed', 'role:panitia'])
         Route::get('/dashboard/aktivitas', [DashboardPanitiaController::class, 'aktivitas'])->name('dashboard.aktivitas');
         Route::post('/notifikasi/baca-semua', [DashboardPanitiaController::class, 'tandaiSemuaDibaca'])->name('notifikasi.baca_semua');
 
-        Route::get('/administrasi', [AdministrasiPanitiaController::class, 'index'])->name('administrasi');
-        Route::get('/administrasi/export', [AdministrasiPanitiaController::class, 'eksporCsv'])->name('administrasi.export');
-
-        Route::get('/administrasi/kwarcab/{kwarcab}', [VerifikasiKwarcabPanitiaController::class, 'index'])->name('administrasi.kwarcab');
-        Route::get('/administrasi/regu/{team}', [VerifikasiKwarcabPanitiaController::class, 'tampilkanRegu'])->name('administrasi.team');
-        Route::get('/administrasi/regu/{team}/unduh-berkas', [VerifikasiKwarcabPanitiaController::class, 'unduhBerkasRegu'])->name('administrasi.team.download_bundle');
-        Route::post('/administrasi/regu/{team}/tetapkan', [VerifikasiKwarcabPanitiaController::class, 'tetapkanAdministrasiRegu'])->name('administrasi.team.assign');
-        Route::post('/administrasi/regu/{team}/kit', [VerifikasiKwarcabPanitiaController::class, 'simpanSerahTerimaKit'])->name('administrasi.team.kit');
-        Route::post('/administrasi/peserta/{participant}/verifikasi', [VerifikasiKwarcabPanitiaController::class, 'verifikasiPeserta'])->name('administrasi.participant.verify');
-        Route::post('/administrasi/peserta/{participant}/checklist', [VerifikasiKwarcabPanitiaController::class, 'simpanChecklistPeserta'])->name('administrasi.participant.checklist');
-        Route::post('/administrasi/peserta/{participant}/validasi-lapangan-semua', [VerifikasiKwarcabPanitiaController::class, 'verifikasiLapanganSemua'])->name('administrasi.participant.bulk_field');
-        Route::post('/administrasi/dokumen/{document}/verifikasi', [VerifikasiKwarcabPanitiaController::class, 'verifikasiDokumen'])->name('administrasi.document.verify');
-
         Route::get('/monitoring', [OperasionalHariHPanitiaController::class, 'index'])->name('monitoring.index');
         Route::patch('/monitoring/lomba/{competition}/embargo', [OperasionalHariHPanitiaController::class, 'ubahEmbargo'])->name('monitoring.embargo');
         Route::post('/monitoring/checkin', [OperasionalHariHPanitiaController::class, 'simpanCheckin'])->name('monitoring.checkin');
@@ -162,13 +164,12 @@ Route::middleware(['auth', 'password.changed', 'role:panitia'])
         Route::patch('/monitoring/regu/{team}/operasional', [OperasionalHariHPanitiaController::class, 'simpanOperasionalRegu'])->name('monitoring.team_ops');
         Route::get('/monitoring/result-book', [OperasionalHariHPanitiaController::class, 'eksporResultBookCsv'])->name('monitoring.result_book');
 
-        Route::get('/juri', [ManajemenJuriPanitiaController::class, 'index'])->name('juri.index');
-
         Route::get('/lomba', [ManajemenLombaPanitiaController::class, 'index'])->name('lomba.index');
         Route::post('/lomba', [ManajemenLombaPanitiaController::class, 'simpan'])->name('lomba.store');
         Route::put('/lomba/{competition}', [ManajemenLombaPanitiaController::class, 'perbarui'])->name('lomba.update');
         Route::delete('/lomba/{competition}', [ManajemenLombaPanitiaController::class, 'hapus'])->name('lomba.destroy');
         Route::post('/lomba/{competition}/rubrik', [ManajemenLombaPanitiaController::class, 'simpanRubrik'])->name('lomba.rubrik.store');
+        Route::put('/lomba/{competition}/rubrik/{criterion}', [ManajemenLombaPanitiaController::class, 'perbaruiRubrik'])->name('lomba.rubrik.update');
         Route::delete('/lomba/{competition}/rubrik/{criterion}', [ManajemenLombaPanitiaController::class, 'hapusRubrik'])->name('lomba.rubrik.destroy');
         Route::post('/lomba/{competition}/juri', [ManajemenLombaPanitiaController::class, 'sinkronJuri'])->name('lomba.juri.sync');
 
@@ -213,6 +214,7 @@ Route::middleware(['auth', 'password.changed', 'role:admin_it'])
         Route::put('/lomba/{competition}', [LombaAdminController::class, 'perbaruiLomba'])->name('lomba.update');
         Route::delete('/lomba/{competition}', [LombaAdminController::class, 'hapusLomba'])->name('lomba.destroy');
         Route::post('/lomba/{competition}/rubrik', [LombaAdminController::class, 'simpanRubrik'])->name('lomba.rubrik.store');
+        Route::put('/lomba/{competition}/rubrik/{criterion}', [LombaAdminController::class, 'perbaruiRubrik'])->name('lomba.rubrik.update');
         Route::delete('/lomba/{competition}/rubrik/{criterion}', [LombaAdminController::class, 'hapusRubrik'])->name('lomba.rubrik.destroy');
         Route::post('/lomba/{competition}/juri', [LombaAdminController::class, 'sinkronJuri'])->name('lomba.juri.sync');
 
@@ -251,14 +253,19 @@ Route::middleware(['auth', 'password.changed', 'role:kwarcab'])
 
         Route::get('/data-kwarcab', [DataKwarcabController::class, 'index'])->name('data.index');
         Route::put('/data-kwarcab', [DataKwarcabController::class, 'simpan'])->name('data.save');
+        Route::post('/data-kwarcab/berkas-batch', [BerkasKwarcabController::class, 'unggahBatchKwarcab'])->name('data.berkas.batch');
 
         Route::get('/bindamping', [BindampingKwarcabController::class, 'index'])->name('bindamping.index');
         Route::post('/bindamping/{team}', [BindampingKwarcabController::class, 'simpan'])->name('bindamping.save');
+        Route::post('/bindamping/{team}/berkas-batch', [BerkasKwarcabController::class, 'unggahBatchBindamping'])->name('bindamping.berkas.batch');
 
         Route::get('/pinkoncab', [PinkoncabKwarcabController::class, 'index'])->name('pinkoncab.index');
         Route::post('/pinkoncab/{gender}', [PinkoncabKwarcabController::class, 'simpan'])
             ->whereIn('gender', ['putra', 'putri'])
             ->name('pinkoncab.save');
+        Route::post('/pinkoncab/{gender}/berkas-batch', [BerkasKwarcabController::class, 'unggahBatchPinkoncab'])
+            ->whereIn('gender', ['putra', 'putri'])
+            ->name('pinkoncab.berkas.batch');
 
         Route::get('/pendaftaran/{gender}', [PendaftaranReguController::class, 'index'])
             ->whereIn('gender', ['putra', 'putri'])
@@ -277,6 +284,7 @@ Route::middleware(['auth', 'password.changed', 'role:kwarcab'])
         Route::post('/regu/{team}/peserta', [PesertaKwarcabController::class, 'simpan'])->name('peserta.store');
         Route::put('/peserta/{participant}', [PesertaKwarcabController::class, 'perbarui'])->name('peserta.update');
         Route::delete('/peserta/{participant}', [PesertaKwarcabController::class, 'hapus'])->name('peserta.destroy');
+        Route::post('/regu/{team}/berkas-batch', [BerkasKwarcabController::class, 'unggahBatchRegu'])->name('regu.berkas.batch');
         Route::post('/peserta/{participant}/berkas-batch', [BerkasKwarcabController::class, 'unggahBatchPeserta'])->name('peserta.berkas.batch');
         Route::post('/dokumen/{document}/unggah', [BerkasKwarcabController::class, 'unggah'])->name('dokumen.upload');
     });

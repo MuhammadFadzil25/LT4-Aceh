@@ -58,6 +58,7 @@ class PendaftaranReguController extends Controller
             'stepProgress' => $teamData['step_progress'],
             'missingSlots' => $missingSlots,
             'openParticipantId' => $request->query('peserta') ? (int) $request->query('peserta') : null,
+            'openSchoolModal' => $request->query('dokumen') === 'sekolah',
             'minAge' => $event->min_age_years ?? 11,
             'maxAge' => $event->max_age_years ?? 15,
             'cutoffDate' => ($event->age_cutoff_date ?? $event->start_date)?->format('Y-m-d') ?? '2027-04-04',
@@ -105,17 +106,16 @@ class PendaftaranReguController extends Controller
         $validated = $request->validate([
             'school_name' => ['required', 'string', 'max:150'],
             'school_gudep_number' => ['required', 'string', 'max:60'],
-            'name' => ['required', 'string', 'max:120'],
-            'emergency_contact_name' => ['nullable', 'string', 'max:120'],
-            'emergency_contact_phone' => ['nullable', 'string', 'max:30'],
-            'health_notes' => ['nullable', 'string', 'max:600'],
+            'name' => ['nullable', 'string', 'max:120'],
         ]);
+
+        $validated['name'] = filled($validated['name'] ?? null) ? trim($validated['name']) : '';
 
         $this->pendaftaranReguService->perbaruiInfoRegu($team, $kwarcab, $validated, Auth::user());
 
         return redirect()
             ->route('kwarcab.pendaftaran.regu', ['gender' => $team->gender])
-            ->with('success', 'Asal sekolah dan nama regu berhasil disimpan.');
+            ->with('success', 'Data sekolah berhasil disimpan.');
     }
 
     public function simpanBindamping(Request $request, Team $team)

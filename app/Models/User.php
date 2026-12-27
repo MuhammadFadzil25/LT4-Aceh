@@ -27,7 +27,7 @@ class User extends Authenticatable
     public const KWARDA_PERMISSIONS = [
         'kelola_administrasi' => [
             'label' => 'Administrasi & Verifikasi',
-            'desc' => 'Verifikasi berkas & lapangan Hari-H, tetapkan no. urut, kapling, dan serah terima kit.',
+            'desc' => 'Verifikasi berkas & lapangan Hari-H, tetapkan no. urut dan kapling tenda.',
         ],
         'kelola_pendaftaran' => [
             'label' => 'Pendaftaran & Template',

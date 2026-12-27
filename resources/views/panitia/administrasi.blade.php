@@ -1,4 +1,4 @@
-@extends('layouts.panitia')
+@extends(auth()->user()?->effectiveRole() === 'admin_it' ? 'layouts.admin-it' : 'layouts.panitia')
 
 @section('title', 'Administrasi Pendaftaran · Panitia')
 @section('page-heading', 'Administrasi Pendaftaran')
@@ -105,7 +105,7 @@
                         <th class="px-4 py-3">Pengiriman</th>
                         <th class="px-4 py-3">Status Administrasi</th>
                         <th class="px-4 py-3">Catatan Peserta</th>
-                        <th class="px-4 py-3">Kapling &amp; Kit</th>
+                        <th class="px-4 py-3">Kapling Tenda</th>
                         <th class="px-5 py-3 text-right">Aksi</th>
                     </tr>
                 </thead>
@@ -137,7 +137,6 @@
 
                             <td class="px-4 py-3">
                                 <p class="font-bold text-[#4A2C1D]" x-text="kw.camp_plot_label"></p>
-                                <p class="mt-0.5 text-[11px] font-medium" :class="kw.kit_delivered ? 'text-[#15803D]' : 'text-slate-500'" x-text="'Kit: ' + kw.kit_status_label"></p>
                             </td>
 
                             <td class="px-5 py-3 text-right">

@@ -9,7 +9,6 @@ use App\Models\Kwarcab;
 use App\Models\Participant;
 use App\Models\Team;
 use App\Services\Administrasi\RekapAdministrasiService;
-use App\Services\Administrasi\SyaratBerkasService;
 use App\Services\Administrasi\VerifikasiBerkasService;
 use App\Services\Administrasi\VerifikasiLapanganService;
 use Illuminate\Http\Request;
@@ -43,7 +42,6 @@ class VerifikasiKwarcabPanitiaController extends Controller
             'kontingenDocs' => $detail['kontingenDocs'],
             'putraData' => $detail['putraData'],
             'putriData' => $detail['putriData'],
-            'kitLabels' => SyaratBerkasService::KIT_ITEMS,
             'initialTab' => $detail['initialTab'],
             'openParticipantId' => $request->query('peserta') ? (int) $request->query('peserta') : null,
             'openDocGroup' => in_array($requestedDocGroup, ['kwarcab', 'regu', 'bindamping'], true) ? $requestedDocGroup : null,
@@ -66,12 +64,13 @@ class VerifikasiKwarcabPanitiaController extends Controller
         $this->pastikanHakAksesKwarda('kelola_administrasi');
 
         $validated = $request->validate([
-            'registration_status' => ['required', Rule::in(['draft', 'terkunci', 'tahap_1_revisi', 'tahap_1_sah', 'tahap_2_sah'])],
+            'registration_status' => ['nullable', Rule::in(['draft', 'terkunci', 'tahap_1_revisi', 'tahap_1_sah', 'tahap_2_sah'])],
             'order_number' => ['nullable', 'integer', 'min:1', 'max:99'],
             'camp_plot' => ['nullable', 'string', 'max:64'],
             'simt_number' => ['nullable', 'string', 'max:64'],
             'simp_number' => ['nullable', 'string', 'max:64'],
         ]);
+        $validated['registration_status'] = $validated['registration_status'] ?: ($team->registration_status ?: 'draft');
 
         $result = $this->verifikasiLapanganService->tetapkanAdministrasiRegu($team, $validated, Auth::user());
         if (! $result['ok']) {
@@ -185,38 +184,5 @@ class VerifikasiKwarcabPanitiaController extends Controller
         }
 
         return back()->with('success', 'Dokumen "'.$document->doc_label.'" dinyatakan '.$result['status_text'].'.');
-    }
-
-    public function simpanSerahTerimaKit(Request $request, Team $team)
-    {
-        $this->pastikanHakAksesKwarda('kelola_administrasi');
-
-        $validated = $request->validate([
-            'kit_receiver_name' => ['required', 'string', 'max:120'],
-            'simp_number' => ['nullable', 'string', 'max:64'],
-            'kit_items' => ['required', 'array', 'min:1'],
-            'kit_items.*' => ['string', Rule::in(array_keys(SyaratBerkasService::KIT_ITEMS))],
-        ]);
-
-        $displayName = $this->verifikasiLapanganService->simpanSerahTerimaKit($team, $validated, Auth::user());
-
-        return redirect()
-            ->route('panitia.administrasi.kwarcab', ['kwarcab' => $team->kwarcab_id, 'tab' => $team->gender])
-            ->with('success', 'Checklist serah terima Kit Peserta '.$displayName.' tercatat.');
-    }
-
-    public function unduhBerkasRegu(Team $team)
-    {
-        $this->pastikanHakAksesKwarda('kelola_administrasi');
-
-        $zip = $this->rekapAdministrasiService->buatBundelZipRegu($team);
-        if (! $zip['ok']) {
-            return back()->with('error', $zip['error']);
-        }
-
-        return response()->download($zip['path'], $zip['name'], [
-            'Content-Type' => 'application/zip',
-            'Cache-Control' => 'private, no-store',
-        ])->deleteFileAfterSend(true);
     }
 }

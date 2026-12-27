@@ -51,6 +51,7 @@ class PesertaKwarcabController extends Controller
             'bpjs_number' => ['required', 'digits:13'],
             'kta_number' => ['nullable', 'string', 'max:40'],
             'sku_level' => ['nullable', Rule::in(['Ramu', 'Rakit', 'Terap'])],
+            'health_notes' => ['nullable', 'string', 'max:600'],
             'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
 
@@ -91,6 +92,7 @@ class PesertaKwarcabController extends Controller
             'bpjs_number' => ['required', 'digits:13'],
             'kta_number' => ['nullable', 'string', 'max:40'],
             'sku_level' => ['nullable', Rule::in(['Ramu', 'Rakit', 'Terap'])],
+            'health_notes' => ['nullable', 'string', 'max:600'],
             'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
 

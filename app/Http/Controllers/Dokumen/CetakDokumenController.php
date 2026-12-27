@@ -57,13 +57,6 @@ class CetakDokumenController extends Controller
         return view('cetak.bukti-pendaftaran', $this->cetakDokumenService->dataBukti($team));
     }
 
-    public function idcard(Team $team)
-    {
-        $this->authorizeTeam($team);
-
-        return view('cetak.id-card', $this->cetakDokumenService->dataIdCard($team));
-    }
-
     public function beritaAcara(Competition $competition)
     {
         $user = Auth::user();

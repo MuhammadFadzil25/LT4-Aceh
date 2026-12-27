@@ -28,10 +28,6 @@ class Team extends Model
         'arrival_status',
         'arrived_at',
         'locked_at',
-        'kit_received_at',
-        'kit_handed_by',
-        'kit_receiver_name',
-        'kit_items',
         'emergency_contact_name',
         'emergency_contact_phone',
         'health_notes',
@@ -43,8 +39,6 @@ class Team extends Model
         return [
             'locked_at' => 'datetime',
             'arrived_at' => 'datetime',
-            'kit_received_at' => 'datetime',
-            'kit_items' => 'array',
             'is_unlocked_for_revision' => 'boolean',
         ];
     }
@@ -72,11 +66,6 @@ class Team extends Model
     public function appeals(): HasMany
     {
         return $this->hasMany(RegistrationAppeal::class)->latest();
-    }
-
-    public function kitHandedBy(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'kit_handed_by');
     }
 
     public function documents(): MorphMany

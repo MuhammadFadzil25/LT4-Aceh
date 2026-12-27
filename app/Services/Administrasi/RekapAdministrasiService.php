@@ -7,10 +7,7 @@ use App\Models\Event;
 use App\Models\Kwarcab;
 use App\Models\Participant;
 use App\Models\Team;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\StreamedResponse;
-use ZipArchive;
 
 class RekapAdministrasiService
 {
@@ -155,18 +152,6 @@ class RekapAdministrasiService
             $plots = collect([$putra?->camp_plot, $putri?->camp_plot])->filter()->unique()->values();
             $campPlotLabel = $plots->isNotEmpty() ? $plots->implode(' · ') : 'Belum Ditetapkan';
 
-            $kitCount = $kw->teams->whereNotNull('kit_received_at')->count();
-            if ($hasAnyTeam && $kitCount === $kw->teams->count()) {
-                $kitStatusLabel = 'Sudah Diberikan';
-                $kitDelivered = true;
-            } elseif ($kitCount > 0) {
-                $kitStatusLabel = 'Sebagian Diberikan ('.$kitCount.'/'.$kw->teams->count().')';
-                $kitDelivered = false;
-            } else {
-                $kitStatusLabel = 'Belum Diberikan';
-                $kitDelivered = false;
-            }
-
             $reviewedDocs = $allDocs->filter(fn (Document $doc) => $doc->verified_by !== null
                 && in_array($doc->stage1_status, ['valid', 'tolak'], true));
             $latestReview = $reviewedDocs->sortByDesc(fn (Document $doc) => $doc->verified_at?->timestamp ?? 0)->first();
@@ -195,8 +180,6 @@ class RekapAdministrasiService
                 'participant_note' => $participantNote,
                 'participant_note_tone' => $participantNoteTone,
                 'camp_plot_label' => $campPlotLabel,
-                'kit_status_label' => $kitStatusLabel,
-                'kit_delivered' => $kitDelivered,
                 'status_ui' => $statusUi,
                 'stage_key' => $stageKey,
                 'verification_admin' => $latestReview?->verifier?->name,
@@ -243,7 +226,6 @@ class RekapAdministrasiService
             'participants.documents.stage2Verifier',
             'appeals.participant',
             'appeals.reviewer',
-            'kitHandedBy',
         ])
             ->where('event_id', $event->id)
             ->where('kwarcab_id', $kwarcab->id)
@@ -394,7 +376,6 @@ class RekapAdministrasiService
                 'Kapling Tenda',
                 'No SIM-P',
                 'No SIM-T',
-                'Kit Diterima',
                 'Status',
             ]);
 
@@ -418,7 +399,6 @@ class RekapAdministrasiService
                         $team->camp_plot ?: '-',
                         $team->simp_number ?: '-',
                         $team->simt_number ?: '-',
-                        $team->kit_received_at ? 'Sudah ('.$team->kit_receiver_name.')' : 'Belum',
                         $this->identitasKontingenService->unifiedAdminStatus($team->registration_status)['label'],
                     ]);
                 }
@@ -427,74 +407,5 @@ class RekapAdministrasiService
         }, $filename, [
             'Content-Type' => 'text/csv; charset=UTF-8',
         ]);
-    }
-
-    /**
-     * @return array{ok: bool, error?: string, path?: string, name?: string}
-     */
-    public function buatBundelZipRegu(Team $team): array
-    {
-        if (! class_exists(ZipArchive::class)) {
-            return ['ok' => false, 'error' => 'Ekstensi ZIP belum tersedia di server untuk mengemas paket berkas.'];
-        }
-
-        $team->load(['kwarcab.documents', 'documents', 'advisor.documents', 'participants.documents']);
-        $cleanRegion = Str::slug($this->identitasKontingenService->cleanRegionName($team->kwarcab?->name ?? 'kwarcab'));
-        $zipName = 'berkas-'.$cleanRegion.'-'.$team->gender.'-'.now()->format('Ymd-His').'.zip';
-        $tmpPath = tempnam(sys_get_temp_dir(), 'lt4zip_');
-
-        if ($tmpPath === false) {
-            return ['ok' => false, 'error' => 'Gagal menyiapkan arsip ZIP sementara di server.'];
-        }
-
-        $zip = new ZipArchive;
-        if ($zip->open($tmpPath, ZipArchive::OVERWRITE) !== true) {
-            @unlink($tmpPath);
-
-            return ['ok' => false, 'error' => 'Gagal membuat file ZIP paket berkas regu.'];
-        }
-
-        $added = 0;
-        $addDocumentToZip = function (Document $doc, string $folder) use ($zip, &$added): void {
-            if (! $doc->file_path || str_contains($doc->file_path, '..') || str_contains($doc->file_path, "\0")) {
-                return;
-            }
-            $disk = Storage::disk('local')->exists($doc->file_path)
-                ? Storage::disk('local')
-                : (Storage::disk('public')->exists($doc->file_path) ? Storage::disk('public') : null);
-            if (! $disk) {
-                return;
-            }
-            $ext = pathinfo($doc->original_filename ?: $doc->file_path, PATHINFO_EXTENSION) ?: 'pdf';
-            $entryName = trim($folder, '/').'/'.Str::slug($doc->doc_label ?: $doc->doc_type).'-'.$doc->id.'.'.$ext;
-            $zip->addFile($disk->path($doc->file_path), $entryName);
-            $added++;
-        };
-
-        foreach ($team->kwarcab?->documents ?? [] as $doc) {
-            $addDocumentToZip($doc, '01-Kwarcab');
-        }
-        foreach ($team->documents as $doc) {
-            $addDocumentToZip($doc, '02-Regu');
-        }
-        if ($team->advisor) {
-            foreach ($team->advisor->documents as $doc) {
-                $addDocumentToZip($doc, '03-Bindamping');
-            }
-        }
-        foreach ($team->participants->where('stage1_status', '!=', 'diganti_cadangan')->sortBy('slot_number') as $participant) {
-            $folder = '04-Peserta/'.str_pad((string) $participant->slot_number, 2, '0', STR_PAD_LEFT).'-'.Str::slug($participant->full_name ?: 'peserta');
-            foreach ($participant->documents as $doc) {
-                $addDocumentToZip($doc, $folder);
-            }
-        }
-
-        if ($added === 0) {
-            $zip->addFromString('INFO.txt', 'Belum ada berkas terunggah untuk regu ini.');
-        }
-
-        $zip->close();
-
-        return ['ok' => true, 'path' => $tmpPath, 'name' => $zipName];
     }
 }

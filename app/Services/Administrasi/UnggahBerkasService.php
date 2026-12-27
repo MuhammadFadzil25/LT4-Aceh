@@ -169,4 +169,241 @@ class UnggahBerkasService
 
         return $savedCount;
     }
+
+    /**
+     * @param  array<int|string, UploadedFile>  $files
+     */
+    public function unggahBatchRegu(Team $team, Kwarcab $kwarcab, array $files, bool $teamEditable, User $actor): int
+    {
+        $team->load('documents');
+        $docsById = $team->documents->keyBy('id');
+        $savedCount = 0;
+
+        foreach ($files as $docId => $uploaded) {
+            $doc = $docsById->get((int) $docId);
+            if (! $doc) {
+                continue;
+            }
+
+            $isRejected = $doc->stage1_status === 'tolak';
+            if ($doc->stage1_status === 'valid' || (! $teamEditable && ! $isRejected)) {
+                continue;
+            }
+
+            $this->simpanFileDokumen($doc, $uploaded, $kwarcab, $actor);
+            $savedCount++;
+        }
+
+        if ($savedCount === 0) {
+            return 0;
+        }
+
+        $this->sinkronisasiStatusService->syncTeam($team);
+
+        $kwTitle = $this->identitasKontingenService->kwarcabTitle($kwarcab->name);
+        $genderLabel = $team->gender === 'putra' ? 'Putra' : 'Putri';
+        $msg = $kwTitle.' mengunggah '.$savedCount.' dokumen sekolah Regu '.$genderLabel.'.';
+
+        $this->logAktivitasService->catatLog(
+            'kwarcab_unggah_batch_regu',
+            $msg,
+            'berhasil',
+            Team::class,
+            $team->id,
+            actor: $actor
+        );
+
+        $this->notifikasiSistemService->kirimKeKwarda(
+            'administrasi',
+            'Dokumen Sekolah Diperbarui · '.$kwTitle,
+            $msg,
+            route('panitia.administrasi.kwarcab', [
+                'kwarcab' => $kwarcab->id,
+                'tab' => $team->gender,
+                'dokumen' => 'regu',
+            ], false),
+            $actor
+        );
+
+        return $savedCount;
+    }
+
+    /**
+     * @param  array<int|string, UploadedFile>  $files
+     */
+    public function unggahBatchKwarcab(Kwarcab $kwarcab, array $files, bool $editable, User $actor): int
+    {
+        $kwarcab->load(['documents', 'teams']);
+        $docsById = $kwarcab->documents->keyBy('id');
+        $savedCount = 0;
+
+        foreach ($files as $docId => $uploaded) {
+            $doc = $docsById->get((int) $docId);
+            if (! $doc) {
+                continue;
+            }
+
+            $isRejected = $doc->stage1_status === 'tolak';
+            if ($doc->stage1_status === 'valid' || (! $editable && ! $isRejected)) {
+                continue;
+            }
+
+            $this->simpanFileDokumen($doc, $uploaded, $kwarcab, $actor);
+            $savedCount++;
+        }
+
+        if ($savedCount === 0) {
+            return 0;
+        }
+
+        foreach ($kwarcab->teams as $team) {
+            $this->sinkronisasiStatusService->syncTeam($team);
+        }
+
+        $kwTitle = $this->identitasKontingenService->kwarcabTitle($kwarcab->name);
+        $msg = $kwTitle.' mengunggah '.$savedCount.' dokumen wajib Kwarcab.';
+
+        $this->logAktivitasService->catatLog(
+            'kwarcab_unggah_batch_kwarcab',
+            $msg,
+            'berhasil',
+            Kwarcab::class,
+            $kwarcab->id,
+            actor: $actor
+        );
+
+        $this->notifikasiSistemService->kirimKeKwarda(
+            'administrasi',
+            'Dokumen Kwarcab Diperbarui · '.$kwTitle,
+            $msg,
+            route('panitia.administrasi.kwarcab', [
+                'kwarcab' => $kwarcab->id,
+                'tab' => 'putra',
+                'dokumen' => 'kwarcab',
+            ], false),
+            $actor
+        );
+
+        return $savedCount;
+    }
+
+    /**
+     * @param  array<int|string, UploadedFile>  $files
+     */
+    public function unggahBatchBindamping(TeamAdvisor $advisor, Team $team, Kwarcab $kwarcab, array $files, bool $teamEditable, User $actor): int
+    {
+        $advisor->load('documents');
+        $docsById = $advisor->documents->keyBy('id');
+        $savedCount = 0;
+
+        foreach ($files as $docId => $uploaded) {
+            $doc = $docsById->get((int) $docId);
+            if (! $doc) {
+                continue;
+            }
+
+            $isRejected = $doc->stage1_status === 'tolak';
+            if ($doc->stage1_status === 'valid' || (! $teamEditable && ! $isRejected)) {
+                continue;
+            }
+
+            $this->simpanFileDokumen($doc, $uploaded, $kwarcab, $actor);
+            $savedCount++;
+        }
+
+        if ($savedCount === 0) {
+            return 0;
+        }
+
+        $this->sinkronisasiStatusService->syncAdvisor($advisor);
+        $this->sinkronisasiStatusService->syncTeam($team);
+
+        $kwTitle = $this->identitasKontingenService->kwarcabTitle($kwarcab->name);
+        $genderLabel = $team->gender === 'putra' ? 'Putra' : 'Putri';
+        $msg = $kwTitle.' mengunggah '.$savedCount.' dokumen Bindamping '.$genderLabel.' ('.$advisor->full_name.').';
+
+        $this->logAktivitasService->catatLog(
+            'kwarcab_unggah_batch_bindamping',
+            $msg,
+            'berhasil',
+            TeamAdvisor::class,
+            $advisor->id,
+            actor: $actor
+        );
+
+        $this->notifikasiSistemService->kirimKeKwarda(
+            'administrasi',
+            'Dokumen Bindamping Diperbarui · '.$kwTitle,
+            $msg,
+            route('panitia.administrasi.kwarcab', [
+                'kwarcab' => $kwarcab->id,
+                'tab' => $team->gender,
+                'dokumen' => 'bindamping',
+            ], false),
+            $actor
+        );
+
+        return $savedCount;
+    }
+
+    /**
+     * @param  array<int|string, UploadedFile>  $files
+     */
+    public function unggahBatchPinkoncab(ContingentLeader $leader, ?Team $team, Kwarcab $kwarcab, string $gender, array $files, bool $editable, User $actor): int
+    {
+        $leader->load('documents');
+        $docsById = $leader->documents->keyBy('id');
+        $savedCount = 0;
+
+        foreach ($files as $docId => $uploaded) {
+            $doc = $docsById->get((int) $docId);
+            if (! $doc) {
+                continue;
+            }
+
+            $isRejected = $doc->stage1_status === 'tolak';
+            if ($doc->stage1_status === 'valid' || (! $editable && ! $isRejected)) {
+                continue;
+            }
+
+            $this->simpanFileDokumen($doc, $uploaded, $kwarcab, $actor);
+            $savedCount++;
+        }
+
+        if ($savedCount === 0) {
+            return 0;
+        }
+
+        $this->sinkronisasiStatusService->syncPinkoncab($leader);
+        if ($team) {
+            $this->sinkronisasiStatusService->syncTeam($team);
+        }
+
+        $kwTitle = $this->identitasKontingenService->kwarcabTitle($kwarcab->name);
+        $genderLabel = $gender === 'putra' ? 'Putra' : 'Putri';
+        $msg = $kwTitle.' mengunggah '.$savedCount.' dokumen Pinkoncab '.$genderLabel.' ('.$leader->full_name.').';
+
+        $this->logAktivitasService->catatLog(
+            'kwarcab_unggah_batch_pinkoncab',
+            $msg,
+            'berhasil',
+            ContingentLeader::class,
+            $leader->id,
+            actor: $actor
+        );
+
+        $this->notifikasiSistemService->kirimKeKwarda(
+            'administrasi',
+            'Dokumen Pinkoncab Diperbarui · '.$kwTitle,
+            $msg,
+            route('panitia.administrasi.kwarcab', [
+                'kwarcab' => $kwarcab->id,
+                'tab' => $gender,
+                'dokumen' => 'pinkoncab',
+            ], false),
+            $actor
+        );
+
+        return $savedCount;
+    }
 }

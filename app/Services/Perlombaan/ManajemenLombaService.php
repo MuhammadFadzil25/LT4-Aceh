@@ -129,11 +129,11 @@ class ManajemenLombaService
             'scoring_window_minutes' => (int) (($validated['scoring_window_minutes'] ?? null) ?: 45),
             'min_judges' => 3,
             'max_judges' => 5,
-            'assigned_judges_count' => 3,
+            'assigned_judges_count' => 0,
             'status' => $effectiveStatus,
             'description' => ($validated['description'] ?? null) ?: 'Mata lomba resmi LT-IV Aceh.',
             'instructions' => ($validated['instructions'] ?? null) ?: 'Regu hadir 15 menit sebelum lomba dimulai.',
-            'required_docs' => ['ID Card Peserta Resmi', 'Kartu Tanda Regu'],
+            'required_docs' => ['Kartu Tanda Regu'],
         ]);
 
         foreach ([
@@ -151,23 +151,6 @@ class ManajemenLombaService
                 'sort_order' => $idx + 1,
             ]);
         }
-
-        $defaultJudges = User::where('role', 'juri')
-            ->where('is_active', true)
-            ->whereDoesntHave('judgeAssignments')
-            ->orderBy('id')
-            ->limit(3)
-            ->get();
-
-        foreach ($defaultJudges as $jIdx => $judge) {
-            JudgeAssignment::create([
-                'competition_id' => $competition->id,
-                'user_id' => $judge->id,
-                'judge_index' => $jIdx + 1,
-                'initial_label' => 'Juri '.($jIdx + 1),
-            ]);
-        }
-        $competition->update(['assigned_judges_count' => $defaultJudges->count()]);
 
         $this->papanSkorService->invalidateCache($event->id);
 
@@ -285,6 +268,33 @@ class ManajemenLombaService
         return $criterion;
     }
 
+    /**
+     * @param  array{name: string, description?: string|null, min_score: int|float, max_score: int|float, weight_percent: int}  $validated
+     */
+    public function perbaruiRubrik(Competition $competition, RubricCriterion $criterion, array $validated, User $actor, string $logAction = 'ubah_rubrik', string $actorPrefix = 'Tim Kwarda'): RubricCriterion
+    {
+        $criterion->update([
+            'name' => $validated['name'],
+            'description' => array_key_exists('description', $validated) ? ($validated['description'] ?: null) : $criterion->description,
+            'min_score' => $validated['min_score'],
+            'max_score' => $validated['max_score'],
+            'weight' => round($validated['weight_percent'] / 100, 2),
+        ]);
+
+        $this->papanSkorService->invalidateCache($competition->event_id);
+
+        $this->logAktivitasService->catatLog(
+            $logAction,
+            $actorPrefix.' memperbarui indikator "'.$criterion->name.'" pada lomba '.$competition->code.'.',
+            'berhasil',
+            Competition::class,
+            $competition->id,
+            actor: $actor
+        );
+
+        return $criterion;
+    }
+
     public function hapusRubrik(Competition $competition, RubricCriterion $criterion, User $actor, string $logAction = 'hapus_rubrik', string $actorPrefix = 'Tim Kwarda'): string
     {
         $name = $criterion->name;
@@ -310,7 +320,7 @@ class ManajemenLombaService
      */
     public function sinkronJuri(Competition $competition, array $userIds, User $actor, string $logAction = 'atur_juri', string $actorPrefix = 'Tim Kwarda'): array
     {
-        $userIds = array_values($userIds);
+        $userIds = array_values(array_map('intval', array_filter($userIds, fn ($id) => $id !== null && $id !== '' && (int) $id > 0)));
         $targetCount = count($userIds);
 
         if (count(array_unique($userIds)) !== $targetCount) {
