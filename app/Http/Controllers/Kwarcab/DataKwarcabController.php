@@ -36,7 +36,11 @@ class DataKwarcabController extends Controller
 
         $docsTotal = count(SyaratBerkasService::KONTINGEN_DOCS);
         $docsUploaded = collect($ctx['kontingenDocs'])->filter(fn ($d) => ! empty($d['file_path']))->count();
-        $bioComplete = filled($kwarcab->name) && filled($kwarcab->contact_person) && filled($kwarcab->contact_phone);
+        $bioComplete = filled($kwarcab->chairperson_name)
+            && filled($kwarcab->secretary_name)
+            && filled($kwarcab->contact_person)
+            && filled($kwarcab->contact_phone);
+        $districts = config('aceh_kecamatan.'.$kwarcab->code, []);
 
         return view('kwarcab.data-kwarcab', [
             'user' => $ctx['user'],
@@ -50,6 +54,7 @@ class DataKwarcabController extends Controller
             'docsTotal' => $docsTotal,
             'docsUploaded' => $docsUploaded,
             'bioComplete' => $bioComplete,
+            'districts' => $districts,
             'isComplete' => $bioComplete && $docsUploaded >= $docsTotal,
         ]);
     }
@@ -65,18 +70,28 @@ class DataKwarcabController extends Controller
         }
 
         $validated = $request->validate([
-            'chairperson_name' => ['nullable', 'string', 'max:120'],
-            'secretary_name' => ['nullable', 'string', 'max:120'],
+            'chairperson_name' => ['required', 'string', 'max:120'],
+            'chairperson_id_number' => ['nullable', 'string', 'max:60'],
+            'secretary_name' => ['required', 'string', 'max:120'],
+            'secretary_id_number' => ['nullable', 'string', 'max:60'],
             'contact_person' => ['required', 'string', 'max:120'],
             'contact_phone' => ['required', 'string', 'max:30'],
             'office_email' => ['nullable', 'email', 'max:150'],
+            'district' => ['nullable', 'string', 'max:120'],
             'secretariat_address' => ['nullable', 'string', 'max:500'],
+        ], [
+            'chairperson_name.required' => 'Nama Ketua Kwarcab wajib diisi.',
+            'secretary_name.required' => 'Nama Sekretaris Kwarcab wajib diisi.',
+            'contact_person.required' => 'Penanggung jawab kontingen wajib diisi.',
+            'contact_phone.required' => 'No. HP penanggung jawab kontingen wajib diisi.',
         ]);
+
+        $validated['province'] = 'Aceh';
 
         $this->pendaftaranReguService->simpanDataKwarcab($kwarcab, $validated, Auth::user());
 
         return redirect()
             ->route('kwarcab.data.index')
-            ->with('success', 'Data identitas dan kontak Kwarcab berhasil disimpan.');
+            ->with('success', 'Data identitas Kwarcab berhasil disimpan.');
     }
 }

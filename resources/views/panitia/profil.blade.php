@@ -85,6 +85,14 @@
                         <dd class="mt-0.5 font-semibold text-[#2E1A0F]">{{ $user->phone ?: 'Belum diisi' }}</dd>
                     </div>
                     <div class="py-3.5">
+                        <dt class="text-[11px] font-medium text-slate-500">Struktur Kepanitiaan</dt>
+                        <dd class="mt-0.5 font-semibold text-[#2E1A0F]">{{ $user->committee_structure ?: 'Belum diisi' }}</dd>
+                    </div>
+                    <div class="py-3.5">
+                        <dt class="text-[11px] font-medium text-slate-500">Bidang Panitia</dt>
+                        <dd class="mt-0.5 font-semibold text-[#2E1A0F]">{{ $user->committee_division ?: 'Belum diisi' }}</dd>
+                    </div>
+                    <div class="py-3.5">
                         <dt class="text-[11px] font-medium text-slate-500">Jabatan</dt>
                         <dd class="mt-0.5 font-semibold text-[#2E1A0F]">{{ $user->position ?: 'Belum diisi' }}</dd>
                     </div>
@@ -209,12 +217,51 @@
                             <input id="phone" name="phone" type="text" value="{{ old('phone', $user->phone) }}" placeholder="0812-xxxx-xxxx" class="mt-1.5 h-10 w-full rounded-xl border border-[#DFD2C5] bg-[#FAF8F5] px-3.5 text-sm font-medium text-[#1E293B] focus:border-[#4A2C1D] focus:bg-white focus:outline-none">
                         </div>
                         <div>
+                            <label for="gender" class="block font-semibold text-slate-700">Jenis Kelamin</label>
+                            <select id="gender" name="gender" class="mt-1.5 h-10 w-full rounded-xl border border-[#DFD2C5] bg-[#FAF8F5] px-3.5 text-sm font-medium text-[#1E293B] focus:border-[#4A2C1D] focus:bg-white focus:outline-none">
+                                <option value="">-- Pilih --</option>
+                                <option value="L" @selected(old('gender', $user->gender) === 'L')>Laki-laki</option>
+                                <option value="P" @selected(old('gender', $user->gender) === 'P')>Perempuan</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="shirt_size" class="block font-semibold text-slate-700">Ukuran Baju</label>
+                            <select id="shirt_size" name="shirt_size" class="mt-1.5 h-10 w-full rounded-xl border border-[#DFD2C5] bg-[#FAF8F5] px-3.5 text-sm font-medium text-[#1E293B] focus:border-[#4A2C1D] focus:bg-white focus:outline-none">
+                                <option value="">-- Pilih Ukuran --</option>
+                                @foreach (['S', 'M', 'L', 'XL', 'XXL', 'XXXL'] as $sz)
+                                    <option value="{{ $sz }}" @selected(old('shirt_size', $user->shirt_size) === $sz)>{{ $sz }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div>
+                            <label for="committee_structure" class="block font-semibold text-slate-700">Struktur Kepanitiaan</label>
+                            <select id="committee_structure" name="committee_structure" class="mt-1.5 h-10 w-full rounded-xl border border-[#DFD2C5] bg-[#FAF8F5] px-3.5 text-sm font-medium text-[#1E293B] focus:border-[#4A2C1D] focus:bg-white focus:outline-none">
+                                <option value="">-- Pilih Struktur --</option>
+                                @foreach ($committeeStructures ?? [] as $struct)
+                                    <option value="{{ $struct }}" @selected(old('committee_structure', $user->committee_structure) === $struct)>{{ $struct }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div>
+                            <label for="committee_division" class="block font-semibold text-slate-700">Bidang Panitia</label>
+                            <select id="committee_division" name="committee_division" class="mt-1.5 h-10 w-full rounded-xl border border-[#DFD2C5] bg-[#FAF8F5] px-3.5 text-sm font-medium text-[#1E293B] focus:border-[#4A2C1D] focus:bg-white focus:outline-none">
+                                <option value="">-- Pilih Bidang --</option>
+                                @foreach ($committeeDivisions ?? [] as $div)
+                                    <option value="{{ $div->name }}" @selected(old('committee_division', $user->committee_division) === $div->name)>{{ $div->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div>
                             <label for="position" class="block font-semibold text-slate-700">Jabatan / Peran</label>
                             <input id="position" name="position" type="text" value="{{ old('position', $user->position) }}" placeholder="mis. Panitia Lapangan LT-IV" class="mt-1.5 h-10 w-full rounded-xl border border-[#DFD2C5] bg-[#FAF8F5] px-3.5 text-sm font-medium text-[#1E293B] focus:border-[#4A2C1D] focus:bg-white focus:outline-none">
                         </div>
                         <div>
                             <label for="unit_name" class="block font-semibold text-slate-700">Kwartir / Instansi</label>
                             <input id="unit_name" name="unit_name" type="text" value="{{ old('unit_name', $user->unit_name) }}" placeholder="Panitia LT-IV Aceh" class="mt-1.5 h-10 w-full rounded-xl border border-[#DFD2C5] bg-[#FAF8F5] px-3.5 text-sm font-medium text-[#1E293B] focus:border-[#4A2C1D] focus:bg-white focus:outline-none">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label for="address" class="block font-semibold text-slate-700">Alamat Domisili</label>
+                            <input id="address" name="address" type="text" value="{{ old('address', $user->address) }}" placeholder="Jalan, Gampong/Kelurahan, Kecamatan, Kabupaten/Kota" class="mt-1.5 h-10 w-full rounded-xl border border-[#DFD2C5] bg-[#FAF8F5] px-3.5 text-sm font-medium text-[#1E293B] focus:border-[#4A2C1D] focus:bg-white focus:outline-none">
                         </div>
                     </div>
 

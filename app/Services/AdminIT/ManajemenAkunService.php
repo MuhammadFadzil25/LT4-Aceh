@@ -2,6 +2,7 @@
 
 namespace App\Services\AdminIT;
 
+use App\Models\CommitteeDivision;
 use App\Models\Competition;
 use App\Models\Event;
 use App\Models\JudgeAssignment;
@@ -34,6 +35,8 @@ class ManajemenAkunService
             'assigned_post' => $u->assigned_post,
             'unit_name' => $u->unit_name,
             'committee_type' => $u->committee_type ?? ($u->role === 'kwarda' ? 'kwarda' : 'panitia'),
+            'committee_structure' => $u->committee_structure,
+            'committee_division' => $u->committee_division,
             'committee_label' => $u->committeeTypeLabel(),
             'is_active' => (bool) $u->is_active,
             'permissions' => $u->permissions ?? [],
@@ -102,6 +105,25 @@ class ManajemenAkunService
                 'judges_count' => (int) $c->judge_assignments_count,
             ])->values()->all();
 
+        $divisionMemberCounts = User::whereIn('role', User::STAFF_ROLES)
+            ->whereNotNull('committee_division')
+            ->selectRaw('committee_division, count(*) as total')
+            ->groupBy('committee_division')
+            ->pluck('total', 'committee_division');
+
+        $committeeDivisions = CommitteeDivision::orderBy('sort_order')
+            ->orderBy('name')
+            ->get()
+            ->map(fn (CommitteeDivision $d) => [
+                'id' => $d->id,
+                'name' => $d->name,
+                'structure_group' => $d->structure_group,
+                'description' => $d->description,
+                'sort_order' => (int) $d->sort_order,
+                'is_active' => (bool) $d->is_active,
+                'members_count' => (int) ($divisionMemberCounts[$d->name] ?? 0),
+            ])->values()->all();
+
         return [
             'kwardaUsers' => $kwardaUsers,
             'panitiaUsers' => $panitiaUsers,
@@ -109,12 +131,15 @@ class ManajemenAkunService
             'kwarcabAccounts' => $kwarcabAccounts,
             'adminUsers' => $adminUsers,
             'competitions' => $competitions,
+            'committeeDivisions' => $committeeDivisions,
+            'committeeStructures' => User::COMMITTEE_STRUCTURES,
             'stats' => [
                 'kwarda_count' => count($kwardaUsers),
                 'panitia_count' => count($panitiaUsers),
                 'juri_count' => count($judgeUsers),
                 'kwarcab_active_count' => collect($kwarcabAccounts)->whereNotNull('user')->count(),
                 'admin_count' => count($adminUsers),
+                'divisions_count' => count($committeeDivisions),
             ],
         ];
     }
@@ -139,8 +164,16 @@ class ManajemenAkunService
     {
         $validPermKeys = array_keys(User::KWARDA_PERMISSIONS);
 
-        if ($validated['role'] === 'kwarcab' && empty($validated['kwarcab_id'])) {
-            return ['ok' => false, 'error' => 'Pilih Kwarcab asal untuk akun role Kwarcab.'];
+        if ($validated['role'] === 'kwarcab') {
+            if (empty($validated['kwarcab_id'])) {
+                return ['ok' => false, 'error' => 'Pilih Kabupaten/Kota (Kwarcab) asal untuk akun kontingen.'];
+            }
+            $existingKwUser = User::where('role', 'kwarcab')
+                ->where('kwarcab_id', (int) $validated['kwarcab_id'])
+                ->exists();
+            if ($existingKwUser) {
+                return ['ok' => false, 'error' => 'Kabupaten/Kota tersebut sudah memiliki akun kontingen. Satu Kabupaten/Kota hanya boleh memiliki 1 akun Putra & Putri.'];
+            }
         }
 
         $targetComp = null;
@@ -189,6 +222,8 @@ class ManajemenAkunService
             'assigned_post' => ($validated['assigned_post'] ?? null) ?: null,
             'unit_name' => ($validated['unit_name'] ?? null) ?: $defaultUnit,
             'committee_type' => $committeeType,
+            'committee_structure' => $validated['role'] === 'panitia' ? (($validated['committee_structure'] ?? null) ?: null) : null,
+            'committee_division' => $validated['role'] === 'panitia' ? (($validated['committee_division'] ?? null) ?: null) : null,
             'is_active' => true,
             'must_change_password' => $mustChangePassword,
             'permissions' => $permissions,
@@ -288,7 +323,7 @@ class ManajemenAkunService
             'is_active' => $user->id === $actor->id ? true : $isActive,
         ];
 
-        foreach (['phone', 'identity_number', 'position', 'assigned_post', 'unit_name'] as $optionalField) {
+        foreach (['phone', 'identity_number', 'position', 'assigned_post', 'unit_name', 'committee_structure', 'committee_division'] as $optionalField) {
             if (array_key_exists($optionalField, $validated)) {
                 $updatePayload[$optionalField] = ($validated[$optionalField] ?? null) ?: null;
             }
@@ -334,10 +369,17 @@ class ManajemenAkunService
 
     /**
      * @param  array<string, mixed>  $validated
-     * @return array{kwarcab: Kwarcab, account: User, credential: array<string, mixed>}
+     * @return array{ok: bool, error?: string, kwarcab?: Kwarcab, account?: User, credential?: array<string, mixed>}
      */
     public function simpanAkunKwarcab(array $validated, bool $mustChangePassword, User $actor): array
     {
+        $exists = User::where('role', 'kwarcab')
+            ->where('kwarcab_id', (int) $validated['kwarcab_id'])
+            ->exists();
+        if ($exists) {
+            return ['ok' => false, 'error' => 'Kabupaten/Kota tersebut sudah memiliki akun kontingen. Satu Kabupaten/Kota hanya boleh memiliki 1 akun Putra & Putri.'];
+        }
+
         $plainPassword = ($validated['password'] ?? null) ?: $this->generateTemporaryPassword();
         $kw = Kwarcab::findOrFail($validated['kwarcab_id']);
 
@@ -364,6 +406,7 @@ class ManajemenAkunService
         );
 
         return [
+            'ok' => true,
             'kwarcab' => $kw,
             'account' => $account,
             'credential' => [
@@ -375,6 +418,77 @@ class ManajemenAkunService
                 'login_url' => route('login'),
             ],
         ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $validated
+     */
+    public function simpanBidang(array $validated, User $actor): CommitteeDivision
+    {
+        $division = CommitteeDivision::create([
+            'name' => $validated['name'],
+            'structure_group' => $validated['structure_group'] ?: 'Bidang Operasional',
+            'description' => ($validated['description'] ?? null) ?: null,
+            'sort_order' => (int) ($validated['sort_order'] ?? ((int) CommitteeDivision::max('sort_order') + 1)),
+            'is_active' => (bool) ($validated['is_active'] ?? true),
+        ]);
+
+        $this->logAktivitasService->catatLog(
+            'admin_tambah_bidang',
+            $actor->name.' menambah bidang kepanitiaan: '.$division->name.'.',
+            'berhasil',
+            CommitteeDivision::class,
+            $division->id,
+            actor: $actor
+        );
+
+        return $division;
+    }
+
+    /**
+     * @param  array<string, mixed>  $validated
+     */
+    public function perbaruiBidang(CommitteeDivision $division, array $validated, User $actor): CommitteeDivision
+    {
+        $oldName = $division->name;
+        $division->update([
+            'name' => $validated['name'],
+            'structure_group' => $validated['structure_group'] ?: 'Bidang Operasional',
+            'description' => ($validated['description'] ?? null) ?: null,
+            'sort_order' => (int) ($validated['sort_order'] ?? $division->sort_order),
+            'is_active' => (bool) ($validated['is_active'] ?? true),
+        ]);
+
+        if ($oldName !== $division->name) {
+            User::where('committee_division', $oldName)->update(['committee_division' => $division->name]);
+        }
+
+        $this->logAktivitasService->catatLog(
+            'admin_ubah_bidang',
+            $actor->name.' memperbarui bidang kepanitiaan: '.$division->name.'.',
+            'berhasil',
+            CommitteeDivision::class,
+            $division->id,
+            actor: $actor
+        );
+
+        return $division;
+    }
+
+    public function hapusBidang(CommitteeDivision $division, User $actor): void
+    {
+        $name = $division->name;
+        User::where('committee_division', $name)->update(['committee_division' => null]);
+        $division->delete();
+
+        $this->logAktivitasService->catatLog(
+            'admin_hapus_bidang',
+            $actor->name.' menghapus bidang kepanitiaan: '.$name.'.',
+            'berhasil',
+            CommitteeDivision::class,
+            $division->id,
+            actor: $actor
+        );
     }
 
     /**

@@ -160,6 +160,12 @@ const loadSwal = async () => {
 window.lt4LoadSwal = loadSwal;
 
 const lt4SwalConfig = {
+    toast: false,
+    position: 'center',
+    backdrop: 'rgba(36, 19, 10, 0.56)',
+    showClass: {
+        popup: 'lt4-swal-in',
+    },
     customClass: {
         popup: 'lt4-swal-popup',
         title: 'lt4-swal-title',
@@ -167,53 +173,116 @@ const lt4SwalConfig = {
         actions: 'lt4-swal-actions',
         confirmButton: 'lt4-swal-confirm',
         cancelButton: 'lt4-swal-cancel',
+        closeButton: 'lt4-swal-close',
     },
     buttonsStyling: false,
 };
 
-const lt4ToastConfig = {
-    toast: true,
-    position: 'top-end',
-    showConfirmButton: false,
-    timer: 2600,
-    timerProgressBar: true,
-    customClass: {
-        popup: 'lt4-swal-toast',
-        title: 'lt4-swal-toast-title',
-    },
+const mergeSwalCustomClass = (opts = {}) => {
+    const custom = opts.customClass || {};
+    const isDanger = opts.danger === true || custom.confirmButton === 'danger';
+    return {
+        popup: ['lt4-swal-popup', custom.popup].filter(Boolean).join(' '),
+        title: ['lt4-swal-title', custom.title].filter(Boolean).join(' '),
+        htmlContainer: ['lt4-swal-html', custom.htmlContainer].filter(Boolean).join(' '),
+        actions: ['lt4-swal-actions', custom.actions].filter(Boolean).join(' '),
+        confirmButton: [
+            isDanger ? 'lt4-swal-danger' : 'lt4-swal-confirm',
+            custom.confirmButton && custom.confirmButton !== 'danger' ? custom.confirmButton : '',
+        ].filter(Boolean).join(' '),
+        cancelButton: ['lt4-swal-cancel', custom.cancelButton].filter(Boolean).join(' '),
+        closeButton: ['lt4-swal-close', custom.closeButton].filter(Boolean).join(' '),
+    };
 };
 
 window.Lt4Swal = {
     fire: async (options = {}, ...rest) => {
         const Swal = await loadSwal();
         if (typeof options === 'string') {
-            return Swal.fire(options, ...rest);
+            return Swal.fire({
+                ...lt4SwalConfig,
+                title: options,
+                text: rest[0] || undefined,
+                icon: rest[1] || undefined,
+            });
         }
+        const { danger, ...swalOpts } = options;
         return Swal.fire({
             ...lt4SwalConfig,
-            ...options,
-            customClass: {
-                ...lt4SwalConfig.customClass,
-                ...(options.customClass || {}),
-            },
+            ...swalOpts,
+            toast: false,
+            position: 'center',
+            customClass: mergeSwalCustomClass({ ...swalOpts, danger }),
         });
+    },
+    success: (message, title = 'Berhasil') => window.Lt4Swal.fire({
+        icon: 'success',
+        title,
+        text: message,
+        confirmButtonText: 'Selesai',
+        timer: 3800,
+        timerProgressBar: true,
+    }),
+    error: (message, title = 'Perhatian') => window.Lt4Swal.fire({
+        icon: 'error',
+        title,
+        text: message,
+        confirmButtonText: 'Tutup',
+    }),
+    warning: (message, title = 'Informasi') => window.Lt4Swal.fire({
+        icon: 'warning',
+        title,
+        text: message,
+        confirmButtonText: 'Mengerti',
+    }),
+    info: (message, title = 'Informasi') => window.Lt4Swal.fire({
+        icon: 'info',
+        title,
+        text: message,
+        confirmButtonText: 'Mengerti',
+    }),
+    confirm: async ({
+        title = 'Konfirmasi Tindakan',
+        text = 'Pastikan data sudah benar sebelum melanjutkan.',
+        confirmText = 'Ya, Lanjutkan',
+        cancelText = 'Batal',
+        icon = 'question',
+        danger = false,
+    } = {}) => {
+        const res = await window.Lt4Swal.fire({
+            icon,
+            title,
+            text,
+            showCancelButton: true,
+            confirmButtonText: confirmText,
+            cancelButtonText: cancelText,
+            reverseButtons: true,
+            danger,
+            focusCancel: danger,
+        });
+        return Boolean(res?.isConfirmed);
     },
 };
 
+// Seluruh panggilan legacy Lt4Toast diarahkan ke modal terpusat di tengah layar
 window.Lt4Toast = {
     fire: async (options = {}, ...rest) => {
-        const Swal = await loadSwal();
         if (typeof options === 'string') {
-            return Swal.fire({ ...lt4ToastConfig, title: options });
+            return window.Lt4Swal.info(options);
         }
-        return Swal.fire({
-            ...lt4ToastConfig,
-            ...options,
-            customClass: {
-                ...lt4ToastConfig.customClass,
-                ...(options.customClass || {}),
-            },
-        });
+        const icon = options.icon || 'info';
+        const message = options.text || options.title || '';
+        const customTitle = options.text ? options.title : undefined;
+        if (icon === 'success') {
+            return window.Lt4Swal.success(message, customTitle || 'Berhasil');
+        }
+        if (icon === 'error') {
+            return window.Lt4Swal.error(message, customTitle || 'Perhatian');
+        }
+        if (icon === 'warning') {
+            return window.Lt4Swal.warning(message, customTitle || 'Informasi');
+        }
+        return window.Lt4Swal.info(message, customTitle || 'Informasi');
     },
 };
 
@@ -224,16 +293,15 @@ window.lt4ConfirmSubmit = (formOrEvent, options = {}) => {
 
     if (!form) return;
 
-    window.Lt4Swal.fire({
+    window.Lt4Swal.confirm({
         title: options.title || 'Konfirmasi Tindakan',
         text: options.text || 'Pastikan data sudah benar sebelum melanjutkan.',
         icon: options.icon || 'question',
-        showCancelButton: true,
-        confirmButtonText: options.confirmText || 'Ya, Lanjutkan',
-        cancelButtonText: options.cancelText || 'Batal',
-        reverseButtons: true,
-    }).then((result) => {
-        if (result.isConfirmed) {
+        confirmText: options.confirmText || 'Ya, Lanjutkan',
+        cancelText: options.cancelText || 'Batal',
+        danger: Boolean(options.danger),
+    }).then((confirmed) => {
+        if (confirmed) {
             form.submit();
         }
     });
@@ -371,9 +439,9 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             const flash = JSON.parse(flashEl.textContent || '{}');
             if (flash.success) {
-                window.Lt4Toast.fire({ icon: 'success', title: flash.success });
+                window.Lt4Swal.success(flash.success, flash.title || 'Berhasil');
             } else if (flash.error) {
-                window.Lt4Toast.fire({ icon: 'error', title: flash.error });
+                window.Lt4Swal.error(flash.error, 'Perhatian');
             }
         } catch (e) {}
     }

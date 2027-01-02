@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\AdminIT;
 
 use App\Http\Controllers\Controller;
+use App\Models\CommitteeDivision;
 use App\Models\Event;
 use App\Models\User;
 use App\Services\AdminIT\ManajemenAkunService;
@@ -21,7 +22,7 @@ class ManajemenAkunController extends Controller
         $event = Event::where('is_active', true)->first() ?? Event::firstOrFail();
         $data = $this->manajemenAkunService->daftarAkunData($event);
 
-        $initialTab = in_array($request->query('tab'), ['kwarda', 'panitia', 'juri', 'kwarcab', 'admin'], true)
+        $initialTab = in_array($request->query('tab'), ['kwarda', 'panitia', 'struktur', 'juri', 'kwarcab', 'admin'], true)
             ? $request->query('tab')
             : 'kwarda';
 
@@ -47,6 +48,8 @@ class ManajemenAkunController extends Controller
             'assigned_post' => ['nullable', 'string', 'max:120'],
             'unit_name' => ['nullable', 'string', 'max:140'],
             'committee_type' => ['nullable', Rule::in(array_keys(User::COMMITTEE_TYPES))],
+            'committee_structure' => ['nullable', 'string', 'max:100'],
+            'committee_division' => ['nullable', 'string', 'max:120'],
             'kwarcab_id' => ['nullable', 'integer', Rule::exists('kwarcabs', 'id')],
             'competition_id' => ['nullable', 'integer', Rule::exists('competitions', 'id')],
             'permissions' => ['nullable', 'array'],
@@ -82,6 +85,8 @@ class ManajemenAkunController extends Controller
             'assigned_post' => ['nullable', 'string', 'max:120'],
             'unit_name' => ['nullable', 'string', 'max:140'],
             'committee_type' => ['nullable', Rule::in(array_keys(User::COMMITTEE_TYPES))],
+            'committee_structure' => ['nullable', 'string', 'max:100'],
+            'committee_division' => ['nullable', 'string', 'max:120'],
             'is_active' => ['nullable', 'boolean'],
             'competition_id' => ['nullable', 'integer', Rule::exists('competitions', 'id')],
             'permissions' => ['nullable', 'array'],
@@ -119,10 +124,56 @@ class ManajemenAkunController extends Controller
             : ! app()->environment('testing');
 
         $result = $this->manajemenAkunService->simpanAkunKwarcab($validated, $mustChangePassword, Auth::user());
+        if (! ($result['ok'] ?? true)) {
+            return back()->with('error', $result['error']);
+        }
 
         return redirect()->route('admin.akun.index', ['tab' => 'kwarcab'])
             ->with('issued_account_credential', $result['credential'])
             ->with('success', 'Akun '.$result['kwarcab']->displayTitle().' dibuat dengan kata sandi sementara.');
+    }
+
+    public function simpanBidang(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'structure_group' => ['required', 'string', 'max:80'],
+            'description' => ['nullable', 'string', 'max:300'],
+            'sort_order' => ['nullable', 'integer', 'min:1', 'max:999'],
+            'is_active' => ['nullable', 'boolean'],
+        ]);
+        $validated['is_active'] = $request->boolean('is_active', true);
+
+        $division = $this->manajemenAkunService->simpanBidang($validated, Auth::user());
+
+        return redirect()->route('admin.akun.index', ['tab' => 'struktur'])
+            ->with('success', 'Bidang "'.$division->name.'" berhasil ditambahkan.');
+    }
+
+    public function perbaruiBidang(Request $request, CommitteeDivision $division)
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'structure_group' => ['required', 'string', 'max:80'],
+            'description' => ['nullable', 'string', 'max:300'],
+            'sort_order' => ['nullable', 'integer', 'min:1', 'max:999'],
+            'is_active' => ['nullable', 'boolean'],
+        ]);
+        $validated['is_active'] = $request->boolean('is_active', true);
+
+        $this->manajemenAkunService->perbaruiBidang($division, $validated, Auth::user());
+
+        return redirect()->route('admin.akun.index', ['tab' => 'struktur'])
+            ->with('success', 'Bidang "'.$division->name.'" berhasil diperbarui.');
+    }
+
+    public function hapusBidang(CommitteeDivision $division)
+    {
+        $name = $division->name;
+        $this->manajemenAkunService->hapusBidang($division, Auth::user());
+
+        return redirect()->route('admin.akun.index', ['tab' => 'struktur'])
+            ->with('success', 'Bidang "'.$name.'" berhasil dihapus.');
     }
 
     public function resetSandiPengguna(User $user)

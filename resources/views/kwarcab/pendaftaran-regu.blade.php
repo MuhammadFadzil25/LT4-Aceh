@@ -349,24 +349,24 @@
                             </td>
 
                             <td class="px-6 py-4 text-right">
-                                <div class="inline-flex flex-wrap items-center justify-end gap-1.5">
+                                <div class="inline-flex flex-nowrap items-center justify-end gap-1.5 whitespace-nowrap">
                                     @if ($canPromote)
-                                        <button type="button" @click="openPromoteModal({{ $p->id }}, @json($p->full_name))" class="inline-flex h-9 cursor-pointer items-center rounded-xl bg-amber-100 px-3 text-xs font-semibold text-[#92400E] hover:bg-amber-200">
+                                        <button type="button" @click="openPromoteModal({{ $p->id }}, @json($p->full_name))" class="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-xl bg-amber-100 px-3 text-xs font-semibold text-[#92400E] transition hover:bg-amber-200">
                                             Ganti Cadangan
                                         </button>
                                     @endif
 
                                     @if ($editable)
-                                        <button type="button" @click="openEditParticipant({{ Js::from($editPayload) }})" class="inline-flex h-9 cursor-pointer items-center rounded-xl border border-[#D8C9BA] bg-white px-3 text-xs font-semibold text-[#2E1A0F] hover:bg-[#FAF8F5]">
+                                        <button type="button" @click="openEditParticipant({{ Js::from($editPayload) }})" class="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-xl border border-[#D8C9BA] bg-white px-3 text-xs font-semibold text-[#2E1A0F] transition hover:bg-[#FAF8F5]">
                                             Edit
                                         </button>
                                     @endif
 
                                     @if ($canDeleteDraft)
-                                        <form method="POST" action="{{ route('kwarcab.peserta.destroy', $p) }}" @submit.prevent="lt4ConfirmSubmit($event, { title: 'Hapus Peserta?', text: 'Peserta {{ addslashes($p->full_name) }} akan dihapus dari slot.', confirmText: 'Ya, Hapus' })">
+                                        <form method="POST" action="{{ route('kwarcab.peserta.destroy', $p) }}" class="inline-flex shrink-0" @submit.prevent="lt4ConfirmSubmit($event, { title: 'Hapus Peserta?', text: 'Peserta {{ addslashes($p->full_name) }} akan dihapus dari slot.', confirmText: 'Ya, Hapus', danger: true })">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="inline-flex h-9 cursor-pointer items-center rounded-xl border border-red-200 bg-red-50 px-3 text-xs font-semibold text-[#B51F20] hover:bg-[#B51F20] hover:text-white">
+                                            <button type="submit" class="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-xl border border-red-200 bg-red-50 px-3 text-xs font-semibold text-[#B51F20] transition hover:bg-[#B51F20] hover:text-white">
                                                 Hapus
                                             </button>
                                         </form>
@@ -375,7 +375,7 @@
                                     <button
                                         type="button"
                                         @click="openParticipant({{ $p->id }})"
-                                        class="inline-flex h-9 cursor-pointer items-center justify-center rounded-xl px-3.5 text-xs font-semibold text-white transition {{ $isPutri ? 'bg-[#B51F20] hover:bg-[#8F1718]' : 'bg-[#4A2C1D] hover:bg-[#3B2114]' }}"
+                                        class="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-xl px-3.5 text-xs font-semibold text-white transition {{ $isPutri ? 'bg-[#B51F20] hover:bg-[#8F1718]' : 'bg-[#4A2C1D] hover:bg-[#3B2114]' }}"
                                     >
                                         <span>{{ $isDraftRegu ? 'Unggah Berkas' : 'Detail Berkas' }}</span>
                                     </button>
@@ -574,17 +574,8 @@
                                 </p>
                             </div>
 
-                            {{-- Header Kolom Desktop --}}
-                            <div class="hidden grid-cols-12 items-center gap-3 border-b border-black/[0.06] bg-white px-5 py-2.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#7A523B] md:grid">
-                                <div class="col-span-4">Dokumen</div>
-                                <div class="col-span-2">Validasi Berkas</div>
-                                <div class="col-span-2">Pemeriksa</div>
-                                <div class="col-span-2">Lapangan Hari-H</div>
-                                <div class="col-span-2 text-right">Aksi</div>
-                            </div>
-
-                            {{-- Daftar Dokumen Responsif Tunggal (Tanpa Duplikasi Input File) --}}
-                            <div class="divide-y divide-[#EFE6DC]">
+                            {{-- Grid Kartu Dokumen 2 Kolom (Ringkas & Hemat Ruang) --}}
+                            <div class="grid grid-cols-1 gap-2.5 p-4 md:grid-cols-2">
                                 @foreach ($row['docs'] as $doc)
                                     @php
                                         $dv = $doc['status'] === 'valid';
@@ -604,89 +595,52 @@
                                             'status' => $doc['status'],
                                         ];
                                     @endphp
-                                    <div class="grid grid-cols-1 gap-3 px-4 py-3.5 text-xs transition md:grid-cols-12 md:items-center md:px-5 {{ $dr || $s2r ? 'bg-red-50/40' : 'bg-white hover:bg-[#FAF8F5]/60' }}">
-                                        {{-- Dokumen --}}
-                                        <div class="min-w-0 md:col-span-4">
-                                            <div class="flex items-start justify-between gap-2 md:block">
-                                                <p class="font-semibold text-[#2E1A0F]">{{ $doc['doc_label'] }}</p>
-                                                <span class="shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-semibold md:hidden {{ $dv ? 'bg-emerald-50 text-[#15803D] ring-1 ring-emerald-200' : ($dr ? 'bg-red-50 text-[#B51F20] ring-1 ring-red-200' : ($hasDocFile ? 'bg-amber-50 text-[#92400E] ring-1 ring-amber-200' : 'bg-slate-100 text-slate-600')) }}">
+                                    <div class="flex items-center justify-between gap-3 rounded-2xl border p-3 text-xs transition {{ $dr || $s2r ? 'border-red-200 bg-red-50/40' : 'border-[#E7DDD3] bg-[#FCFBF9] hover:bg-white' }}">
+                                        <div class="min-w-0 flex-1">
+                                            <div class="flex flex-wrap items-center gap-1.5">
+                                                <p class="truncate font-semibold text-[#2E1A0F]">{{ $doc['doc_label'] }}</p>
+                                                <span class="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold {{ $dv ? 'bg-emerald-50 text-[#15803D] ring-1 ring-emerald-200' : ($dr ? 'bg-red-50 text-[#B51F20] ring-1 ring-red-200' : ($hasDocFile ? 'bg-amber-50 text-[#92400E] ring-1 ring-amber-200' : 'bg-slate-100 text-slate-600')) }}">
                                                     {{ $dv ? '✓ Valid' : ($dr ? '✗ Perbaiki' : ($hasDocFile ? ($isDraftRegu ? 'Terunggah' : 'Proses') : 'Kosong')) }}
                                                 </span>
+                                                @if (! $isDraftRegu && ($s2v || $s2r))
+                                                    <span class="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold {{ $s2v ? 'bg-emerald-50 text-[#15803D]' : 'bg-red-50 text-[#B51F20]' }}">
+                                                        {{ $s2v ? 'Fisik ✓' : 'Fisik ✗' }}
+                                                    </span>
+                                                @endif
                                             </div>
-                                            <p class="mt-0.5 text-[11px] {{ $hasDocFile ? 'text-slate-600' : 'text-[#92400E]' }}">
+                                            <p class="mt-0.5 truncate text-[11px] {{ $hasDocFile ? 'text-slate-600' : 'text-[#92400E]' }}">
                                                 {{ $doc['file_info']['size_label'] ?? 'Belum diunggah' }}
+                                                @if ($doc['verifier_name'])
+                                                    · {{ $doc['verifier_name'] }}
+                                                @endif
                                             </p>
                                             <p
                                                 x-show="fileNames[{{ $doc['id'] }}]"
                                                 x-cloak
-                                                class="mt-1 truncate text-[11px] font-semibold text-[#15803D]"
-                                                x-text="'Siap diunggah: ' + (fileNames[{{ $doc['id'] }}] || '')"
+                                                class="mt-0.5 truncate text-[11px] font-semibold text-[#15803D]"
+                                                x-text="'Siap: ' + (fileNames[{{ $doc['id'] }}] || '')"
                                             ></p>
                                             @if ($doc['note'])
-                                                <p class="mt-1 text-[11px] font-semibold text-[#B51F20]">{{ $doc['note'] }}</p>
+                                                <p class="mt-0.5 truncate text-[11px] font-semibold text-[#B51F20]">{{ $doc['note'] }}</p>
                                             @endif
                                         </div>
 
-                                        {{-- Validasi Berkas (Desktop) --}}
-                                        <div class="hidden md:col-span-2 md:block">
-                                            <span class="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold {{ $dv ? 'bg-emerald-50 text-[#15803D] ring-1 ring-emerald-200' : ($dr ? 'bg-red-50 text-[#B51F20] ring-1 ring-red-200' : ($hasDocFile ? 'bg-amber-50 text-[#92400E] ring-1 ring-amber-200' : 'bg-slate-100 text-slate-600')) }}">
-                                                {{ $dv ? '✓ Valid' : ($dr ? '✗ Perlu Perbaikan' : ($hasDocFile ? ($isDraftRegu ? 'Terunggah' : 'Proses') : 'Kosong')) }}
-                                            </span>
-                                        </div>
-
-                                        {{-- Pemeriksa (Desktop) --}}
-                                        <div class="hidden text-[11px] text-slate-600 md:col-span-2 md:block">
-                                            @if ($doc['verifier_name'])
-                                                <p class="font-semibold text-[#2E1A0F]">{{ $doc['verifier_name'] }}</p>
-                                                @if (! empty($doc['verified_at_label']))
-                                                    <p class="text-[10px] text-slate-500">{{ $doc['verified_at_label'] }}</p>
-                                                @endif
-                                            @else
-                                                <span class="text-slate-400">—</span>
-                                            @endif
-                                        </div>
-
-                                        {{-- Lapangan Hari-H (Desktop) --}}
-                                        <div class="hidden text-[11px] md:col-span-2 md:block">
-                                            @if ($isDraftRegu)
-                                                <span class="text-slate-500">Menunggu Submit</span>
-                                            @elseif ($s2v)
-                                                <span class="inline-flex rounded-full bg-emerald-50 px-2.5 py-0.5 font-semibold text-[#15803D] ring-1 ring-emerald-200">✓ Valid</span>
-                                                @if ($doc['stage2_verifier_name'])
-                                                    <p class="mt-0.5 text-[10px] text-slate-500">{{ $doc['stage2_verifier_name'] }}</p>
-                                                @endif
-                                            @elseif ($s2r)
-                                                <span class="inline-flex rounded-full bg-red-50 px-2.5 py-0.5 font-semibold text-[#B51F20] ring-1 ring-red-200">✗ Perlu Perbaikan</span>
-                                                @if ($doc['stage2_verifier_name'])
-                                                    <p class="mt-0.5 text-[10px] text-slate-500">{{ $doc['stage2_verifier_name'] }}</p>
-                                                @endif
-                                            @else
-                                                <span class="inline-flex rounded-full bg-slate-100 px-2.5 py-0.5 font-semibold text-slate-600">Proses</span>
-                                            @endif
-                                        </div>
-
-                                        {{-- Aksi: Lihat & Ganti (jika sudah diunggah) / Pilih File (jika kosong) --}}
-                                        <div class="flex items-center gap-2 md:col-span-2 md:justify-end">
+                                        <div class="flex shrink-0 items-center gap-1.5">
                                             @if ($hasDocFile)
                                                 <button
                                                     type="button"
                                                     @click="openDocModal({{ Js::from($previewItem) }})"
-                                                    class="inline-flex h-9 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#D8C9BA] bg-white px-3 text-[11px] font-semibold text-[#4A2C1D] transition hover:border-[#4A2C1D] hover:bg-[#FAF8F5] md:h-8.5 md:flex-none"
+                                                    class="inline-flex h-8.5 cursor-pointer items-center justify-center rounded-xl border border-[#D8C9BA] bg-white px-3 text-[11px] font-semibold text-[#4A2C1D] transition hover:border-[#4A2C1D] hover:bg-[#FAF8F5]"
                                                 >
-                                                    <span>Lihat</span>
+                                                    Lihat
                                                 </button>
                                             @endif
 
                                             @if ($canInputDoc)
                                                 <label
-                                                    class="inline-flex h-9 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl px-3 text-[11px] font-semibold transition md:h-8.5 md:flex-none {{ $hasDocFile ? 'border border-[#D8C9BA] bg-[#FAF8F5] text-[#4A2C1D] hover:border-[#4A2C1D] hover:bg-[#F1E8DE]' : 'bg-[#4A2C1D] text-white hover:bg-[#3B2114]' }}"
+                                                    class="inline-flex h-8.5 cursor-pointer items-center justify-center gap-1 rounded-xl px-3 text-[11px] font-semibold transition {{ $hasDocFile ? 'border border-[#D8C9BA] bg-[#FAF8F5] text-[#4A2C1D] hover:border-[#4A2C1D] hover:bg-[#F1E8DE]' : 'bg-[#4A2C1D] text-white hover:bg-[#3B2114]' }}"
                                                     :class="fileNames[{{ $doc['id'] }}] ? '!border-[#15803D] !bg-emerald-50 !text-[#15803D]' : ''"
                                                 >
-                                                    <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                                                        <polyline points="17 8 12 3 7 8"></polyline>
-                                                        <line x1="12" x2="12" y1="3" y2="15"></line>
-                                                    </svg>
                                                     <span x-text="fileNames[{{ $doc['id'] }}] ? 'Terpilih' : '{{ $hasDocFile ? 'Ganti' : 'Pilih File' }}'"></span>
                                                     <input
                                                         type="file"
@@ -886,15 +840,7 @@
                             </span>
                         </div>
 
-                        <div class="hidden grid-cols-12 items-center gap-3 border-b border-black/[0.06] bg-white px-5 py-2.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#7A523B] md:grid">
-                            <div class="col-span-4">Dokumen</div>
-                            <div class="col-span-2">Validasi Berkas</div>
-                            <div class="col-span-2">Pemeriksa</div>
-                            <div class="col-span-2">Lapangan Hari-H</div>
-                            <div class="col-span-2 text-right">Aksi</div>
-                        </div>
-
-                        <div class="divide-y divide-[#EFE6DC]">
+                        <div class="grid grid-cols-1 gap-2.5 p-4 md:grid-cols-2">
                             @foreach ($teamData['regu_docs'] as $doc)
                                 @php
                                     $dv = $doc['status'] === 'valid';
@@ -914,92 +860,39 @@
                                         'status' => $doc['status'],
                                     ];
                                 @endphp
-                                <div class="grid grid-cols-1 gap-3 px-4 py-3.5 text-xs transition md:grid-cols-12 md:items-center md:px-5 {{ $dr || $s2r ? 'bg-red-50/40' : 'bg-white hover:bg-[#FAF8F5]/60' }}">
-                                    <div class="min-w-0 md:col-span-4">
-                                        <div class="flex items-start justify-between gap-2 md:block">
-                                            <p class="font-semibold text-[#2E1A0F]">{{ $doc['doc_label'] }}</p>
-                                            <span class="shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-semibold md:hidden {{ $dv ? 'bg-emerald-50 text-[#15803D] ring-1 ring-emerald-200' : ($dr ? 'bg-red-50 text-[#B51F20] ring-1 ring-red-200' : ($hasDocFile ? 'bg-amber-50 text-[#92400E] ring-1 ring-amber-200' : 'bg-slate-100 text-slate-600')) }}">
+                                <div class="flex items-center justify-between gap-3 rounded-2xl border p-3 text-xs transition {{ $dr || $s2r ? 'border-red-200 bg-red-50/40' : 'border-[#E7DDD3] bg-[#FCFBF9] hover:bg-white' }}">
+                                    <div class="min-w-0 flex-1">
+                                        <div class="flex flex-wrap items-center gap-1.5">
+                                            <p class="truncate font-semibold text-[#2E1A0F]">{{ $doc['doc_label'] }}</p>
+                                            <span class="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold {{ $dv ? 'bg-emerald-50 text-[#15803D] ring-1 ring-emerald-200' : ($dr ? 'bg-red-50 text-[#B51F20] ring-1 ring-red-200' : ($hasDocFile ? 'bg-amber-50 text-[#92400E] ring-1 ring-amber-200' : 'bg-slate-100 text-slate-600')) }}">
                                                 {{ $dv ? '✓ Valid' : ($dr ? '✗ Perbaiki' : ($hasDocFile ? ($isDraftRegu ? 'Terunggah' : 'Proses') : 'Kosong')) }}
                                             </span>
                                         </div>
-                                        <p class="mt-0.5 text-[11px] {{ $hasDocFile ? 'text-slate-600' : 'text-[#92400E]' }}">
+                                        <p class="mt-0.5 truncate text-[11px] {{ $hasDocFile ? 'text-slate-600' : 'text-[#92400E]' }}">
                                             {{ $doc['file_info']['size_label'] ?? 'Belum diunggah' }}
+                                            @if ($doc['verifier_name'])
+                                                · {{ $doc['verifier_name'] }}
+                                            @endif
                                         </p>
-                                        <p
-                                            x-show="fileNames[{{ $doc['id'] }}]"
-                                            x-cloak
-                                            class="mt-1 truncate text-[11px] font-semibold text-[#15803D]"
-                                            x-text="'Siap diunggah: ' + (fileNames[{{ $doc['id'] }}] || '')"
-                                        ></p>
+                                        <p x-show="fileNames[{{ $doc['id'] }}]" x-cloak class="mt-0.5 truncate text-[11px] font-semibold text-[#15803D]" x-text="'Siap: ' + (fileNames[{{ $doc['id'] }}] || '')"></p>
                                         @if ($doc['note'])
-                                            <p class="mt-1 text-[11px] font-semibold text-[#B51F20]">{{ $doc['note'] }}</p>
+                                            <p class="mt-0.5 truncate text-[11px] font-semibold text-[#B51F20]">{{ $doc['note'] }}</p>
                                         @endif
                                     </div>
 
-                                    <div class="hidden md:col-span-2 md:block">
-                                        <span class="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold {{ $dv ? 'bg-emerald-50 text-[#15803D] ring-1 ring-emerald-200' : ($dr ? 'bg-red-50 text-[#B51F20] ring-1 ring-red-200' : ($hasDocFile ? 'bg-amber-50 text-[#92400E] ring-1 ring-amber-200' : 'bg-slate-100 text-slate-600')) }}">
-                                            {{ $dv ? '✓ Valid' : ($dr ? '✗ Perlu Perbaikan' : ($hasDocFile ? ($isDraftRegu ? 'Terunggah' : 'Proses') : 'Kosong')) }}
-                                        </span>
-                                    </div>
-
-                                    <div class="hidden text-[11px] text-slate-600 md:col-span-2 md:block">
-                                        @if ($doc['verifier_name'])
-                                            <p class="font-semibold text-[#2E1A0F]">{{ $doc['verifier_name'] }}</p>
-                                            @if (! empty($doc['verified_at_label']))
-                                                <p class="text-[10px] text-slate-500">{{ $doc['verified_at_label'] }}</p>
-                                            @endif
-                                        @else
-                                            <span class="text-slate-400">—</span>
-                                        @endif
-                                    </div>
-
-                                    <div class="hidden text-[11px] md:col-span-2 md:block">
-                                        @if ($isDraftRegu)
-                                            <span class="text-slate-500">Menunggu Submit</span>
-                                        @elseif ($s2v)
-                                            <span class="inline-flex rounded-full bg-emerald-50 px-2.5 py-0.5 font-semibold text-[#15803D] ring-1 ring-emerald-200">✓ Valid</span>
-                                            @if ($doc['stage2_verifier_name'])
-                                                <p class="mt-0.5 text-[10px] text-slate-500">{{ $doc['stage2_verifier_name'] }}</p>
-                                            @endif
-                                        @elseif ($s2r)
-                                            <span class="inline-flex rounded-full bg-red-50 px-2.5 py-0.5 font-semibold text-[#B51F20] ring-1 ring-red-200">✗ Perlu Perbaikan</span>
-                                            @if ($doc['stage2_verifier_name'])
-                                                <p class="mt-0.5 text-[10px] text-slate-500">{{ $doc['stage2_verifier_name'] }}</p>
-                                            @endif
-                                        @else
-                                            <span class="inline-flex rounded-full bg-slate-100 px-2.5 py-0.5 font-semibold text-slate-600">Proses</span>
-                                        @endif
-                                    </div>
-
-                                    <div class="flex items-center gap-2 md:col-span-2 md:justify-end">
+                                    <div class="flex shrink-0 items-center gap-1.5">
                                         @if ($hasDocFile)
-                                            <button
-                                                type="button"
-                                                @click="openDocModal({{ Js::from($previewItem) }})"
-                                                class="inline-flex h-9 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#D8C9BA] bg-white px-3 text-[11px] font-semibold text-[#4A2C1D] transition hover:border-[#4A2C1D] hover:bg-[#FAF8F5] md:h-8.5 md:flex-none"
-                                            >
-                                                <span>Lihat</span>
+                                            <button type="button" @click="openDocModal({{ Js::from($previewItem) }})" class="inline-flex h-8.5 cursor-pointer items-center justify-center rounded-xl border border-[#D8C9BA] bg-white px-3 text-[11px] font-semibold text-[#4A2C1D] transition hover:bg-[#FAF8F5]">
+                                                Lihat
                                             </button>
                                         @endif
-
                                         @if ($canInputDoc)
                                             <label
-                                                class="inline-flex h-9 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl px-3 text-[11px] font-semibold transition md:h-8.5 md:flex-none {{ $hasDocFile ? 'border border-[#D8C9BA] bg-[#FAF8F5] text-[#4A2C1D] hover:border-[#4A2C1D] hover:bg-[#F1E8DE]' : 'bg-[#4A2C1D] text-white hover:bg-[#3B2114]' }}"
+                                                class="inline-flex h-8.5 cursor-pointer items-center justify-center rounded-xl px-3 text-[11px] font-semibold transition {{ $hasDocFile ? 'border border-[#D8C9BA] bg-[#FAF8F5] text-[#4A2C1D] hover:bg-[#F1E8DE]' : 'bg-[#4A2C1D] text-white hover:bg-[#3B2114]' }}"
                                                 :class="fileNames[{{ $doc['id'] }}] ? '!border-[#15803D] !bg-emerald-50 !text-[#15803D]' : ''"
                                             >
-                                                <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                                                    <polyline points="17 8 12 3 7 8"></polyline>
-                                                    <line x1="12" x2="12" y1="3" y2="15"></line>
-                                                </svg>
                                                 <span x-text="fileNames[{{ $doc['id'] }}] ? 'Terpilih' : '{{ $hasDocFile ? 'Ganti' : 'Pilih File' }}'"></span>
-                                                <input
-                                                    type="file"
-                                                    name="files[{{ $doc['id'] }}]"
-                                                    accept=".pdf,.jpg,.jpeg,.png,.webp"
-                                                    class="sr-only"
-                                                    @change="onFilePicked({{ $doc['id'] }}, $event.target)"
-                                                >
+                                                <input type="file" name="files[{{ $doc['id'] }}]" accept=".pdf,.jpg,.jpeg,.png,.webp" class="sr-only" @change="onFilePicked({{ $doc['id'] }}, $event.target)">
                                             </label>
                                         @endif
                                     </div>
@@ -1125,7 +1018,7 @@
         </div>
     </template>
 
-    {{-- MODAL EDIT SEKOLAH & NAMA REGU (GAYA KWARDA / MACOS SHEET) --}}
+    {{-- MODAL EDIT SEKOLAH & NAMA REGU (LEBAR, 2 KOLOM, TANPA SCROLL) --}}
     <template x-teleport="body">
         <div
             x-show="teamModalOpen"
@@ -1134,40 +1027,39 @@
             @click.self="teamModalOpen = false"
             @keydown.escape.window="teamModalOpen = false"
         >
-            <div role="dialog" aria-modal="true" class="flex max-h-[calc(100dvh-2rem)] min-h-0 w-full max-w-lg flex-col overflow-hidden rounded-[26px] border border-[#E7DDD3] bg-[#F7F4F0] shadow-2xl">
-                <div class="flex shrink-0 items-center justify-between gap-3 border-b border-[#E7DDD3] bg-white px-5 py-3.5 sm:px-6">
+            <div role="dialog" aria-modal="true" class="flex max-h-[calc(100dvh-2rem)] min-h-0 w-full max-w-2xl flex-col overflow-hidden rounded-[26px] border border-[#E7DDD3] bg-[#F7F4F0] shadow-2xl">
+                <div class="flex shrink-0 items-center justify-between gap-3 border-b border-[#E7DDD3] bg-white px-6 py-4">
                     <div class="min-w-0">
                         <p class="text-[11px] font-semibold uppercase tracking-wider text-[#7A523B]">{{ $kwarcabTitle }} · Regu {{ $genderLabel }}</p>
                         <h3 class="font-display text-lg font-bold tracking-tight text-[#3B2114]">Data Sekolah</h3>
                     </div>
                     <button type="button" @click="teamModalOpen = false" aria-label="Tutup modal data sekolah" class="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#EDE7E0] text-[#4A2C1D] transition hover:bg-[#E2D6CA]">
-                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+                        <i data-lucide="x" class="h-4 w-4"></i>
                     </button>
                 </div>
                 <form method="POST" action="{{ route('kwarcab.regu.update', $team) }}" @submit.prevent="lt4ConfirmSubmit($event, { title: 'Simpan Data Sekolah?', text: 'Asal sekolah dan nomor gugusdepan akan disimpan.' })" class="flex min-h-0 flex-1 flex-col">
                     @csrf
                     @method('PUT')
-                    <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-5">
-                        <fieldset @disabled(! $editable) class="space-y-4 rounded-[22px] border border-[#E7DDD3] bg-white p-5 text-xs shadow-xs">
-                            <div>
+                    <div class="p-5 sm:p-6">
+                        <fieldset @disabled(! $editable) class="grid grid-cols-1 gap-4 rounded-[22px] border border-[#E7DDD3] bg-white p-5 text-xs shadow-xs sm:grid-cols-2">
+                            <div class="sm:col-span-2">
                                 <label class="block font-semibold text-[#2E1A0F]">Asal Sekolah (SMP/MTs) <span class="text-[#B51F20]">*</span></label>
-                                <input name="school_name" x-model="teamForm.school_name" required placeholder="mis. SMP Negeri 1 Banda Aceh" class="mt-1.5 h-11 w-full rounded-xl border border-[#D8C9BA] bg-[#FCFBF9] px-3.5 text-base font-medium text-[#2E1A0F] placeholder:text-slate-400 focus:border-[#4A2C1D] focus:bg-white focus:outline-none sm:text-sm">
+                                <input name="school_name" x-model="teamForm.school_name" required placeholder="mis. SMP Negeri 1 Banda Aceh" class="mt-1.5 h-10 w-full rounded-xl border border-[#D8C9BA] bg-[#FCFBF9] px-3.5 text-sm font-medium text-[#2E1A0F] placeholder:text-slate-400 focus:border-[#4A2C1D] focus:bg-white focus:outline-none">
                             </div>
                             <div>
                                 <label class="block font-semibold text-[#2E1A0F]">Nomor Gugusdepan <span class="text-[#B51F20]">*</span></label>
-                                <input name="school_gudep_number" x-model="teamForm.school_gudep_number" required maxlength="60" placeholder="mis. 01.001 / 01.002" class="mt-1.5 h-11 w-full rounded-xl border border-[#D8C9BA] bg-[#FCFBF9] px-3.5 text-base font-medium text-[#2E1A0F] placeholder:text-slate-400 focus:border-[#4A2C1D] focus:bg-white focus:outline-none sm:text-sm">
-                                <p class="mt-1 text-[11px] font-normal text-slate-500">Otomatis dipakai oleh seluruh {{ $studentLabelLower }} pada regu ini.</p>
+                                <input name="school_gudep_number" x-model="teamForm.school_gudep_number" required maxlength="60" placeholder="mis. 01.001 / 01.002" class="mt-1.5 h-10 w-full rounded-xl border border-[#D8C9BA] bg-[#FCFBF9] px-3.5 text-sm font-medium text-[#2E1A0F] placeholder:text-slate-400 focus:border-[#4A2C1D] focus:bg-white focus:outline-none">
                             </div>
                             <div>
                                 <label class="block font-semibold text-[#2E1A0F]">Nama Regu {{ $genderLabel }} <span class="font-normal text-slate-500">(Opsional)</span></label>
-                                <input name="name" x-model="teamForm.name" maxlength="120" placeholder="mis. Regu Elang / Regu Melati" class="mt-1.5 h-11 w-full rounded-xl border border-[#D8C9BA] bg-[#FCFBF9] px-3.5 text-base font-medium text-[#2E1A0F] placeholder:text-slate-400 focus:border-[#4A2C1D] focus:bg-white focus:outline-none sm:text-sm">
+                                <input name="name" x-model="teamForm.name" maxlength="120" placeholder="mis. Regu Elang / Regu Melati" class="mt-1.5 h-10 w-full rounded-xl border border-[#D8C9BA] bg-[#FCFBF9] px-3.5 text-sm font-medium text-[#2E1A0F] placeholder:text-slate-400 focus:border-[#4A2C1D] focus:bg-white focus:outline-none">
                             </div>
                         </fieldset>
                     </div>
-                    <div class="flex shrink-0 flex-col-reverse gap-2 border-t border-[#E7DDD3] bg-white px-5 py-3.5 sm:flex-row sm:justify-end sm:px-6">
-                        <button type="button" @click="teamModalOpen = false" class="h-9.5 w-full cursor-pointer rounded-xl border border-[#D8C9BA] bg-white px-4 text-xs font-semibold text-[#2E1A0F] transition hover:bg-[#FAF8F5] sm:w-auto">Batal</button>
+                    <div class="flex shrink-0 items-center justify-end gap-2.5 border-t border-[#E7DDD3] bg-white px-6 py-3.5">
+                        <button type="button" @click="teamModalOpen = false" class="inline-flex h-10 cursor-pointer items-center justify-center rounded-xl border border-[#D8C9BA] bg-white px-5 text-xs font-semibold text-[#2E1A0F] transition hover:bg-[#FAF8F5]">Batal</button>
                         @if ($editable)
-                            <button type="submit" class="h-9.5 w-full cursor-pointer rounded-xl bg-[#4A2C1D] px-5 text-xs font-semibold text-white transition hover:bg-[#3B2114] sm:w-auto">Simpan</button>
+                            <button type="submit" class="inline-flex h-10 cursor-pointer items-center justify-center rounded-xl bg-[#4A2C1D] px-6 text-xs font-semibold text-white transition hover:bg-[#3B2114]">Simpan</button>
                         @endif
                     </div>
                 </form>
@@ -1175,7 +1067,7 @@
         </div>
     </template>
 
-    {{-- MODAL TAMBAH / EDIT PESERTA (GAYA KWARDA / MACOS SHEET) --}}
+    {{-- MODAL TAMBAH / EDIT PESERTA (LEBAR, 2–3 KOLOM HEMAT TANPA SCROLL) --}}
     <template x-teleport="body">
         <div
             x-show="participantModalOpen"
@@ -1184,14 +1076,14 @@
             @click.self="participantModalOpen = false"
             @keydown.escape.window="participantModalOpen = false"
         >
-            <div role="dialog" aria-modal="true" class="flex max-h-[calc(100dvh-2rem)] min-h-0 w-full max-w-lg flex-col overflow-hidden rounded-[26px] border border-[#E7DDD3] bg-[#F7F4F0] shadow-2xl">
-                <div class="flex shrink-0 items-center justify-between gap-3 border-b border-[#E7DDD3] bg-white px-5 py-3.5 sm:px-6">
+            <div role="dialog" aria-modal="true" class="flex max-h-[calc(100dvh-2rem)] min-h-0 w-full max-w-3xl flex-col overflow-hidden rounded-[26px] border border-[#E7DDD3] bg-[#F7F4F0] shadow-2xl">
+                <div class="flex shrink-0 items-center justify-between gap-3 border-b border-[#E7DDD3] bg-white px-6 py-4">
                     <div class="min-w-0">
                         <p class="text-[11px] font-semibold uppercase tracking-wider text-[#7A523B]">{{ $kwarcabTitle }} · Regu {{ $genderLabel }}</p>
                         <h3 class="font-display text-lg font-bold tracking-tight text-[#3B2114]" x-text="participantEditMode ? 'Edit Biodata {{ $studentLabel }}' : 'Tambah {{ $studentLabel }}'"></h3>
                     </div>
                     <button type="button" @click="participantModalOpen = false" aria-label="Tutup modal peserta" class="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#EDE7E0] text-[#4A2C1D] transition hover:bg-[#E2D6CA]">
-                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+                        <i data-lucide="x" class="h-4 w-4"></i>
                     </button>
                 </div>
                 <form
@@ -1206,12 +1098,12 @@
                         <input type="hidden" name="_method" value="PUT">
                     </template>
 
-                    <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-5">
-                        <div class="space-y-4 rounded-[22px] border border-[#E7DDD3] bg-white p-5 text-xs shadow-xs">
+                    <div class="min-h-0 flex-1 overflow-y-auto p-5 sm:p-6">
+                        <div class="grid grid-cols-1 gap-3.5 rounded-[22px] border border-[#E7DDD3] bg-white p-5 text-xs shadow-xs sm:grid-cols-2 lg:grid-cols-3">
                             <template x-if="!participantEditMode">
                                 <div>
                                     <label class="block font-semibold text-[#2E1A0F]">Posisi Slot <span class="text-[#B51F20]">*</span></label>
-                                    <select name="slot_number" x-model="pForm.slot_number" required class="mt-1.5 h-11 w-full rounded-xl border border-[#D8C9BA] bg-[#FCFBF9] px-3.5 text-base font-medium text-[#2E1A0F] focus:border-[#4A2C1D] focus:bg-white focus:outline-none sm:text-sm">
+                                    <select name="slot_number" x-model="pForm.slot_number" required class="mt-1 h-10 w-full rounded-xl border border-[#D8C9BA] bg-[#FCFBF9] px-3 text-sm font-medium text-[#2E1A0F] focus:border-[#4A2C1D] focus:bg-white focus:outline-none">
                                         @foreach ($missingSlots as $ms)
                                             <option value="{{ $ms }}">{{ $ms === 1 ? 'PINRU (Slot 1)' : ($ms <= 6 ? 'Inti ' . $ms : 'Cadangan ' . ($ms - 6)) }}</option>
                                         @endforeach
@@ -1219,62 +1111,60 @@
                                 </div>
                             </template>
 
-                            <div class="rounded-xl border border-[#E7DDD3] bg-[#FAF8F5] px-3.5 py-2.5">
-                                <p class="text-[11px] font-medium text-slate-500">Asal Sekolah (Otomatis)</p>
-                                <p class="mt-0.5 text-sm font-semibold text-[#3B2114]">{{ $team->school_name ?: 'Belum diisi' }}</p>
+                            <div>
+                                <label class="block font-semibold text-[#2E1A0F]">Asal Sekolah</label>
+                                <input type="text" value="{{ $team->school_name ?: 'Belum diisi' }}" readonly class="mt-1 h-10 w-full cursor-not-allowed rounded-xl border border-[#E7DDD3] bg-[#F3EEE8] px-3 text-sm font-semibold text-[#4A2C1D]">
                             </div>
 
-                            <div>
+                            <div :class="participantEditMode ? 'sm:col-span-2 lg:col-span-2' : 'sm:col-span-2 lg:col-span-1'">
                                 <label class="block font-semibold text-[#2E1A0F]">Nama Lengkap {{ $studentLabel }} <span class="text-[#B51F20]">*</span></label>
-                                <input name="full_name" x-model="pForm.full_name" required class="mt-1.5 h-11 w-full rounded-xl border border-[#D8C9BA] bg-[#FCFBF9] px-3.5 text-base font-medium text-[#2E1A0F] focus:border-[#4A2C1D] focus:bg-white focus:outline-none sm:text-sm">
-                            </div>
-
-                            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                                <div>
-                                    <label class="block font-semibold text-[#2E1A0F]">Tempat Lahir</label>
-                                    <input name="birth_place" x-model="pForm.birth_place" maxlength="120" class="mt-1.5 h-11 w-full rounded-xl border border-[#D8C9BA] bg-[#FCFBF9] px-3.5 text-base font-medium text-[#2E1A0F] focus:border-[#4A2C1D] focus:bg-white focus:outline-none sm:text-sm">
-                                </div>
-                                <div>
-                                    <div class="flex items-center justify-between gap-2">
-                                        <label class="font-semibold text-[#2E1A0F]">Tanggal Lahir <span class="text-[#B51F20]">*</span></label>
-                                        <span class="rounded-full px-2 py-0.5 text-[10px] font-semibold" :class="modalAgeFeedback.ok ? 'bg-emerald-50 text-[#15803D]' : 'bg-red-50 text-[#B51F20]'" x-text="modalAgeFeedback.text"></span>
-                                    </div>
-                                    <input type="date" name="birth_date" x-model="pForm.birth_date" required class="mt-1.5 h-11 w-full rounded-xl border border-[#D8C9BA] bg-[#FCFBF9] px-3.5 text-base font-medium text-[#2E1A0F] focus:border-[#4A2C1D] focus:bg-white focus:outline-none sm:text-sm">
-                                </div>
-                            </div>
-
-                            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                                <div>
-                                    <div class="flex items-center justify-between">
-                                        <label class="font-semibold text-[#2E1A0F]">NISN (10 Digit) <span class="text-[#B51F20]">*</span></label>
-                                        <span class="text-[11px] font-semibold tabular-nums" :class="(pForm.nisn || '').length === 10 ? 'text-[#15803D]' : 'text-[#92400E]'" x-text="(pForm.nisn || '').length + '/10'"></span>
-                                    </div>
-                                    <input name="nisn" x-model="pForm.nisn" required pattern="\d{10}" maxlength="10" inputmode="numeric" class="mt-1.5 h-11 w-full rounded-xl border border-[#D8C9BA] bg-[#FCFBF9] px-3.5 text-base font-medium tabular-nums text-[#2E1A0F] focus:border-[#4A2C1D] focus:bg-white focus:outline-none sm:text-sm">
-                                </div>
-                                <div>
-                                    <div class="flex items-center justify-between">
-                                        <label class="font-semibold text-[#2E1A0F]">No. BPJS (13 Digit) <span class="text-[#B51F20]">*</span></label>
-                                        <span class="text-[11px] font-semibold tabular-nums" :class="(pForm.bpjs_number || '').length === 13 ? 'text-[#15803D]' : 'text-[#92400E]'" x-text="(pForm.bpjs_number || '').length + '/13'"></span>
-                                    </div>
-                                    <input name="bpjs_number" x-model="pForm.bpjs_number" required pattern="\d{13}" maxlength="13" inputmode="numeric" class="mt-1.5 h-11 w-full rounded-xl border border-[#D8C9BA] bg-[#FCFBF9] px-3.5 text-base font-medium tabular-nums text-[#2E1A0F] focus:border-[#4A2C1D] focus:bg-white focus:outline-none sm:text-sm">
-                                </div>
+                                <input name="full_name" x-model="pForm.full_name" required class="mt-1 h-10 w-full rounded-xl border border-[#D8C9BA] bg-[#FCFBF9] px-3 text-sm font-medium text-[#2E1A0F] focus:border-[#4A2C1D] focus:bg-white focus:outline-none">
                             </div>
 
                             <div>
+                                <label class="block font-semibold text-[#2E1A0F]">Tempat Lahir</label>
+                                <input name="birth_place" x-model="pForm.birth_place" maxlength="120" class="mt-1 h-10 w-full rounded-xl border border-[#D8C9BA] bg-[#FCFBF9] px-3 text-sm font-medium text-[#2E1A0F] focus:border-[#4A2C1D] focus:bg-white focus:outline-none">
+                            </div>
+
+                            <div class="lg:col-span-2">
+                                <div class="flex items-center justify-between gap-2">
+                                    <label class="font-semibold text-[#2E1A0F]">Tanggal Lahir <span class="text-[#B51F20]">*</span></label>
+                                    <span class="rounded-full px-2 py-0.5 text-[10px] font-semibold" :class="modalAgeFeedback.ok ? 'bg-emerald-50 text-[#15803D]' : 'bg-red-50 text-[#B51F20]'" x-text="modalAgeFeedback.text"></span>
+                                </div>
+                                <input type="date" name="birth_date" x-model="pForm.birth_date" required class="mt-1 h-10 w-full rounded-xl border border-[#D8C9BA] bg-[#FCFBF9] px-3 text-sm font-medium text-[#2E1A0F] focus:border-[#4A2C1D] focus:bg-white focus:outline-none">
+                            </div>
+
+                            <div>
+                                <div class="flex items-center justify-between">
+                                    <label class="font-semibold text-[#2E1A0F]">NISN (10 Digit) <span class="text-[#B51F20]">*</span></label>
+                                    <span class="text-[10px] font-semibold tabular-nums" :class="(pForm.nisn || '').length === 10 ? 'text-[#15803D]' : 'text-[#92400E]'" x-text="(pForm.nisn || '').length + '/10'"></span>
+                                </div>
+                                <input name="nisn" x-model="pForm.nisn" required pattern="\d{10}" maxlength="10" inputmode="numeric" class="mt-1 h-10 w-full rounded-xl border border-[#D8C9BA] bg-[#FCFBF9] px-3 text-sm font-medium tabular-nums text-[#2E1A0F] focus:border-[#4A2C1D] focus:bg-white focus:outline-none">
+                            </div>
+
+                            <div>
+                                <div class="flex items-center justify-between">
+                                    <label class="font-semibold text-[#2E1A0F]">No. BPJS (13 Digit) <span class="text-[#B51F20]">*</span></label>
+                                    <span class="text-[10px] font-semibold tabular-nums" :class="(pForm.bpjs_number || '').length === 13 ? 'text-[#15803D]' : 'text-[#92400E]'" x-text="(pForm.bpjs_number || '').length + '/13'"></span>
+                                </div>
+                                <input name="bpjs_number" x-model="pForm.bpjs_number" required pattern="\d{13}" maxlength="13" inputmode="numeric" class="mt-1 h-10 w-full rounded-xl border border-[#D8C9BA] bg-[#FCFBF9] px-3 text-sm font-medium tabular-nums text-[#2E1A0F] focus:border-[#4A2C1D] focus:bg-white focus:outline-none">
+                            </div>
+
+                            <div>
+                                <label class="block font-semibold text-[#2E1A0F]">Pas Foto <span class="font-normal text-slate-500">(Opsional)</span></label>
+                                <input type="file" name="photo" accept="image/*" onchange="window.lt4CompressFileInput?.(this)" class="mt-1 block h-10 w-full rounded-xl border border-[#D8C9BA] bg-[#FCFBF9] px-2 py-1.5 text-xs font-medium text-slate-700 file:mr-2 file:rounded-lg file:border-0 file:bg-[#4A2C1D] file:px-2.5 file:py-1 file:text-[11px] file:font-semibold file:text-white">
+                            </div>
+
+                            <div class="sm:col-span-2 lg:col-span-3">
                                 <label class="block font-semibold text-[#2E1A0F]">Catatan Kesehatan / Alergi <span class="font-normal text-slate-500">(Opsional)</span></label>
-                                <textarea name="health_notes" x-model="pForm.health_notes" rows="2" maxlength="600" placeholder="mis. Alergi makanan laut, asma ringan, dll." class="mt-1.5 w-full rounded-xl border border-[#D8C9BA] bg-[#FCFBF9] p-3 text-base font-medium text-[#2E1A0F] placeholder:text-slate-400 focus:border-[#4A2C1D] focus:bg-white focus:outline-none sm:text-sm"></textarea>
-                            </div>
-
-                            <div>
-                                <label class="block font-semibold text-[#2E1A0F]">Pas Foto Berseragam <span class="font-normal text-slate-500">(Opsional)</span></label>
-                                <input type="file" name="photo" accept="image/*" onchange="window.lt4CompressFileInput?.(this)" class="mt-1.5 block w-full rounded-xl border border-[#D8C9BA] bg-[#FCFBF9] p-2 text-xs font-medium text-slate-700 file:mr-2 file:rounded-lg file:border-0 file:bg-[#4A2C1D] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white">
+                                <input type="text" name="health_notes" x-model="pForm.health_notes" maxlength="600" placeholder="mis. Alergi makanan laut, asma ringan, atau kosongkan bila tidak ada" class="mt-1 h-10 w-full rounded-xl border border-[#D8C9BA] bg-[#FCFBF9] px-3.5 text-sm font-medium text-[#2E1A0F] placeholder:text-slate-400 focus:border-[#4A2C1D] focus:bg-white focus:outline-none">
                             </div>
                         </div>
                     </div>
 
-                    <div class="flex shrink-0 flex-col-reverse gap-2 border-t border-[#E7DDD3] bg-white px-5 py-3.5 sm:flex-row sm:justify-end sm:px-6">
-                        <button type="button" @click="participantModalOpen = false" class="h-9.5 w-full cursor-pointer rounded-xl border border-[#D8C9BA] bg-white px-4 text-xs font-semibold text-[#2E1A0F] transition hover:bg-[#FAF8F5] sm:w-auto">Batal</button>
-                        <button type="submit" class="h-9.5 w-full cursor-pointer rounded-xl bg-[#4A2C1D] px-5 text-xs font-semibold text-white transition hover:bg-[#3B2114] sm:w-auto">Simpan</button>
+                    <div class="flex shrink-0 items-center justify-end gap-2.5 border-t border-[#E7DDD3] bg-white px-6 py-3.5">
+                        <button type="button" @click="participantModalOpen = false" class="inline-flex h-10 cursor-pointer items-center justify-center rounded-xl border border-[#D8C9BA] bg-white px-5 text-xs font-semibold text-[#2E1A0F] transition hover:bg-[#FAF8F5]">Batal</button>
+                        <button type="submit" class="inline-flex h-10 cursor-pointer items-center justify-center rounded-xl bg-[#4A2C1D] px-6 text-xs font-semibold text-white transition hover:bg-[#3B2114]">Simpan</button>
                     </div>
                 </form>
             </div>

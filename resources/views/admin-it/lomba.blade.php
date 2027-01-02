@@ -70,14 +70,14 @@
                                 <p class="mt-1 text-[11px] tabular-nums text-slate-500" x-text="c.scored_teams_count + ' skor masuk'"></p>
                             </td>
                             <td class="px-6 py-3.5 text-right">
-                                <div class="inline-flex items-center gap-1.5">
-                                    <button type="button" @click="openDetailModal(c)" class="inline-flex h-8 cursor-pointer items-center rounded-lg bg-[#4A2C1D] px-3.5 text-xs font-semibold text-[#FCD34D] transition hover:bg-[#3B2114]">
+                                <div class="inline-flex flex-nowrap items-center justify-end gap-1.5 whitespace-nowrap">
+                                    <button type="button" @click="openDetailModal(c)" class="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-[#4A2C1D] px-3.5 text-xs font-semibold text-[#FCD34D] transition hover:bg-[#3B2114]">
                                         Detail
                                     </button>
-                                    <form method="POST" :action="'/admin/lomba/' + c.id" @submit.prevent="lt4ConfirmSubmit($event, { title: 'Hapus Mata Lomba?', text: 'Mata lomba ' + c.code + ' — ' + c.name + ' akan dipindahkan ke Arsip & Pemulihan.', confirmText: 'Ya, Hapus' })">
+                                    <form method="POST" :action="'/admin/lomba/' + c.id" class="inline-flex shrink-0" @submit.prevent="lt4ConfirmSubmit($event, { title: 'Hapus Mata Lomba?', text: 'Mata lomba ' + c.code + ' — ' + c.name + ' akan dipindahkan ke Arsip & Pemulihan.', confirmText: 'Ya, Hapus', danger: true })">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="inline-flex h-8 cursor-pointer items-center rounded-lg border border-red-200 bg-red-50 px-3 text-xs font-semibold text-red-700 transition hover:bg-red-600 hover:text-white">
+                                        <button type="submit" class="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-red-200 bg-red-50 px-3 text-xs font-semibold text-red-700 transition hover:bg-red-600 hover:text-white">
                                             Hapus
                                         </button>
                                     </form>
@@ -116,156 +116,152 @@
                         </div>
                     </div>
 
-                    {{-- Scrollable Single-Page Body (Tanpa Tab) --}}
+                    {{-- Scrollable Compact Body (Grid Atas 2 Kolom: Informasi & Juri, Bawah: Indikator) --}}
                     <div class="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain p-4 text-xs sm:p-5">
 
-                        {{-- 1. INFORMASI, JADWAL, PIC & DESKRIPSI --}}
-                        <form
-                            method="POST"
-                            :action="'/admin/lomba/' + detailForm.id"
-                            @submit.prevent="lt4ConfirmSubmit($event, { title: 'Simpan Perubahan Lomba?', text: 'Informasi, deskripsi, dan jadwal mata lomba akan diperbarui.' })"
-                            class="space-y-4 rounded-[22px] border border-[#E7DDD3] bg-white p-5 shadow-xs"
-                        >
-                            @csrf
-                            @method('PUT')
-                            <div class="border-b border-black/[0.06] pb-3">
-                                <h4 class="text-sm font-bold text-[#3B2114]">Informasi &amp; Deskripsi</h4>
-                            </div>
-
-                            <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-                                <div class="sm:col-span-2">
-                                    <label class="block font-semibold text-slate-700">Nama Mata Lomba</label>
-                                    <input name="name" x-model="detailForm.name" required class="mt-1 h-10 w-full rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] px-3 font-medium text-[#1E293B] focus:border-[#4A2C1D] focus:bg-white focus:outline-none">
-                                </div>
-
-                                <div>
-                                    <label class="block font-semibold text-slate-700">PIC Lomba</label>
-                                    <input name="pic_name" x-model="detailForm.pic_name" placeholder="Boleh dikosongkan / menyusul" class="mt-1 h-10 w-full rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] px-3 font-medium text-[#1E293B] focus:border-[#4A2C1D] focus:bg-white focus:outline-none">
-                                </div>
-                                <div>
-                                    <label class="block font-semibold text-slate-700">No. HP PIC</label>
-                                    <input name="pic_phone" x-model="detailForm.pic_phone" placeholder="08xx-xxxx-xxxx" class="mt-1 h-10 w-full rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] px-3 font-medium text-[#1E293B] focus:border-[#4A2C1D] focus:bg-white focus:outline-none">
-                                </div>
-                            </div>
-
-                            <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-4">
-                                <div>
-                                    <label class="block font-semibold text-slate-700">Hari</label>
-                                    <select name="day_number" x-model="detailForm.day_number" class="mt-1 h-10 w-full rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] px-3 font-medium text-[#1E293B]">
-                                        <option value="">Menyusul nanti</option>
-                                        <option value="1">Hari 1 (4 Apr)</option>
-                                        <option value="2">Hari 2 (5 Apr)</option>
-                                        <option value="3">Hari 3 (6 Apr)</option>
-                                        <option value="4">Hari 4 (7 Apr)</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label class="block font-semibold text-slate-700">Mulai</label>
-                                    <input type="time" name="start_time" x-model="detailForm.start_time" class="mt-1 h-10 w-full rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] px-3 font-medium text-[#1E293B]">
-                                </div>
-                                <div>
-                                    <label class="block font-semibold text-slate-700">Selesai</label>
-                                    <input type="time" name="end_time" x-model="detailForm.end_time" class="mt-1 h-10 w-full rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] px-3 font-medium text-[#1E293B]">
-                                </div>
-                                <div>
-                                    <label class="block font-semibold text-slate-700">Pos Lokasi</label>
-                                    <input name="location_post" x-model="detailForm.location_post" placeholder="Menyusul nanti" class="mt-1 h-10 w-full rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] px-3 font-medium text-[#1E293B]">
-                                </div>
-                            </div>
-
-                            <div>
-                                <label class="block font-semibold text-slate-700">Deskripsi Lomba</label>
-                                <textarea name="description" x-model="detailForm.description" rows="3" placeholder="Penjelasan singkat tujuan dan teknis mata lomba..." class="mt-1 w-full rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] p-3 font-medium text-[#1E293B] focus:border-[#4A2C1D] focus:bg-white focus:outline-none"></textarea>
-                            </div>
-
-                            <div>
-                                <label class="block font-semibold text-slate-700">Instruksi / Ketentuan Pos</label>
-                                <textarea name="instructions" x-model="detailForm.instructions" rows="2" placeholder="Aturan hadir, perlengkapan peserta, atau catatan pos..." class="mt-1 w-full rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] p-3 font-medium text-[#1E293B] focus:border-[#4A2C1D] focus:bg-white focus:outline-none"></textarea>
-                            </div>
-
-                            <div class="flex flex-wrap items-center justify-between gap-2 border-t border-black/[0.06] pt-3">
-                                <p class="text-[11px] font-medium text-slate-500">Status pelaksanaan dihitung otomatis sesuai waktu WIB.</p>
-                                <button type="submit" class="inline-flex h-9.5 cursor-pointer items-center rounded-xl bg-[#4A2C1D] px-5 font-semibold text-white transition hover:bg-[#3B2114]">
-                                    Simpan Informasi
-                                </button>
-                            </div>
-                        </form>
-
-                        {{-- 2. DEWAN JURI & FORM JURI --}}
-                        <div class="rounded-[22px] border border-[#E7DDD3] bg-white p-5 shadow-xs">
-                            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-black/[0.06] pb-3.5">
-                                <div>
-                                    <h4 class="text-sm font-bold text-[#3B2114]">Dewan Juri</h4>
-                                    <p class="mt-0.5 text-[11px] font-medium text-slate-500">Tetapkan 0 hingga 5 dewan juri. Akun juri dikelola di Manajemen Akun.</p>
-                                </div>
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <a :href="'/cetak/lomba/' + activeComp.id + '/form-juri?skema=rekap'" target="_blank" rel="noopener" class="inline-flex h-8.5 items-center rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] px-3 text-[11px] font-semibold text-[#4A2C1D] hover:bg-white">
-                                        Cetak Form Juri
-                                    </a>
-                                    <a :href="'/cetak/lomba/' + activeComp.id + '/form-juri-pdf'" target="_blank" rel="noopener" class="inline-flex h-8.5 items-center rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] px-3 text-[11px] font-semibold text-[#4A2C1D] hover:bg-white">
-                                        Unduh PDF
-                                    </a>
-                                </div>
-                            </div>
-
-                            <form method="POST" :action="'/admin/lomba/' + activeComp.id + '/juri'" class="mt-4 space-y-3">
+                        <div class="grid grid-cols-1 gap-4 lg:grid-cols-12">
+                            {{-- 1. INFORMASI, JADWAL, PIC & DESKRIPSI --}}
+                            <form
+                                method="POST"
+                                :action="'/admin/lomba/' + detailForm.id"
+                                @submit.prevent="lt4ConfirmSubmit($event, { title: 'Simpan Perubahan Lomba?', text: 'Informasi, deskripsi, dan jadwal mata lomba akan diperbarui.' })"
+                                class="flex flex-col space-y-3 rounded-[22px] border border-[#E7DDD3] bg-white p-4 shadow-xs sm:p-5 lg:col-span-7"
+                            >
                                 @csrf
+                                @method('PUT')
+                                <div class="border-b border-black/[0.06] pb-2.5">
+                                    <h4 class="font-display text-sm font-bold text-[#3B2114]">Informasi &amp; Deskripsi</h4>
+                                </div>
 
-                                <template x-if="allJudges.length === 0">
-                                    <div class="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-medium text-amber-900">
-                                        Belum ada akun Dewan Juri. Buat akun juri di <a href="{{ route('admin.akun.index', ['tab' => 'juri']) }}" class="font-semibold underline">Manajemen Akun</a> terlebih dahulu.
+                                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                    <div class="sm:col-span-2">
+                                        <label class="block font-semibold text-slate-700">Nama Mata Lomba</label>
+                                        <input name="name" x-model="detailForm.name" required class="mt-1 h-9.5 w-full rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] px-3 font-medium text-[#1E293B] focus:border-[#4A2C1D] focus:bg-white focus:outline-none">
                                     </div>
-                                </template>
-
-                                <div class="space-y-2.5">
-                                    <template x-for="(uid, idx) in selectedJudgeIds" :key="'ajm-'+idx">
-                                        <div class="flex items-center gap-2.5">
-                                            <span class="w-16 shrink-0 font-semibold text-[#4A2C1D]" x-text="'Juri ' + (idx + 1)"></span>
-                                            <select name="judge_user_ids[]" x-model="selectedJudgeIds[idx]" class="h-10 flex-1 rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] px-3 font-medium text-[#1E293B]">
-                                                <option value="">-- Pilih Akun Juri --</option>
-                                                <template x-for="j in allJudges" :key="'ajo-'+idx+'-'+j.id">
-                                                    <option :value="j.id" x-text="j.name + (j.assigned_competitions_summary ? ' (' + j.assigned_competitions_summary + ')' : ' (Tersedia)')"></option>
-                                                </template>
-                                            </select>
-                                            <button type="button" @click="removeJudgeSlot(idx)" aria-label="Hapus slot juri" class="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-red-200 bg-red-50 text-red-700 transition hover:bg-red-600 hover:text-white">
-                                                <i data-lucide="trash-2" class="h-4 w-4"></i>
-                                            </button>
-                                        </div>
-                                    </template>
-                                    <div x-show="selectedJudgeIds.length === 0" x-cloak class="rounded-2xl border border-dashed border-[#D8C9BA] bg-[#FAF8F5] px-4 py-5 text-center text-xs font-medium text-slate-500">
-                                        Belum ada juri yang ditetapkan pada mata lomba ini.
+                                    <div>
+                                        <label class="block font-semibold text-slate-700">PIC Lomba</label>
+                                        <input name="pic_name" x-model="detailForm.pic_name" placeholder="Menyusul nanti" class="mt-1 h-9.5 w-full rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] px-3 font-medium text-[#1E293B] focus:border-[#4A2C1D] focus:bg-white focus:outline-none">
+                                    </div>
+                                    <div>
+                                        <label class="block font-semibold text-slate-700">No. HP PIC</label>
+                                        <input name="pic_phone" x-model="detailForm.pic_phone" placeholder="08xx-xxxx-xxxx" class="mt-1 h-9.5 w-full rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] px-3 font-medium text-[#1E293B] focus:border-[#4A2C1D] focus:bg-white focus:outline-none">
                                     </div>
                                 </div>
 
-                                <div class="flex flex-wrap items-center justify-between gap-2 border-t border-black/[0.06] pt-3">
-                                    <button
-                                        type="button"
-                                        @click="addJudgeSlot()"
-                                        :disabled="selectedJudgeIds.length >= 5"
-                                        class="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] px-3.5 text-xs font-semibold text-[#4A2C1D] transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-45"
-                                    >
-                                        <i data-lucide="plus" class="h-3.5 w-3.5"></i>
-                                        <span>Tambah Juri</span>
-                                    </button>
+                                <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                                    <div>
+                                        <label class="block font-semibold text-slate-700">Hari</label>
+                                        <select name="day_number" x-model="detailForm.day_number" class="mt-1 h-9.5 w-full rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] px-2.5 font-medium text-[#1E293B]">
+                                            <option value="">Menyusul</option>
+                                            <option value="1">Hari 1</option>
+                                            <option value="2">Hari 2</option>
+                                            <option value="3">Hari 3</option>
+                                            <option value="4">Hari 4</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block font-semibold text-slate-700">Mulai</label>
+                                        <input type="time" name="start_time" x-model="detailForm.start_time" class="mt-1 h-9.5 w-full rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] px-2.5 font-medium text-[#1E293B]">
+                                    </div>
+                                    <div>
+                                        <label class="block font-semibold text-slate-700">Selesai</label>
+                                        <input type="time" name="end_time" x-model="detailForm.end_time" class="mt-1 h-9.5 w-full rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] px-2.5 font-medium text-[#1E293B]">
+                                    </div>
+                                    <div>
+                                        <label class="block font-semibold text-slate-700">Pos Lokasi</label>
+                                        <input name="location_post" x-model="detailForm.location_post" placeholder="Menyusul" class="mt-1 h-9.5 w-full rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] px-2.5 font-medium text-[#1E293B]">
+                                    </div>
+                                </div>
 
-                                    <button type="submit" class="inline-flex h-9.5 cursor-pointer items-center rounded-xl bg-[#4A2C1D] px-5 text-xs font-semibold text-white transition hover:bg-[#3B2114]">
-                                        Simpan Juri
+                                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                    <div>
+                                        <label class="block font-semibold text-slate-700">Deskripsi Lomba</label>
+                                        <textarea name="description" x-model="detailForm.description" rows="2" placeholder="Tujuan & teknis singkat..." class="mt-1 w-full rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] p-2.5 font-medium text-[#1E293B] focus:border-[#4A2C1D] focus:bg-white focus:outline-none"></textarea>
+                                    </div>
+                                    <div>
+                                        <label class="block font-semibold text-slate-700">Instruksi Pos</label>
+                                        <textarea name="instructions" x-model="detailForm.instructions" rows="2" placeholder="Catatan perlengkapan / aturan pos..." class="mt-1 w-full rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] p-2.5 font-medium text-[#1E293B] focus:border-[#4A2C1D] focus:bg-white focus:outline-none"></textarea>
+                                    </div>
+                                </div>
+
+                                <div class="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-black/[0.06] pt-3">
+                                    <p class="text-[11px] font-medium text-slate-500">Status otomatis mengikuti waktu WIB.</p>
+                                    <button type="submit" class="inline-flex h-9.5 cursor-pointer items-center justify-center rounded-xl bg-[#4A2C1D] px-5 font-semibold text-white transition hover:bg-[#3B2114]">
+                                        Simpan Informasi
                                     </button>
                                 </div>
                             </form>
+
+                            {{-- 2. DEWAN JURI & FORM JURI --}}
+                            <div class="flex flex-col rounded-[22px] border border-[#E7DDD3] bg-white p-4 shadow-xs sm:p-5 lg:col-span-5">
+                                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-black/[0.06] pb-2.5">
+                                    <div>
+                                        <h4 class="font-display text-sm font-bold text-[#3B2114]">Dewan Juri (0–5)</h4>
+                                    </div>
+                                    <a :href="'/cetak/lomba/' + activeComp.id + '/form-juri-pdf'" target="_blank" rel="noopener" class="inline-flex h-8 items-center justify-center rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] px-3 text-[11px] font-semibold text-[#4A2C1D] hover:bg-white">
+                                        Unduh PDF
+                                    </a>
+                                </div>
+
+                                <form method="POST" :action="'/admin/lomba/' + activeComp.id + '/juri'" class="mt-3 flex flex-1 flex-col space-y-3">
+                                    @csrf
+
+                                    <template x-if="allJudges.length === 0">
+                                        <div class="rounded-2xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs font-medium text-amber-900">
+                                            Belum ada akun Dewan Juri. Buat di <a href="{{ route('admin.akun.index', ['tab' => 'juri']) }}" class="font-semibold underline">Manajemen Akun</a>.
+                                        </div>
+                                    </template>
+
+                                    <div class="flex-1 space-y-2">
+                                        <template x-for="(uid, idx) in selectedJudgeIds" :key="'ajm-'+idx">
+                                            <div class="flex items-center gap-2">
+                                                <span class="w-12 shrink-0 font-semibold text-[#4A2C1D]" x-text="'Juri ' + (idx + 1)"></span>
+                                                <select name="judge_user_ids[]" x-model="selectedJudgeIds[idx]" class="h-9.5 min-w-0 flex-1 rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] px-2.5 font-medium text-[#1E293B]">
+                                                    <option value="">-- Pilih Akun Juri --</option>
+                                                    <template x-for="j in allJudges" :key="'ajo-'+idx+'-'+j.id">
+                                                        <option :value="j.id" x-text="j.name + (j.assigned_competitions_summary ? ' (' + j.assigned_competitions_summary + ')' : ' (Tersedia)')"></option>
+                                                    </template>
+                                                </select>
+                                                <button type="button" @click="removeJudgeSlot(idx)" aria-label="Hapus slot juri" class="flex h-9.5 w-9.5 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-red-200 bg-red-50 text-red-700 transition hover:bg-red-600 hover:text-white">
+                                                    <i data-lucide="trash-2" class="h-4 w-4"></i>
+                                                </button>
+                                            </div>
+                                        </template>
+                                        <div x-show="selectedJudgeIds.length === 0" x-cloak class="rounded-2xl border border-dashed border-[#D8C9BA] bg-[#FAF8F5] px-4 py-6 text-center text-xs font-medium text-slate-500">
+                                            Belum ada juri ditetapkan.
+                                        </div>
+                                    </div>
+
+                                    <div class="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-black/[0.06] pt-3">
+                                        <button
+                                            type="button"
+                                            @click="addJudgeSlot()"
+                                            :disabled="selectedJudgeIds.length >= 5"
+                                            class="inline-flex h-9.5 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] px-3.5 text-xs font-semibold text-[#4A2C1D] transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-45"
+                                        >
+                                            <i data-lucide="plus" class="h-3.5 w-3.5"></i>
+                                            <span>Tambah Juri</span>
+                                        </button>
+
+                                        <button type="submit" class="inline-flex h-9.5 cursor-pointer items-center justify-center rounded-xl bg-[#4A2C1D] px-5 text-xs font-semibold text-white transition hover:bg-[#3B2114]">
+                                            Simpan Juri
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
                         </div>
 
                         {{-- 3. INDIKATOR PENILAIAN (RUBRIK) --}}
                         <div class="space-y-4">
                             <div class="overflow-hidden rounded-[22px] border border-[#E7DDD3] bg-white shadow-xs">
                                 <div class="flex flex-wrap items-center justify-between gap-2 border-b border-black/[0.06] bg-[#FAF8F5] px-5 py-3">
-                                    <h4 class="text-sm font-bold text-[#3B2114]">Indikator Penilaian</h4>
+                                    <h4 class="font-display text-sm font-bold text-[#3B2114]">Indikator Penilaian</h4>
                                     <span class="rounded-full px-3 py-1 text-[11px] font-semibold tabular-nums" :class="totalRubricWeight === 100 ? 'bg-emerald-50 text-[#15803D]' : 'bg-amber-50 text-[#B45309]'" x-text="'Total Bobot: ' + totalRubricWeight + '%'"></span>
                                 </div>
 
                                 <div class="divide-y divide-black/[0.05]">
                                     <template x-for="crit in activeComp.criteria" :key="'acr-'+crit.id">
-                                        <div class="p-4">
+                                        <div class="px-4 py-3 sm:px-5">
                                             <form method="POST" :action="'/admin/lomba/' + activeComp.id + '/rubrik/' + crit.id" class="grid grid-cols-1 gap-2.5 sm:grid-cols-12 sm:items-end">
                                                 @csrf
                                                 @method('PUT')
@@ -288,13 +284,13 @@
                                                     </div>
                                                 </div>
                                                 <div class="flex items-center justify-end gap-1.5 sm:col-span-3">
-                                                    <button type="submit" class="inline-flex h-9.5 cursor-pointer items-center rounded-xl bg-[#4A2C1D] px-3.5 text-xs font-semibold text-white transition hover:bg-[#3B2114]">
+                                                    <button type="submit" class="inline-flex h-9.5 cursor-pointer items-center justify-center rounded-xl bg-[#4A2C1D] px-3.5 text-xs font-semibold text-white transition hover:bg-[#3B2114]">
                                                         Simpan
                                                     </button>
                                                     <button
                                                         type="button"
                                                         @click="submitDeleteRubric(crit)"
-                                                        class="inline-flex h-9.5 cursor-pointer items-center rounded-xl border border-red-200 bg-red-50 px-3 text-xs font-semibold text-red-700 transition hover:bg-red-600 hover:text-white"
+                                                        class="inline-flex h-9.5 cursor-pointer items-center justify-center rounded-xl border border-red-200 bg-red-50 px-3 text-xs font-semibold text-red-700 transition hover:bg-red-600 hover:text-white"
                                                     >
                                                         Hapus
                                                     </button>
@@ -302,13 +298,13 @@
                                             </form>
                                         </div>
                                     </template>
-                                    <div x-show="activeComp.criteria.length === 0" x-cloak class="px-5 py-8 text-center text-xs font-medium text-slate-400">
+                                    <div x-show="activeComp.criteria.length === 0" x-cloak class="px-5 py-6 text-center text-xs font-medium text-slate-400">
                                         Belum ada indikator penilaian pada lomba ini.
                                     </div>
                                 </div>
 
                                 {{-- Tambah Indikator Baru --}}
-                                <form method="POST" :action="'/admin/lomba/' + activeComp.id + '/rubrik'" class="space-y-3 border-t border-black/[0.06] bg-[#FAF8F5] p-4 sm:p-5">
+                                <form method="POST" :action="'/admin/lomba/' + activeComp.id + '/rubrik'" class="space-y-2.5 border-t border-black/[0.06] bg-[#FAF8F5] p-4 sm:px-5">
                                     @csrf
                                     <p class="text-xs font-semibold text-[#3B2114]">+ Tambah Indikator Baru</p>
                                     <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-12 sm:items-end">
@@ -345,79 +341,82 @@
                             </form>
                         </div>
                     </div>
+
+                    {{-- Sticky Footer --}}
+                    <div class="flex shrink-0 items-center justify-end border-t border-[#E7DDD3] bg-white px-6 py-3.5">
+                        <button type="button" @click="detailModalOpen = false" class="inline-flex h-10 cursor-pointer items-center justify-center rounded-xl border border-[#D8C9BA] bg-white px-5 text-xs font-semibold text-[#2E1A0F] transition hover:bg-[#FAF8F5]">
+                            Tutup
+                        </button>
+                    </div>
                 </div>
             </template>
         </div>
     </template>
 
-    {{-- MODAL TAMBAH MATA LOMBA (MACOS SHEET) --}}
+    {{-- MODAL TAMBAH MATA LOMBA (LEBAR, TANPA SCROLL, STICKY FOOTER) --}}
     <template x-teleport="body">
         <div x-show="createModalOpen" x-cloak class="fixed inset-0 z-[60] flex items-center justify-center bg-[#24130A]/55 p-3 backdrop-blur-sm sm:p-6" @click.self="createModalOpen = false" @keydown.escape.window="createModalOpen = false">
-            <div role="dialog" aria-modal="true" class="flex max-h-[calc(100dvh-2rem)] w-full max-w-lg flex-col overflow-hidden rounded-[26px] border border-[#E7DDD3] bg-[#F7F4F0] shadow-2xl">
-                <div class="flex shrink-0 items-center justify-between border-b border-[#E7DDD3] bg-white px-5 py-3.5 sm:px-6">
-                    <div>
-                        <p class="text-[11px] font-semibold uppercase tracking-wider text-[#7A523B]">Kode otomatis (01, 02, ...)</p>
-                        <h3 class="font-display text-lg font-bold tracking-tight text-[#3B2114]">Tambah Mata Lomba</h3>
-                    </div>
+            <div role="dialog" aria-modal="true" class="flex max-h-[calc(100dvh-2rem)] min-h-0 w-full max-w-2xl flex-col overflow-hidden rounded-[26px] border border-[#E7DDD3] bg-[#F7F4F0] shadow-2xl">
+                <div class="flex shrink-0 items-center justify-between border-b border-[#E7DDD3] bg-white px-6 py-4">
+                    <h3 class="font-display text-lg font-bold tracking-tight text-[#3B2114]">Tambah Mata Lomba</h3>
                     <button type="button" @click="createModalOpen = false" aria-label="Tutup modal tambah lomba" class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-[#EDE7E0] text-[#4A2C1D] transition hover:bg-[#E2D6CA]">
                         <i data-lucide="x" class="h-4 w-4"></i>
                     </button>
                 </div>
 
-                <form method="POST" action="{{ route('admin.lomba.store') }}" @submit.prevent="lt4ConfirmSubmit($event, { title: 'Tambah Lomba Baru?', text: 'Mata lomba baru dibuat tanpa juri. Anda bisa mengatur deskripsi, rubrik, dan juri lewat tombol Detail.' })" class="min-h-0 flex-1 space-y-3.5 overflow-y-auto p-5 text-xs sm:p-6">
+                <form method="POST" action="{{ route('admin.lomba.store') }}" @submit.prevent="lt4ConfirmSubmit($event, { title: 'Tambah Lomba Baru?', text: 'Mata lomba baru dibuat tanpa juri. Anda bisa mengatur deskripsi, rubrik, dan juri lewat tombol Detail.' })" class="flex min-h-0 flex-1 flex-col">
                     @csrf
-                    <div class="space-y-3 rounded-[20px] border border-[#E7DDD3] bg-white p-4">
-                        <div>
-                            <label class="block font-semibold text-slate-700">Nama Mata Lomba</label>
-                            <input name="name" required placeholder="Contoh: Morse & Semaphore" class="mt-1 h-10 w-full rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] px-3 font-medium text-[#1E293B]">
-                        </div>
+                    <div class="p-5 sm:p-6">
+                        <div class="grid grid-cols-1 gap-3.5 rounded-[22px] border border-[#E7DDD3] bg-white p-5 text-xs shadow-xs sm:grid-cols-2">
+                            <div>
+                                <label class="block font-semibold text-slate-700">Nama Mata Lomba <span class="text-[#B51F20]">*</span></label>
+                                <input name="name" required placeholder="Contoh: Morse & Semaphore" class="mt-1 h-10 w-full rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] px-3 text-sm font-medium text-[#1E293B]">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-700">Pos Lokasi <span class="font-normal text-slate-500">(Opsional)</span></label>
+                                <input name="location_post" placeholder="Boleh menyusul" class="mt-1 h-10 w-full rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] px-3 text-sm font-medium text-[#1E293B]">
+                            </div>
 
-                        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                             <div>
-                                <label class="block font-semibold text-slate-700">PIC Lomba (Opsional)</label>
-                                <input name="pic_name" placeholder="Boleh menyusul" class="mt-1 h-10 w-full rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] px-3 font-medium text-[#1E293B]">
+                                <label class="block font-semibold text-slate-700">PIC Lomba <span class="font-normal text-slate-500">(Opsional)</span></label>
+                                <input name="pic_name" placeholder="Boleh menyusul" class="mt-1 h-10 w-full rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] px-3 text-sm font-medium text-[#1E293B]">
                             </div>
                             <div>
-                                <label class="block font-semibold text-slate-700">No. HP PIC (Opsional)</label>
-                                <input name="pic_phone" placeholder="08xx-xxxx-xxxx" class="mt-1 h-10 w-full rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] px-3 font-medium text-[#1E293B]">
+                                <label class="block font-semibold text-slate-700">No. HP PIC <span class="font-normal text-slate-500">(Opsional)</span></label>
+                                <input name="pic_phone" placeholder="08xx-xxxx-xxxx" class="mt-1 h-10 w-full rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] px-3 text-sm font-medium text-[#1E293B]">
                             </div>
-                        </div>
 
-                        <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                            <div>
-                                <label class="block font-semibold text-slate-700">Hari (Opsional)</label>
-                                <select name="day_number" class="mt-1 h-10 w-full rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] px-3 font-medium text-[#1E293B]">
-                                    <option value="">Menyusul nanti</option>
-                                    <option value="1">Hari 1 (4 Apr)</option>
-                                    <option value="2">Hari 2 (5 Apr)</option>
-                                    <option value="3">Hari 3 (6 Apr)</option>
-                                    <option value="4">Hari 4 (7 Apr)</option>
-                                </select>
+                            <div class="grid grid-cols-3 gap-3 sm:col-span-2">
+                                <div>
+                                    <label class="block font-semibold text-slate-700">Hari</label>
+                                    <select name="day_number" class="mt-1 h-10 w-full rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] px-3 text-sm font-medium text-[#1E293B]">
+                                        <option value="">Menyusul</option>
+                                        <option value="1">Hari 1</option>
+                                        <option value="2">Hari 2</option>
+                                        <option value="3">Hari 3</option>
+                                        <option value="4">Hari 4</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block font-semibold text-slate-700">Mulai</label>
+                                    <input type="time" name="start_time" class="mt-1 h-10 w-full rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] px-3 text-sm font-medium text-[#1E293B]">
+                                </div>
+                                <div>
+                                    <label class="block font-semibold text-slate-700">Selesai</label>
+                                    <input type="time" name="end_time" class="mt-1 h-10 w-full rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] px-3 text-sm font-medium text-[#1E293B]">
+                                </div>
                             </div>
-                            <div>
-                                <label class="block font-semibold text-slate-700">Mulai</label>
-                                <input type="time" name="start_time" class="mt-1 h-10 w-full rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] px-3 font-medium text-[#1E293B]">
-                            </div>
-                            <div>
-                                <label class="block font-semibold text-slate-700">Selesai</label>
-                                <input type="time" name="end_time" class="mt-1 h-10 w-full rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] px-3 font-medium text-[#1E293B]">
-                            </div>
-                        </div>
 
-                        <div>
-                            <label class="block font-semibold text-slate-700">Pos Lokasi (Opsional)</label>
-                            <input name="location_post" placeholder="Boleh menyusul" class="mt-1 h-10 w-full rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] px-3 font-medium text-[#1E293B]">
-                        </div>
-
-                        <div>
-                            <label class="block font-semibold text-slate-700">Deskripsi Lomba (Opsional)</label>
-                            <textarea name="description" rows="2" placeholder="Deskripsi singkat mata lomba..." class="mt-1 w-full rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] p-3 font-medium text-[#1E293B]"></textarea>
+                            <div class="sm:col-span-2">
+                                <label class="block font-semibold text-slate-700">Deskripsi Lomba <span class="font-normal text-slate-500">(Opsional)</span></label>
+                                <textarea name="description" rows="2" placeholder="Deskripsi singkat mata lomba..." class="mt-1 w-full rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] p-3 text-sm font-medium text-[#1E293B]"></textarea>
+                            </div>
                         </div>
                     </div>
 
-                    <div class="flex justify-end gap-2">
-                        <button type="button" @click="createModalOpen = false" class="inline-flex h-9.5 cursor-pointer items-center rounded-xl border border-[#D8C9BA] bg-white px-4 font-semibold text-slate-700">Batal</button>
-                        <button type="submit" class="inline-flex h-9.5 cursor-pointer items-center rounded-xl bg-[#4A2C1D] px-5 font-semibold text-white hover:bg-[#3B2114]">Simpan Lomba</button>
+                    <div class="flex shrink-0 items-center justify-end gap-2.5 border-t border-[#E7DDD3] bg-white px-6 py-3.5">
+                        <button type="button" @click="createModalOpen = false" class="inline-flex h-10 cursor-pointer items-center justify-center rounded-xl border border-[#D8C9BA] bg-white px-5 text-xs font-semibold text-[#2E1A0F] transition hover:bg-[#FAF8F5]">Batal</button>
+                        <button type="submit" class="inline-flex h-10 cursor-pointer items-center justify-center rounded-xl bg-[#4A2C1D] px-6 text-xs font-semibold text-white transition hover:bg-[#3B2114]">Simpan Lomba</button>
                     </div>
                 </form>
             </div>

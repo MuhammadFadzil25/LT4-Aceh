@@ -24,6 +24,17 @@ class User extends Authenticatable
         'kwarda_panitia' => 'Kwarda & Panitia',
     ];
 
+    public const COMMITTEE_STRUCTURES = [
+        'Pengarah',
+        'Penanggung Jawab',
+        'Ketua Panitia',
+        'Wakil Ketua',
+        'Sekretaris',
+        'Bendahara',
+        'Koordinator Bidang',
+        'Anggota Bidang',
+    ];
+
     public const KWARDA_PERMISSIONS = [
         'kelola_administrasi' => [
             'label' => 'Administrasi & Verifikasi',
@@ -67,10 +78,15 @@ class User extends Authenticatable
         'role',
         'kwarcab_id',
         'phone',
+        'gender',
+        'shirt_size',
+        'address',
         'identity_number',
         'position',
         'unit_name',
         'committee_type',
+        'committee_structure',
+        'committee_division',
         'assigned_post',
         'is_active',
         'must_change_password',

@@ -105,7 +105,10 @@ class DashboardKwarcabController extends Controller
             && now('Asia/Jakarta')->gt($event->registration_close_at->copy()->timezone('Asia/Jakarta'));
 
         // 6-step Registration Stepper (selama masa pendaftaran)
-        $kwBioDone = filled($kwarcab->name) && filled($kwarcab->contact_person) && filled($kwarcab->contact_phone);
+        $kwBioDone = filled($kwarcab->chairperson_name)
+            && filled($kwarcab->secretary_name)
+            && filled($kwarcab->contact_person)
+            && filled($kwarcab->contact_phone);
         $kwDone = $kwBioDone && $kontingenTotal > 0 && $kontingenUploaded >= $kontingenTotal;
         $kwStarted = $kwBioDone || $kontingenUploaded > 0;
 
@@ -113,8 +116,8 @@ class DashboardKwarcabController extends Controller
         $putriTeam = $putriData['model'] ?? null;
         $schoolFilledCount = (int) (filled($putraTeam?->school_name) && filled($putraTeam?->school_gudep_number))
             + (int) (filled($putriTeam?->school_name) && filled($putriTeam?->school_gudep_number));
-        $schoolDocsUploaded = (int) (($putraData['team_docs_uploaded'] ?? 0) + ($putriData['team_docs_uploaded'] ?? 0));
-        $schoolDocsTotal = (int) (($putraData['team_docs_total'] ?? 0) + ($putriData['team_docs_total'] ?? 0));
+        $schoolDocsUploaded = (int) (($putraData['regu_docs_summary']['uploaded'] ?? 0) + ($putriData['regu_docs_summary']['uploaded'] ?? 0));
+        $schoolDocsTotal = (int) (($putraData['regu_docs_summary']['total'] ?? 0) + ($putriData['regu_docs_summary']['total'] ?? 0));
         $schoolDone = $schoolFilledCount === 2 && ($schoolDocsTotal === 0 || $schoolDocsUploaded >= $schoolDocsTotal);
         $schoolStarted = $schoolFilledCount > 0 || $schoolDocsUploaded > 0;
 

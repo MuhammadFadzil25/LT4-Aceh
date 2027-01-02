@@ -281,21 +281,28 @@
                                 <p style="margin-bottom:10px;color:#475569;">Anda masuk sebagai <strong>Dewan Juri</strong>. Berikut panduan singkat fitur penilaian Anda:</p>
                                 <div style="display:grid;gap:8px;">
                                     <div style="padding:10px 12px;border-radius:12px;background:#FAF8F5;border:1px solid #E7DDD3;">
-                                        <strong style="color:#4A2C1D;">1. Pilih Lomba &amp; Kategori Regu</strong><br>
+                                        <strong style="color:#4A2C1D;">1. Lengkapi Profil &amp; Kontak</strong><br>
+                                        Pastikan nama, NTA/NIP, nomor WhatsApp, ukuran baju, dan instansi sudah benar.
+                                    </div>
+                                    <div style="padding:10px 12px;border-radius:12px;background:#FAF8F5;border:1px solid #E7DDD3;">
+                                        <strong style="color:#4A2C1D;">2. Pilih Lomba &amp; Kategori Regu</strong><br>
                                         Pilih lomba di sidebar kiri, lalu pastikan tab <strong>Regu Putra</strong> atau <strong>Regu Putri</strong> sudah tepat sebelum mengisi nilai.
                                     </div>
                                     <div style="padding:10px 12px;border-radius:12px;background:#FAF8F5;border:1px solid #E7DDD3;">
-                                        <strong style="color:#4A2C1D;">2. Input Nilai &amp; Pantau Panel Juri</strong><br>
-                                        Klik <strong>Input Nilai</strong> pada baris regu dan pantau status pengisian <strong>Juri 1, Juri 2, Juri 3</strong> secara berkala.
-                                    </div>
-                                    <div style="padding:10px 12px;border-radius:12px;background:#FAF8F5;border:1px solid #E7DDD3;">
-                                        <strong style="color:#4A2C1D;">3. Unggah Foto &amp; Berkas Asli</strong><br>
-                                        Ambil foto lembar nilai langsung di kolom <strong>Foto Berkas</strong> dan arsipkan <strong>Berkas Asli Penilaian</strong> setelah selesai.
+                                        <strong style="color:#4A2C1D;">3. Input Nilai &amp; Unggah Berkas Asli</strong><br>
+                                        Klik <strong>Input Nilai</strong>, pantau status panel juri, unggah foto lembar nilai, dan arsipkan berkas asli setelah selesai.
                                     </div>
                                 </div>
                             </div>
                         `,
-                        confirmButtonText: 'Mulai Menilai',
+                        showCancelButton: true,
+                        confirmButtonText: 'Lengkapi Profil',
+                        cancelButtonText: 'Nanti, Mulai Menilai',
+                        reverseButtons: true,
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            window.location.href = @js(route('profile.edit'));
+                        }
                     });
                 };
                 runWelcome();

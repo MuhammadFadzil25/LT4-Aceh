@@ -253,6 +253,51 @@
 
     @stack('scripts')
 
+    @if (session('panitia_welcome_modal'))
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                const runPanitiaWelcome = () => {
+                    if (!window.Lt4Swal) {
+                        setTimeout(runPanitiaWelcome, 60);
+                        return;
+                    }
+                    window.Lt4Swal.fire({
+                        icon: 'info',
+                        title: @json('Selamat Datang, '.($user?->name ?? 'Panitia LT-IV')),
+                        html: `
+                            <div style="text-align:left;font-size:13px;line-height:1.55;color:#334155;">
+                                <p style="margin-bottom:10px;color:#475569;">Anda masuk sebagai <strong>Panitia LT-IV Aceh</strong>. Berikut panduan singkat awal penggunaan:</p>
+                                <div style="display:grid;gap:8px;">
+                                    <div style="padding:10px 12px;border-radius:12px;background:#FAF8F5;border:1px solid #E7DDD3;">
+                                        <strong style="color:#4A2C1D;">1. Lengkapi Biodata &amp; Bidang</strong><br>
+                                        Isi NTA/NIP, kontak WhatsApp, jenis kelamin, ukuran baju, struktur kepanitiaan, bidang, dan alamat domisili Anda.
+                                    </div>
+                                    <div style="padding:10px 12px;border-radius:12px;background:#FAF8F5;border:1px solid #E7DDD3;">
+                                        <strong style="color:#4A2C1D;">2. Administrasi &amp; Verifikasi</strong><br>
+                                        Periksa dokumen Kwarcab, sekolah, Bindamping, Pinkoncab, dan peserta serta tetapkan nomor kapling tenda.
+                                    </div>
+                                    <div style="padding:10px 12px;border-radius:12px;background:#FAF8F5;border:1px solid #E7DDD3;">
+                                        <strong style="color:#4A2C1D;">3. Lomba &amp; Jadwal Rundown</strong><br>
+                                        Kelola informasi mata lomba, penugasan dewan juri, indikator rubrik, dan jadwal harian sesuai hak akses Anda.
+                                    </div>
+                                </div>
+                            </div>
+                        `,
+                        showCancelButton: true,
+                        confirmButtonText: 'Lengkapi Profil',
+                        cancelButtonText: 'Masuk Dashboard',
+                        reverseButtons: true,
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            window.location.href = @js(route('profile.edit'));
+                        }
+                    });
+                };
+                runPanitiaWelcome();
+            });
+        </script>
+    @endif
+
     @if (session('success') || session('status') || session('error') || $errors->any())
         <script id="lt4-flash-data" type="application/json">@json([
             'success' => session('success') ?: session('status'),

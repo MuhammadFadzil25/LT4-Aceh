@@ -126,17 +126,33 @@ textarea:focus-visible {
 }
 
 /* ============================================================
-   LT4 Aceh Branded SweetAlert2 Modal System (Cokelat Pramuka + Aksen Kwarda Aceh)
+   LT4 Aceh Branded SweetAlert2 Modal System (Centered ala karakter360)
    ============================================================ */
+@keyframes lt4SwalIn {
+    0% {
+        opacity: 0;
+        transform: translateY(10px) scale(0.96);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.lt4-swal-in {
+    animation: lt4SwalIn 220ms var(--lt4-ease-out) both;
+}
+
 .lt4-swal-popup {
-    border-radius: 24px !important;
-    padding: 26px 24px 22px !important;
+    border-radius: 26px !important;
+    padding: 28px 26px 24px !important;
     border: 1.5px solid #E7DDD3 !important;
     background: linear-gradient(180deg, #ffffff 0%, #FAF8F5 100%) !important;
-    box-shadow: 0 28px 65px -20px rgba(36, 19, 10, 0.28), 0 0 0 1px rgba(245, 158, 11, 0.16) !important;
+    box-shadow: 0 28px 65px -20px rgba(36, 19, 10, 0.34), 0 0 0 1px rgba(245, 158, 11, 0.16) !important;
     font-family: 'Figtree', sans-serif !important;
     position: relative;
     overflow: hidden;
+    max-width: min(94vw, 480px) !important;
 }
 
 .lt4-swal-popup::before {
@@ -152,7 +168,7 @@ textarea:focus-visible {
 .lt4-swal-title {
     font-family: 'Plus Jakarta Sans', 'Figtree', sans-serif !important;
     font-size: 1.3rem !important;
-    font-weight: 900 !important;
+    font-weight: 700 !important;
     color: #3B2114 !important;
     letter-spacing: -0.02em !important;
     padding-top: 6px !important;
@@ -167,7 +183,7 @@ textarea:focus-visible {
 
 .lt4-swal-actions {
     gap: 10px !important;
-    margin-top: 20px !important;
+    margin-top: 22px !important;
     width: 100%;
     justify-content: center;
 }
@@ -175,7 +191,7 @@ textarea:focus-visible {
 .lt4-swal-confirm {
     background: linear-gradient(135deg, #4A2C1D, #5B3A29) !important;
     color: #ffffff !important;
-    font-weight: 800 !important;
+    font-weight: 600 !important;
     font-size: 0.875rem !important;
     padding: 11px 22px !important;
     border-radius: 14px !important;
@@ -189,25 +205,50 @@ textarea:focus-visible {
     transform: translateY(-1px);
 }
 
+.lt4-swal-danger {
+    background: linear-gradient(135deg, #B51F20, #8F1718) !important;
+    color: #ffffff !important;
+    font-weight: 600 !important;
+    font-size: 0.875rem !important;
+    padding: 11px 22px !important;
+    border-radius: 14px !important;
+    border: none !important;
+    box-shadow: 0 10px 22px -10px rgba(181, 31, 32, 0.5) !important;
+    cursor: pointer !important;
+    transition: transform 0.15s ease, filter 0.15s ease !important;
+}
+.lt4-swal-danger:hover {
+    filter: brightness(1.07);
+    transform: translateY(-1px);
+}
+
 .lt4-swal-cancel {
     background: #FAF7F4 !important;
     color: #4A2C1D !important;
-    font-weight: 800 !important;
+    font-weight: 600 !important;
     font-size: 0.875rem !important;
     padding: 11px 20px !important;
     border-radius: 14px !important;
     border: 1px solid #DFD2C5 !important;
     cursor: pointer !important;
+    transition: background 0.15s ease !important;
 }
 .lt4-swal-cancel:hover {
     background: #F3ECE4 !important;
 }
 
-.lt4-swal-toast {
-    border-radius: 16px !important;
-    border: 1px solid #E7DDD3 !important;
-    background: #ffffff !important;
-    box-shadow: 0 16px 34px -14px rgba(59, 33, 20, 0.22) !important;
+.lt4-swal-close {
+    color: #6B5B4E !important;
+    border-radius: 12px !important;
+    transition: background 0.15s ease, color 0.15s ease !important;
+}
+.lt4-swal-close:hover {
+    background: #FEE2E2 !important;
+    color: #B51F20 !important;
+}
+
+.lt4-swal-popup .swal2-timer-progress-bar {
+    background: linear-gradient(90deg, #4A2C1D, #F59E0B, #15803D) !important;
 }
 
 /* Tabel administrasi Kwarda */

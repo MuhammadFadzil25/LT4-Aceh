@@ -193,6 +193,9 @@ Route::middleware(['auth', 'password.changed', 'role:admin_it'])
         Route::put('/akun/{user}', [ManajemenAkunController::class, 'perbaruiPengguna'])->name('akun.update');
         Route::delete('/akun/{user}', [ManajemenAkunController::class, 'hapusPengguna'])->name('akun.destroy');
         Route::post('/akun/kwarcab', [ManajemenAkunController::class, 'simpanAkunKwarcab'])->name('akun.kwarcab.store');
+        Route::post('/akun/bidang', [ManajemenAkunController::class, 'simpanBidang'])->name('akun.bidang.store');
+        Route::put('/akun/bidang/{division}', [ManajemenAkunController::class, 'perbaruiBidang'])->name('akun.bidang.update');
+        Route::delete('/akun/bidang/{division}', [ManajemenAkunController::class, 'hapusBidang'])->name('akun.bidang.destroy');
         Route::post('/akun/{user}/reset-password', [ManajemenAkunController::class, 'resetSandiPengguna'])->name('akun.reset_password');
         Route::patch('/akun/{user}/toggle', [ManajemenAkunController::class, 'ubahStatusAktif'])->name('akun.toggle');
 

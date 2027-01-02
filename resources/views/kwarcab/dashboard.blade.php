@@ -184,9 +184,8 @@
                 </span>
             </div>
 
-            <div class="p-5 sm:p-6">
-                {{-- Desktop Horizontal Connected Stepper --}}
-                <ol class="hidden grid-cols-6 gap-3 lg:grid">
+            <div class="p-4 sm:p-5">
+                <ol class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
                     @foreach ($registrationStepper as $item)
                         @php
                             $st = $item['status'];
@@ -195,43 +194,15 @@
                                 'proses' => 'bg-amber-50 text-[#92400E] border-[#F59E0B] ring-4 ring-amber-100',
                                 default => 'bg-white text-slate-500 border-[#D8C9BA]',
                             };
-                            $lineColor = $st === 'selesai' ? 'bg-[#15803D]' : 'bg-[#E7DDD3]';
-                        @endphp
-                        <li class="relative">
-                            @if (! $loop->last)
-                                <span aria-hidden="true" class="absolute left-[calc(50%+1.35rem)] right-[calc(-50%+0.65rem)] top-5 h-[2px] {{ $lineColor }}"></span>
-                            @endif
-                            <a href="{{ $item['url'] }}" class="group flex flex-col items-center rounded-2xl p-2 text-center transition hover:bg-[#FAF8F5]">
-                                <span class="relative z-10 flex h-10 w-10 items-center justify-center rounded-full border-2 font-display text-xs font-bold tabular-nums transition {{ $circleCls }}">
-                                    @if ($st === 'selesai')
-                                        <i data-lucide="check" class="h-4 w-4"></i>
-                                    @else
-                                        {{ $item['step'] }}
-                                    @endif
-                                </span>
-                                <p class="mt-3 text-xs font-semibold leading-snug text-[#2E1A0F] group-hover:text-[#4A2C1D]">{{ $item['title'] }}</p>
-                                <p class="mt-1 text-[11px] font-medium tabular-nums {{ $st === 'selesai' ? 'text-[#15803D]' : ($st === 'proses' ? 'text-[#92400E]' : 'text-slate-500') }}">
-                                    {{ $item['meta'] }}
-                                </p>
-                            </a>
-                        </li>
-                    @endforeach
-                </ol>
-
-                {{-- Mobile Vertical Connected Stepper --}}
-                <ol class="space-y-0 lg:hidden">
-                    @foreach ($registrationStepper as $item)
-                        @php
-                            $st = $item['status'];
-                            $circleCls = match ($st) {
-                                'selesai' => 'bg-[#15803D] text-white border-[#15803D]',
-                                'proses' => 'bg-amber-50 text-[#92400E] border-[#F59E0B] ring-4 ring-amber-100',
-                                default => 'bg-white text-slate-500 border-[#D8C9BA]',
+                            $cardCls = match ($st) {
+                                'selesai' => 'border-emerald-200 bg-emerald-50/40 hover:border-emerald-300 hover:bg-emerald-50/70',
+                                'proses' => 'border-amber-200 bg-amber-50/40 hover:border-amber-300 hover:bg-amber-50/70',
+                                default => 'border-[#E7DDD3] bg-[#FAF8F5] hover:border-[#D8C9BA] hover:bg-white',
                             };
                             $badgeCls = match ($st) {
-                                'selesai' => 'bg-emerald-50 text-[#15803D] ring-1 ring-emerald-200',
-                                'proses' => 'bg-amber-50 text-[#92400E] ring-1 ring-amber-200',
-                                default => 'bg-slate-100 text-slate-600',
+                                'selesai' => 'bg-emerald-100 text-[#15803D]',
+                                'proses' => 'bg-amber-100 text-[#92400E]',
+                                default => 'bg-slate-200/80 text-slate-600',
                             };
                             $badgeLabel = match ($st) {
                                 'selesai' => 'Selesai',
@@ -239,23 +210,22 @@
                                 default => 'Belum',
                             };
                         @endphp
-                        <li class="relative flex gap-3.5 {{ $loop->last ? '' : 'pb-4' }}">
-                            @if (! $loop->last)
-                                <span aria-hidden="true" class="absolute bottom-0 left-[17px] top-9 w-[2px] {{ $st === 'selesai' ? 'bg-[#15803D]' : 'bg-[#E7DDD3]' }}"></span>
-                            @endif
-                            <span class="relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 font-display text-[11px] font-bold tabular-nums {{ $circleCls }}">
-                                @if ($st === 'selesai')
-                                    <i data-lucide="check" class="h-4 w-4"></i>
-                                @else
-                                    {{ $item['step'] }}
-                                @endif
-                            </span>
-                            <a href="{{ $item['url'] }}" class="flex min-w-0 flex-1 items-center justify-between gap-2 rounded-2xl border border-[#EFE6DC] bg-[#FAF8F5] px-3.5 py-2.5 transition hover:border-[#D8C9BA] hover:bg-white">
-                                <div class="min-w-0">
-                                    <p class="truncate text-xs font-semibold text-[#2E1A0F]">{{ $item['title'] }}</p>
-                                    <p class="mt-0.5 text-[11px] font-medium tabular-nums text-slate-600">{{ $item['meta'] }}</p>
+                        <li>
+                            <a href="{{ $item['url'] }}" class="flex h-full flex-col rounded-2xl border p-3.5 transition {{ $cardCls }}">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 font-display text-xs font-bold tabular-nums {{ $circleCls }}">
+                                        @if ($st === 'selesai')
+                                            <i data-lucide="check" class="h-4 w-4"></i>
+                                        @else
+                                            {{ $item['step'] }}
+                                        @endif
+                                    </span>
+                                    <span class="rounded-full px-2.5 py-0.5 text-[10px] font-semibold {{ $badgeCls }}">{{ $badgeLabel }}</span>
                                 </div>
-                                <span class="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold {{ $badgeCls }}">{{ $badgeLabel }}</span>
+                                <p class="mt-3 text-xs font-semibold leading-snug text-[#2E1A0F]">{{ $item['title'] }}</p>
+                                <p class="mt-1 text-[11px] font-medium tabular-nums {{ $st === 'selesai' ? 'text-[#15803D]' : ($st === 'proses' ? 'text-[#92400E]' : 'text-slate-500') }}">
+                                    {{ $item['meta'] }}
+                                </p>
                             </a>
                         </li>
                     @endforeach
@@ -306,7 +276,7 @@
                             </div>
                             <div>
                                 <dt class="text-[11px] font-medium text-slate-500">Dokumen Sekolah</dt>
-                                <dd class="mt-0.5 font-semibold tabular-nums text-[#2E1A0F]">{{ (int) ($td['team_docs_uploaded'] ?? 0) }}/{{ (int) ($td['team_docs_total'] ?? 0) }} berkas</dd>
+                                <dd class="mt-0.5 font-semibold tabular-nums text-[#2E1A0F]">{{ (int) ($td['regu_docs_summary']['uploaded'] ?? 0) }}/{{ (int) ($td['regu_docs_summary']['total'] ?? 0) }} berkas</dd>
                             </div>
                             <div>
                                 <dt class="text-[11px] font-medium text-slate-500">No. Urut / Kapling</dt>

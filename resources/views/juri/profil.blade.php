@@ -217,12 +217,33 @@
                             <input id="phone" name="phone" type="text" value="{{ old('phone', $user->phone) }}" placeholder="0812-xxxx-xxxx" class="mt-1.5 h-10 w-full rounded-xl border border-[#DFD2C5] bg-[#FAF8F5] px-3.5 text-sm font-medium text-[#1E293B] focus:border-[#4A2C1D] focus:bg-white focus:outline-none">
                         </div>
                         <div>
+                            <label for="gender" class="block font-semibold text-slate-700">Jenis Kelamin</label>
+                            <select id="gender" name="gender" class="mt-1.5 h-10 w-full rounded-xl border border-[#DFD2C5] bg-[#FAF8F5] px-3.5 text-sm font-medium text-[#1E293B] focus:border-[#4A2C1D] focus:bg-white focus:outline-none">
+                                <option value="">-- Pilih --</option>
+                                <option value="L" @selected(old('gender', $user->gender) === 'L')>Laki-laki</option>
+                                <option value="P" @selected(old('gender', $user->gender) === 'P')>Perempuan</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="shirt_size" class="block font-semibold text-slate-700">Ukuran Baju</label>
+                            <select id="shirt_size" name="shirt_size" class="mt-1.5 h-10 w-full rounded-xl border border-[#DFD2C5] bg-[#FAF8F5] px-3.5 text-sm font-medium text-[#1E293B] focus:border-[#4A2C1D] focus:bg-white focus:outline-none">
+                                <option value="">-- Pilih Ukuran --</option>
+                                @foreach (['S', 'M', 'L', 'XL', 'XXL', 'XXXL'] as $sz)
+                                    <option value="{{ $sz }}" @selected(old('shirt_size', $user->shirt_size) === $sz)>{{ $sz }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div>
                             <label for="position" class="block font-semibold text-slate-700">Jabatan / Peran</label>
                             <input id="position" name="position" type="text" value="{{ old('position', $user->position) }}" placeholder="mis. Dewan Juri" class="mt-1.5 h-10 w-full rounded-xl border border-[#DFD2C5] bg-[#FAF8F5] px-3.5 text-sm font-medium text-[#1E293B] focus:border-[#4A2C1D] focus:bg-white focus:outline-none">
                         </div>
                         <div>
                             <label for="unit_name" class="block font-semibold text-slate-700">Kwartir / Instansi</label>
                             <input id="unit_name" name="unit_name" type="text" value="{{ old('unit_name', $user->unit_name) }}" placeholder="Kwartir Daerah Gerakan Pramuka Aceh" class="mt-1.5 h-10 w-full rounded-xl border border-[#DFD2C5] bg-[#FAF8F5] px-3.5 text-sm font-medium text-[#1E293B] focus:border-[#4A2C1D] focus:bg-white focus:outline-none">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label for="address" class="block font-semibold text-slate-700">Alamat Domisili</label>
+                            <input id="address" name="address" type="text" value="{{ old('address', $user->address) }}" placeholder="Jalan, Gampong/Kelurahan, Kecamatan, Kabupaten/Kota" class="mt-1.5 h-10 w-full rounded-xl border border-[#DFD2C5] bg-[#FAF8F5] px-3.5 text-sm font-medium text-[#1E293B] focus:border-[#4A2C1D] focus:bg-white focus:outline-none">
                         </div>
                     </div>
 

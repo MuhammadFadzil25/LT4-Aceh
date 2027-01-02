@@ -447,75 +447,71 @@
     </template>
 
     @if ($canManageLomba)
-        {{-- MODAL TAMBAH MATA LOMBA (MACOS SHEET) --}}
+        {{-- MODAL TAMBAH MATA LOMBA (LEBAR, TANPA SCROLL, STICKY FOOTER) --}}
         <template x-teleport="body">
             <div x-show="createModalOpen" x-cloak class="fixed inset-0 z-[60] flex items-center justify-center bg-[#24130A]/55 p-3 backdrop-blur-sm sm:p-6" @click.self="createModalOpen = false" @keydown.escape.window="createModalOpen = false">
-                <div role="dialog" aria-modal="true" class="flex max-h-[calc(100dvh-2rem)] w-full max-w-lg flex-col overflow-hidden rounded-[26px] border border-[#E7DDD3] bg-[#F7F4F0] shadow-2xl">
-                    <div class="flex shrink-0 items-center justify-between border-b border-[#E7DDD3] bg-white px-5 py-3.5 sm:px-6">
-                        <div>
-                            <p class="text-[11px] font-semibold uppercase tracking-wider text-[#7A523B]">Kode otomatis (01, 02, ...)</p>
-                            <h3 class="font-display text-lg font-bold tracking-tight text-[#3B2114]">Tambah Mata Lomba</h3>
-                        </div>
+                <div role="dialog" aria-modal="true" class="flex max-h-[calc(100dvh-2rem)] min-h-0 w-full max-w-2xl flex-col overflow-hidden rounded-[26px] border border-[#E7DDD3] bg-[#F7F4F0] shadow-2xl">
+                    <div class="flex shrink-0 items-center justify-between border-b border-[#E7DDD3] bg-white px-6 py-4">
+                        <h3 class="font-display text-lg font-bold tracking-tight text-[#3B2114]">Tambah Mata Lomba</h3>
                         <button type="button" @click="createModalOpen = false" aria-label="Tutup modal tambah lomba" class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-[#EDE7E0] text-[#4A2C1D] transition hover:bg-[#E2D6CA]">
                             <i data-lucide="x" class="h-4 w-4"></i>
                         </button>
                     </div>
 
-                    <form method="POST" action="{{ route('panitia.lomba.store') }}" @submit.prevent="lt4ConfirmSubmit($event, { title: 'Tambahkan Lomba Baru?', text: 'Mata lomba baru dibuat tanpa juri. Anda dapat mengatur deskripsi, rubrik, dan juri lewat tombol Detail.' })" class="min-h-0 flex-1 space-y-3.5 overflow-y-auto p-5 text-xs sm:p-6">
+                    <form method="POST" action="{{ route('panitia.lomba.store') }}" @submit.prevent="lt4ConfirmSubmit($event, { title: 'Tambahkan Lomba Baru?', text: 'Mata lomba baru dibuat tanpa juri. Anda dapat mengatur deskripsi, rubrik, dan juri lewat tombol Detail.' })" class="flex min-h-0 flex-1 flex-col">
                         @csrf
                         <input type="hidden" name="category" value="Umum">
-                        <div class="space-y-3 rounded-[20px] border border-[#E7DDD3] bg-white p-4">
-                            <div>
-                                <label class="block font-semibold text-slate-700">Nama Mata Lomba</label>
-                                <input name="name" required placeholder="Nama lomba..." class="mt-1 h-10 w-full rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] px-3 font-medium text-[#1E293B]">
-                            </div>
+                        <div class="p-5 sm:p-6">
+                            <div class="grid grid-cols-1 gap-3.5 rounded-[22px] border border-[#E7DDD3] bg-white p-5 text-xs shadow-xs sm:grid-cols-2">
+                                <div>
+                                    <label class="block font-semibold text-slate-700">Nama Mata Lomba <span class="text-[#B51F20]">*</span></label>
+                                    <input name="name" required placeholder="Nama lomba..." class="mt-1 h-10 w-full rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] px-3 text-sm font-medium text-[#1E293B]">
+                                </div>
+                                <div>
+                                    <label class="block font-semibold text-slate-700">Pos Lokasi <span class="font-normal text-slate-500">(Opsional)</span></label>
+                                    <input name="location_post" placeholder="Boleh menyusul" class="mt-1 h-10 w-full rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] px-3 text-sm font-medium text-[#1E293B]">
+                                </div>
 
-                            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                                 <div>
-                                    <label class="block font-semibold text-slate-700">PIC Lomba (Opsional)</label>
-                                    <input name="pic_name" placeholder="Boleh menyusul" class="mt-1 h-10 w-full rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] px-3 font-medium text-[#1E293B]">
+                                    <label class="block font-semibold text-slate-700">PIC Lomba <span class="font-normal text-slate-500">(Opsional)</span></label>
+                                    <input name="pic_name" placeholder="Boleh menyusul" class="mt-1 h-10 w-full rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] px-3 text-sm font-medium text-[#1E293B]">
                                 </div>
                                 <div>
-                                    <label class="block font-semibold text-slate-700">No. HP PIC (Opsional)</label>
-                                    <input name="pic_phone" placeholder="0812-xxxx-xxxx" class="mt-1 h-10 w-full rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] px-3 font-medium text-[#1E293B]">
+                                    <label class="block font-semibold text-slate-700">No. HP PIC <span class="font-normal text-slate-500">(Opsional)</span></label>
+                                    <input name="pic_phone" placeholder="0812-xxxx-xxxx" class="mt-1 h-10 w-full rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] px-3 text-sm font-medium text-[#1E293B]">
                                 </div>
-                            </div>
 
-                            <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                                <div>
-                                    <label class="block font-semibold text-slate-700">Hari (Opsional)</label>
-                                    <select name="day_number" class="mt-1 h-10 w-full rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] px-3 font-medium text-[#1E293B]">
-                                        <option value="">Menyusul nanti</option>
-                                        <option value="1">Hari 1 (4 Apr)</option>
-                                        <option value="2">Hari 2 (5 Apr)</option>
-                                        <option value="3">Hari 3 (6 Apr)</option>
-                                        <option value="4">Hari 4 (7 Apr)</option>
-                                    </select>
+                                <div class="grid grid-cols-3 gap-3 sm:col-span-2">
+                                    <div>
+                                        <label class="block font-semibold text-slate-700">Hari</label>
+                                        <select name="day_number" class="mt-1 h-10 w-full rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] px-3 text-sm font-medium text-[#1E293B]">
+                                            <option value="">Menyusul</option>
+                                            <option value="1">Hari 1</option>
+                                            <option value="2">Hari 2</option>
+                                            <option value="3">Hari 3</option>
+                                            <option value="4">Hari 4</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block font-semibold text-slate-700">Mulai</label>
+                                        <input type="time" name="start_time" class="mt-1 h-10 w-full rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] px-3 text-sm font-medium text-[#1E293B]">
+                                    </div>
+                                    <div>
+                                        <label class="block font-semibold text-slate-700">Selesai</label>
+                                        <input type="time" name="end_time" class="mt-1 h-10 w-full rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] px-3 text-sm font-medium text-[#1E293B]">
+                                    </div>
                                 </div>
-                                <div>
-                                    <label class="block font-semibold text-slate-700">Mulai</label>
-                                    <input type="time" name="start_time" class="mt-1 h-10 w-full rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] px-3 font-medium text-[#1E293B]">
-                                </div>
-                                <div>
-                                    <label class="block font-semibold text-slate-700">Selesai</label>
-                                    <input type="time" name="end_time" class="mt-1 h-10 w-full rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] px-3 font-medium text-[#1E293B]">
-                                </div>
-                            </div>
 
-                            <div>
-                                <label class="block font-semibold text-slate-700">Pos Lokasi (Opsional)</label>
-                                <input name="location_post" placeholder="Boleh menyusul" class="mt-1 h-10 w-full rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] px-3 font-medium text-[#1E293B]">
-                            </div>
-
-                            <div>
-                                <label class="block font-semibold text-slate-700">Deskripsi Lomba (Opsional)</label>
-                                <textarea name="description" rows="2" placeholder="Deskripsi singkat mata lomba..." class="mt-1 w-full rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] p-3 font-medium text-[#1E293B]"></textarea>
+                                <div class="sm:col-span-2">
+                                    <label class="block font-semibold text-slate-700">Deskripsi Lomba <span class="font-normal text-slate-500">(Opsional)</span></label>
+                                    <textarea name="description" rows="2" placeholder="Deskripsi singkat mata lomba..." class="mt-1 w-full rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] p-3 text-sm font-medium text-[#1E293B]"></textarea>
+                                </div>
                             </div>
                         </div>
 
-                        <div class="flex justify-end gap-2">
-                            <button type="button" @click="createModalOpen = false" class="inline-flex h-9.5 cursor-pointer items-center rounded-xl border border-[#D8C9BA] bg-white px-4 font-semibold text-slate-700">Batal</button>
-                            <button type="submit" class="inline-flex h-9.5 cursor-pointer items-center rounded-xl bg-[#4A2C1D] px-5 font-semibold text-white hover:bg-[#3B2114]">Simpan Lomba</button>
+                        <div class="flex shrink-0 items-center justify-end gap-2.5 border-t border-[#E7DDD3] bg-white px-6 py-3.5">
+                            <button type="button" @click="createModalOpen = false" class="inline-flex h-10 cursor-pointer items-center justify-center rounded-xl border border-[#D8C9BA] bg-white px-5 text-xs font-semibold text-[#2E1A0F] transition hover:bg-[#FAF8F5]">Batal</button>
+                            <button type="submit" class="inline-flex h-10 cursor-pointer items-center justify-center rounded-xl bg-[#4A2C1D] px-6 text-xs font-semibold text-white transition hover:bg-[#3B2114]">Simpan Lomba</button>
                         </div>
                     </form>
                 </div>

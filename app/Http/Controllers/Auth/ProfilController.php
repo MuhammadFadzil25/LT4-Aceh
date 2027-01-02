@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\CommitteeDivision;
 use App\Models\User;
 use App\Services\Notifikasi\LogAktivitasService;
 use Illuminate\Http\Request;
@@ -28,6 +29,7 @@ class ProfilController extends Controller
         };
 
         $judgeAssignments = $role === 'juri' ? $user->judgeAssignments : collect();
+        $committeeDivisions = CommitteeDivision::where('is_active', true)->orderBy('sort_order')->orderBy('name')->get();
 
         return view($viewName, [
             'user' => $user,
@@ -35,6 +37,8 @@ class ProfilController extends Controller
             'kwarcab' => $role === 'kwarcab' ? $user->kwarcab : null,
             'judgeAssignment' => $judgeAssignments->first(),
             'judgeAssignments' => $judgeAssignments,
+            'committeeDivisions' => $committeeDivisions,
+            'committeeStructures' => User::COMMITTEE_STRUCTURES,
         ]);
     }
 
@@ -88,9 +92,14 @@ class ProfilController extends Controller
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:150', Rule::unique('users', 'email')->ignore($user->id)],
             'phone' => ['nullable', 'string', 'max:30'],
+            'gender' => ['nullable', Rule::in(['L', 'P'])],
+            'shirt_size' => ['nullable', Rule::in(['S', 'M', 'L', 'XL', 'XXL', 'XXXL'])],
+            'address' => ['nullable', 'string', 'max:300'],
             'identity_number' => ['nullable', 'string', 'max:50'],
             'position' => ['nullable', 'string', 'max:100'],
             'unit_name' => ['nullable', 'string', 'max:120'],
+            'committee_structure' => ['nullable', 'string', 'max:100'],
+            'committee_division' => ['nullable', 'string', 'max:120'],
         ];
 
         if ($isKwarcab) {
@@ -99,14 +108,22 @@ class ProfilController extends Controller
 
         $validated = $request->validate($rules);
 
-        $user->update([
+        $userPayload = [
             'name' => $validated['name'],
             'email' => $validated['email'],
             'phone' => ($validated['phone'] ?? null) ?: null,
             'identity_number' => ($validated['identity_number'] ?? null) ?: null,
             'position' => ($validated['position'] ?? null) ?: null,
             'unit_name' => ($validated['unit_name'] ?? null) ?: null,
-        ]);
+        ];
+
+        foreach (['gender', 'shirt_size', 'address', 'committee_structure', 'committee_division'] as $extraField) {
+            if (array_key_exists($extraField, $validated)) {
+                $userPayload[$extraField] = ($validated[$extraField] ?? null) ?: null;
+            }
+        }
+
+        $user->update($userPayload);
 
         if ($isKwarcab) {
             $kwarcabUpdates = [];

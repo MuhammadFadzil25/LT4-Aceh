@@ -163,6 +163,12 @@ class AutentikasiController extends Controller
                     ->with('kwarcab_welcome_modal', true);
             }
 
+            if ($user->role === 'panitia') {
+                return redirect()
+                    ->route('panitia.dashboard')
+                    ->with('panitia_welcome_modal', true);
+            }
+
             return redirect()
                 ->route($user->dashboardRouteName())
                 ->with('success', 'Selamat datang, '.$user->name.'!');
