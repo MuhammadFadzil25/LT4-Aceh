@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Services\AdminIT\ManajemenAkunService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
 
 class ManajemenAkunController extends Controller
@@ -135,6 +136,11 @@ class ManajemenAkunController extends Controller
 
     public function simpanBidang(Request $request)
     {
+        if (! Schema::hasTable('committee_divisions')) {
+            return redirect()->route('admin.akun.index', ['tab' => 'struktur'])
+                ->with('error', 'Tabel bidang panitia belum tersedia. Jalankan php artisan migrate terlebih dahulu.');
+        }
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'structure_group' => ['required', 'string', 'max:80'],
@@ -152,6 +158,11 @@ class ManajemenAkunController extends Controller
 
     public function perbaruiBidang(Request $request, CommitteeDivision $division)
     {
+        if (! Schema::hasTable('committee_divisions')) {
+            return redirect()->route('admin.akun.index', ['tab' => 'struktur'])
+                ->with('error', 'Tabel bidang panitia belum tersedia. Jalankan php artisan migrate terlebih dahulu.');
+        }
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'structure_group' => ['required', 'string', 'max:80'],
@@ -169,6 +180,11 @@ class ManajemenAkunController extends Controller
 
     public function hapusBidang(CommitteeDivision $division)
     {
+        if (! Schema::hasTable('committee_divisions')) {
+            return redirect()->route('admin.akun.index', ['tab' => 'struktur'])
+                ->with('error', 'Tabel bidang panitia belum tersedia. Jalankan php artisan migrate terlebih dahulu.');
+        }
+
         $name = $division->name;
         $this->manajemenAkunService->hapusBidang($division, Auth::user());
 

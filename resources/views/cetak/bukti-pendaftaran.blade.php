@@ -78,7 +78,7 @@
             </div>
             <div class="meta-card">
                 Pembina Pendamping (Bindamping)
-                <strong>{{ $team->advisor?->full_name ?: 'Belum diisi' }} ({{ $team->advisor?->qualification ?? '-' }})</strong>
+                <strong>{{ $team->advisor?->full_name ?: 'Belum diisi' }}</strong>
             </div>
             <div class="meta-card">
                 Nomor Urut, Kapling &amp; Status

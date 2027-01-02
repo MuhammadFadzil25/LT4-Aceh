@@ -28,6 +28,7 @@ class KendaliPesertaController extends Controller
         $event = $this->activeEvent();
 
         $teams = Team::with('kwarcab')
+            ->withCount(['participants' => fn ($q) => $q->where('stage1_status', '!=', 'diganti_cadangan')])
             ->where('event_id', $event->id)
             ->orderBy('kwarcab_id')
             ->orderBy('gender')
@@ -40,9 +41,11 @@ class KendaliPesertaController extends Controller
                 'kwarcab_id' => $t->kwarcab_id,
                 'kwarcab_title' => $t->kwarcab?->displayTitle() ?? '-',
                 'school_name' => $t->school_name,
+                'school_gudep_number' => $t->school_gudep_number,
                 'order_number' => $t->order_number,
                 'camp_plot' => $t->camp_plot,
                 'registration_status' => $t->registration_status,
+                'participants_count' => (int) $t->participants_count,
             ])->values()->all();
 
         $participants = Participant::with(['team.kwarcab'])

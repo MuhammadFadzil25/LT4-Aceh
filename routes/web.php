@@ -8,6 +8,7 @@ use App\Http\Controllers\AdminIT\KendaliPesertaController;
 use App\Http\Controllers\AdminIT\LogAktivitasAdminController;
 use App\Http\Controllers\AdminIT\LombaAdminController;
 use App\Http\Controllers\AdminIT\ManajemenAkunController;
+use App\Http\Controllers\AdminIT\ManajemenFormController;
 use App\Http\Controllers\AdminIT\PendaftaranAdminController;
 use App\Http\Controllers\AdminIT\PublikasiAdminController;
 use App\Http\Controllers\Auth\AksesPratinjauController;
@@ -210,7 +211,20 @@ Route::middleware(['auth', 'password.changed', 'role:admin_it'])
         Route::post('/dokumen/{document}/reset', [PendaftaranAdminController::class, 'resetVerifikasiDokumen'])->name('dokumen.reset');
         Route::put('/pendaftaran/jadwal', [PendaftaranAdminController::class, 'perbaruiJadwalPendaftaran'])->name('pendaftaran.jadwal');
         Route::post('/pendaftaran/template', [PendaftaranAdminController::class, 'simpanTemplate'])->name('pendaftaran.template.store');
+        Route::put('/pendaftaran/template/{template}', [PendaftaranAdminController::class, 'perbaruiTemplate'])->name('pendaftaran.template.update');
         Route::delete('/pendaftaran/template/{template}', [PendaftaranAdminController::class, 'hapusTemplate'])->name('pendaftaran.template.destroy');
+
+        Route::get('/form-pendaftaran', [ManajemenFormController::class, 'index'])->name('form.index');
+        Route::put('/form-pendaftaran/{scope}/fields', [ManajemenFormController::class, 'simpanFields'])
+            ->whereIn('scope', ['kwarcab', 'bindamping', 'pinkoncab'])
+            ->name('form.fields.update');
+        Route::post('/form-pendaftaran/{scope}/dokumen', [ManajemenFormController::class, 'simpanDokumen'])
+            ->whereIn('scope', ['kwarcab', 'bindamping', 'pinkoncab'])
+            ->name('form.dokumen.store');
+        Route::put('/form-pendaftaran/dokumen/{requirement}', [ManajemenFormController::class, 'perbaruiDokumen'])
+            ->name('form.dokumen.update');
+        Route::delete('/form-pendaftaran/dokumen/{requirement}', [ManajemenFormController::class, 'hapusDokumen'])
+            ->name('form.dokumen.destroy');
 
         Route::get('/lomba', [LombaAdminController::class, 'index'])->name('lomba.index');
         Route::post('/lomba', [LombaAdminController::class, 'simpanLomba'])->name('lomba.store');

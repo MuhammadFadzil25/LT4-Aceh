@@ -67,27 +67,27 @@
             </div>
 
             <div class="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
-                <button type="button" @click="tab = 'kwarda'" class="cursor-pointer rounded-2xl border p-3 text-left transition" :class="tab === 'kwarda' ? 'border-[#F59E0B]/70 bg-black/30' : 'border-white/12 bg-black/20 hover:bg-black/25'">
+                <button type="button" @click="tab = 'kwarda'" class="cursor-pointer rounded-2xl border p-3 text-left transition" :class="tab === 'kwarda' ? 'border-[#F59E0B]/70 bg-[#2B170D]' : 'border-white/15 bg-[#2B170D]/80 hover:bg-[#2B170D]'">
                     <p class="text-[11px] font-medium text-amber-100/80">Kwarda Aceh</p>
                     <p class="mt-1 font-display text-2xl font-bold tabular-nums text-white">{{ $stats['kwarda_count'] }}</p>
                 </button>
-                <button type="button" @click="tab = 'panitia'" class="cursor-pointer rounded-2xl border p-3 text-left transition" :class="tab === 'panitia' ? 'border-[#F59E0B]/70 bg-black/30' : 'border-white/12 bg-black/20 hover:bg-black/25'">
+                <button type="button" @click="tab = 'panitia'" class="cursor-pointer rounded-2xl border p-3 text-left transition" :class="tab === 'panitia' ? 'border-[#F59E0B]/70 bg-[#2B170D]' : 'border-white/15 bg-[#2B170D]/80 hover:bg-[#2B170D]'">
                     <p class="text-[11px] font-medium text-red-200">Panitia LT-IV</p>
                     <p class="mt-1 font-display text-2xl font-bold tabular-nums text-white">{{ $stats['panitia_count'] }}</p>
                 </button>
-                <button type="button" @click="tab = 'struktur'" class="cursor-pointer rounded-2xl border p-3 text-left transition" :class="tab === 'struktur' ? 'border-[#F59E0B]/70 bg-black/30' : 'border-white/12 bg-black/20 hover:bg-black/25'">
+                <button type="button" @click="tab = 'struktur'" class="cursor-pointer rounded-2xl border p-3 text-left transition" :class="tab === 'struktur' ? 'border-[#F59E0B]/70 bg-[#2B170D]' : 'border-white/15 bg-[#2B170D]/80 hover:bg-[#2B170D]'">
                     <p class="text-[11px] font-medium text-emerald-200">Bidang Panitia</p>
                     <p class="mt-1 font-display text-2xl font-bold tabular-nums text-white">{{ $stats['divisions_count'] ?? 0 }}</p>
                 </button>
-                <button type="button" @click="tab = 'juri'" class="cursor-pointer rounded-2xl border p-3 text-left transition" :class="tab === 'juri' ? 'border-[#F59E0B]/70 bg-black/30' : 'border-white/12 bg-black/20 hover:bg-black/25'">
+                <button type="button" @click="tab = 'juri'" class="cursor-pointer rounded-2xl border p-3 text-left transition" :class="tab === 'juri' ? 'border-[#F59E0B]/70 bg-[#2B170D]' : 'border-white/15 bg-[#2B170D]/80 hover:bg-[#2B170D]'">
                     <p class="text-[11px] font-medium text-amber-100/80">Dewan Juri</p>
                     <p class="mt-1 font-display text-2xl font-bold tabular-nums text-[#FCD34D]">{{ $stats['juri_count'] }}</p>
                 </button>
-                <button type="button" @click="tab = 'kwarcab'" class="cursor-pointer rounded-2xl border p-3 text-left transition" :class="tab === 'kwarcab' ? 'border-[#F59E0B]/70 bg-black/30' : 'border-white/12 bg-black/20 hover:bg-black/25'">
+                <button type="button" @click="tab = 'kwarcab'" class="cursor-pointer rounded-2xl border p-3 text-left transition" :class="tab === 'kwarcab' ? 'border-[#F59E0B]/70 bg-[#2B170D]' : 'border-white/15 bg-[#2B170D]/80 hover:bg-[#2B170D]'">
                     <p class="text-[11px] font-medium text-amber-100/80">Akun Kwarcab</p>
                     <p class="mt-1 font-display text-2xl font-bold tabular-nums text-white">{{ $stats['kwarcab_active_count'] }}<span class="text-sm font-normal text-amber-100/60">/23</span></p>
                 </button>
-                <button type="button" @click="tab = 'admin'" class="cursor-pointer rounded-2xl border p-3 text-left transition" :class="tab === 'admin' ? 'border-[#F59E0B]/70 bg-black/30' : 'border-white/12 bg-black/20 hover:bg-black/25'">
+                <button type="button" @click="tab = 'admin'" class="cursor-pointer rounded-2xl border p-3 text-left transition" :class="tab === 'admin' ? 'border-[#F59E0B]/70 bg-[#2B170D]' : 'border-white/15 bg-[#2B170D]/80 hover:bg-[#2B170D]'">
                     <p class="text-[11px] font-medium text-amber-100/80">Admin IT</p>
                     <p class="mt-1 font-display text-2xl font-bold tabular-nums text-white">{{ $stats['admin_count'] }}</p>
                 </button>
@@ -203,6 +203,11 @@
 
     {{-- TAB STRUKTUR & BIDANG PANITIA --}}
     <section x-show="tab === 'struktur'" x-cloak class="overflow-hidden rounded-[24px] border border-[#E7DDD3] bg-white shadow-xs">
+        @if (! ($divisionsTableReady ?? true))
+            <div class="border-b border-amber-200 bg-amber-50 px-6 py-3.5 text-xs font-semibold text-[#92400E]">
+                Tabel struktur &amp; bidang panitia belum tersedia pada database. Jalankan <code class="rounded bg-amber-100 px-1.5 py-0.5 font-mono">php artisan migrate</code> agar fitur ini dapat digunakan.
+            </div>
+        @endif
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#EFE6DC] bg-[#FAF8F5] px-6 py-4">
             <div>
                 <h3 class="font-display text-base font-bold text-[#3B2114]">Struktur &amp; Bidang Panitia</h3>

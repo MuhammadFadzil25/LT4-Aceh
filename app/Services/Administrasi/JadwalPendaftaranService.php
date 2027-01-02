@@ -164,6 +164,35 @@ class JadwalPendaftaranService
         return $tpl;
     }
 
+    public function perbaruiTemplate(RegistrationTemplate $template, array $validated, ?UploadedFile $uploaded, User $actor): RegistrationTemplate
+    {
+        $data = [
+            'title' => $validated['title'],
+            'category' => $validated['category'],
+            'description' => $validated['description'] ?? $template->description,
+        ];
+
+        if ($uploaded) {
+            $data['file_path'] = $uploaded->store('templates', 'public');
+            $data['original_filename'] = $uploaded->getClientOriginalName();
+            $data['file_size_bytes'] = $uploaded->getSize();
+            $data['uploaded_by'] = $actor->id;
+        }
+
+        $template->update($data);
+
+        $this->logAktivitasService->catatLog(
+            'ubah_template',
+            $actor->name.' memperbarui template "'.$template->title.'"'.($uploaded ? ' (beserta file baru).' : '.'),
+            'berhasil',
+            RegistrationTemplate::class,
+            $template->id,
+            actor: $actor
+        );
+
+        return $template;
+    }
+
     public function ubahStatusTemplate(RegistrationTemplate $template): void
     {
         $template->update(['is_active' => ! $template->is_active]);

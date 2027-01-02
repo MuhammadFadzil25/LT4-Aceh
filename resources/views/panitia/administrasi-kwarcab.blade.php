@@ -334,8 +334,8 @@
                                         </div>
                                         <p class="mt-0.5 text-xs font-medium text-slate-500">{{ $teamData['model']->school_name ?: 'Asal sekolah belum diisi' }}</p>
 
-                                        <dl class="mt-3.5 grid grid-cols-2 gap-3 border-t border-black/[0.06] pt-3 sm:grid-cols-4 text-xs">
-                                            @foreach (['NTA' => $advisor->nta_number, 'Kualifikasi' => $advisor->qualification, 'No. WhatsApp' => $advisor->phone, 'No. BPJS' => $advisor->bpjs_number] as $label => $value)
+                                        <dl class="mt-3.5 grid grid-cols-2 gap-3 border-t border-black/[0.06] pt-3 sm:grid-cols-3 text-xs">
+                                            @foreach (['NTA' => $advisor->nta_number, 'No. WhatsApp' => $advisor->phone, 'No. BPJS' => $advisor->bpjs_number] as $label => $value)
                                                 <div class="min-w-0">
                                                     <dt class="text-[11px] font-medium text-slate-500">{{ $label }}</dt>
                                                     <dd class="mt-0.5 break-words font-bold text-[#1E293B]">{{ $value ?: 'Belum diisi' }}</dd>

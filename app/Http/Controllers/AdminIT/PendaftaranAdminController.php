@@ -96,7 +96,7 @@ class PendaftaranAdminController extends Controller
     {
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:150'],
-            'category' => ['required', Rule::in(['juknis', 'kontingen', 'regu', 'bindamping', 'peserta'])],
+            'category' => ['required', Rule::in(['juknis', 'kontingen', 'regu', 'bindamping', 'pinkoncab', 'peserta'])],
             'description' => ['nullable', 'string', 'max:400'],
             'file' => ['required', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png', 'max:5120'],
         ]);
@@ -105,6 +105,21 @@ class PendaftaranAdminController extends Controller
 
         return redirect()->route('admin.pendaftaran.index')
             ->with('success', 'Template "'.$tpl->title.'" berhasil ditambahkan.');
+    }
+
+    public function perbaruiTemplate(Request $request, RegistrationTemplate $template)
+    {
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:150'],
+            'category' => ['required', Rule::in(['juknis', 'kontingen', 'regu', 'bindamping', 'pinkoncab', 'peserta'])],
+            'description' => ['nullable', 'string', 'max:400'],
+            'file' => ['nullable', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png', 'max:5120'],
+        ]);
+
+        $tpl = $this->jadwalPendaftaranService->perbaruiTemplate($template, $validated, $request->file('file'), Auth::user());
+
+        return redirect()->route('admin.pendaftaran.index')
+            ->with('success', 'Template "'.$tpl->title.'" berhasil diperbarui.');
     }
 
     public function hapusTemplate(RegistrationTemplate $template)

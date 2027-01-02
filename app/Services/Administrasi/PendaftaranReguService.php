@@ -301,9 +301,9 @@ class PendaftaranReguService
             $steps['dokumen_sekolah']['missing'][] = 'Unggah '.$label.'.';
         }
         $advisor = $team->advisor;
-        if (! $advisor || blank($advisor->full_name) || blank($advisor->nta_number) || blank($advisor->phone)
-            || blank($advisor->qualification) || ! preg_match('/^\d{13}$/', (string) $advisor->bpjs_number)) {
-            $steps['bindamping']['missing'][] = 'Lengkapi nama, NTA, kontak, kualifikasi, dan BPJS Bindamping.';
+        if (! $advisor || blank($advisor->full_name) || blank($advisor->phone)
+            || ! preg_match('/^\d{13}$/', (string) $advisor->bpjs_number)) {
+            $steps['bindamping']['missing'][] = 'Lengkapi nama, kontak, dan BPJS Bindamping.';
         }
         foreach ($missingDocuments($advisor?->documents ?? [], SyaratBerkasService::BINDAMPING_DOCS) as $label) {
             $steps['dokumen_bindamping']['missing'][] = 'Unggah '.$label.'.';
@@ -692,7 +692,7 @@ class PendaftaranReguService
             ],
             [
                 'full_name' => $validated['full_name'],
-                'nta_number' => $validated['nta_number'],
+                'nta_number' => $validated['nta_number'] ?? null,
                 'phone' => $validated['phone'],
                 'bpjs_number' => $validated['bpjs_number'],
                 'photo_path' => $photoPath,
@@ -771,10 +771,10 @@ class PendaftaranReguService
             ['team_id' => $team->id],
             [
                 'full_name' => $validated['full_name'],
-                'nta_number' => $validated['nta_number'],
+                'nta_number' => $validated['nta_number'] ?? null,
                 'phone' => $validated['phone'],
                 'school_name' => $team->school_name,
-                'qualification' => $validated['qualification'],
+                'qualification' => $validated['qualification'] ?? ($team->advisor?->qualification ?: '-'),
                 'bpjs_number' => $validated['bpjs_number'],
                 'photo_path' => $photoPath,
             ]

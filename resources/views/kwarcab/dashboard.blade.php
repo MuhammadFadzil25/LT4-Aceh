@@ -53,7 +53,7 @@
                         @if ($isPostRegistration)
                             {{ $todayLabel }} · Masa pendaftaran selesai · Mode Hari-H &amp; Capaian Lomba
                         @else
-                            {{ $todayLabel }} · {{ $window['status_label'] }} · Usia Penggalang {{ $minAge }}–{{ $maxAge }} tahun
+                            Silakan lengkapi data kontingen Anda sesuai alur dan template resmi yang telah ditetapkan.
                         @endif
                     </p>
                 </div>
@@ -234,13 +234,14 @@
         </section>
 
         {{-- RINGKASAN 2 REGU (PUTRA & PUTRI) --}}
-        <section class="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <section class="grid grid-cols-1 gap-5 md:grid-cols-2">
             @foreach ([['key' => 'putra', 'label' => 'Putra', 'data' => $putraData], ['key' => 'putri', 'label' => 'Putri', 'data' => $putriData]] as $rg)
                 @php
                     $td = $rg['data'];
                     $tm = $td['model'] ?? null;
                     $regStatus = $tm?->registration_status ?? 'draft';
                     $isSubmitted = $regStatus !== 'draft';
+                    $isPutri = $rg['key'] === 'putri';
                     $statusLabel = match ($regStatus) {
                         'sah' => 'Sah Administrasi',
                         'terkunci' => 'Sudah Disubmit',
@@ -257,28 +258,36 @@
                     $schoolName = $tm?->school_name ?: 'Belum diisi';
                     $gudep = $tm?->school_gudep_number ? 'Gudep '.$tm->school_gudep_number : 'Gudep belum diisi';
                 @endphp
-                <div class="flex flex-col overflow-hidden rounded-[24px] border border-[#E7DDD3] bg-white shadow-xs">
-                    <div class="flex items-center justify-between gap-2 border-b border-[#EFE6DC] bg-[#FAF8F5] px-5 py-4">
-                        <h3 class="font-display text-base font-bold text-[#3B2114]">Regu {{ $rg['label'] }}</h3>
-                        <span class="rounded-full px-2.5 py-0.5 text-[11px] font-semibold {{ $statusCls }}">{{ $statusLabel }}</span>
+                <div class="flex flex-col overflow-hidden rounded-[24px] border border-[#E7DDD3] bg-white shadow-[0_12px_32px_-20px_rgba(46,26,15,0.18)]">
+                    <div class="h-[3px] w-full {{ $isPutri ? 'bg-[#B51F20]' : 'bg-[#4A2C1D]' }}"></div>
+
+                    <div class="flex items-center justify-between gap-3 border-b border-[#EFE6DC] bg-[#FAF8F5] px-5 py-4 sm:px-6">
+                        <div class="flex min-w-0 items-center gap-3">
+                            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl {{ $isPutri ? 'bg-[#B51F20]/10 text-[#B51F20]' : 'bg-[#4A2C1D]/10 text-[#4A2C1D]' }}">
+                                <i data-lucide="users" class="h-5 w-5"></i>
+                            </div>
+                            <h3 class="truncate font-display text-base font-bold text-[#3B2114]">Regu {{ $rg['label'] }}</h3>
+                        </div>
+                        <span class="shrink-0 rounded-full px-3 py-1 text-[11px] font-semibold {{ $statusCls }}">{{ $statusLabel }}</span>
                     </div>
 
-                    <div class="flex flex-1 flex-col p-5">
-                        <dl class="grid grid-cols-2 gap-x-4 gap-y-3 text-xs">
-                            <div class="col-span-2">
-                                <dt class="text-[11px] font-medium text-slate-500">Asal Sekolah</dt>
-                                <dd class="mt-0.5 font-semibold text-[#2E1A0F]">{{ $schoolName }}</dd>
-                                <dd class="text-[11px] text-slate-500">{{ $gudep }}</dd>
-                            </div>
-                            <div>
+                    <div class="flex flex-1 flex-col p-5 sm:p-6">
+                        <div class="rounded-2xl border border-[#EFE6DC] bg-[#FAF8F5]/80 px-4 py-3">
+                            <p class="text-[11px] font-medium text-[#7A523B]">Asal Sekolah</p>
+                            <p class="mt-0.5 truncate text-sm font-semibold text-[#2E1A0F]">{{ $schoolName }}</p>
+                            <p class="text-[11px] text-slate-600">{{ $gudep }}</p>
+                        </div>
+
+                        <dl class="mt-3.5 grid grid-cols-2 gap-3 text-xs">
+                            <div class="rounded-xl border border-[#EFE6DC] bg-[#FCFBF9] px-3.5 py-2.5">
                                 <dt class="text-[11px] font-medium text-slate-500">Jumlah Siswa</dt>
                                 <dd class="mt-0.5 font-semibold tabular-nums text-[#2E1A0F]">{{ $pCount }}/8 peserta</dd>
                             </div>
-                            <div>
+                            <div class="rounded-xl border border-[#EFE6DC] bg-[#FCFBF9] px-3.5 py-2.5">
                                 <dt class="text-[11px] font-medium text-slate-500">Dokumen Sekolah</dt>
                                 <dd class="mt-0.5 font-semibold tabular-nums text-[#2E1A0F]">{{ (int) ($td['regu_docs_summary']['uploaded'] ?? 0) }}/{{ (int) ($td['regu_docs_summary']['total'] ?? 0) }} berkas</dd>
                             </div>
-                            <div>
+                            <div class="rounded-xl border border-[#EFE6DC] bg-[#FCFBF9] px-3.5 py-2.5">
                                 <dt class="text-[11px] font-medium text-slate-500">No. Urut / Kapling</dt>
                                 <dd class="mt-0.5 font-semibold tabular-nums text-[#2E1A0F]">
                                     {{ $tm?->order_number ? 'No. '.$tm->order_number : 'Belum ditetapkan' }}
@@ -287,18 +296,18 @@
                                     @endif
                                 </dd>
                             </div>
-                            <div>
+                            <div class="rounded-xl border border-[#EFE6DC] bg-[#FCFBF9] px-3.5 py-2.5">
                                 <dt class="text-[11px] font-medium text-slate-500">Bindamping</dt>
-                                <dd class="mt-0.5 font-semibold text-[#2E1A0F]">{{ ! empty($td['advisor']) ? $td['advisor']->full_name : 'Belum diisi' }}</dd>
+                                <dd class="mt-0.5 truncate font-semibold text-[#2E1A0F]">{{ ! empty($td['advisor']) ? $td['advisor']->full_name : 'Belum diisi' }}</dd>
                             </div>
                         </dl>
+                    </div>
 
-                        <div class="mt-auto pt-5">
-                            <a href="{{ route('kwarcab.pendaftaran.regu', $rg['key']) }}" class="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-xl {{ $rg['key'] === 'putri' ? 'bg-[#B51F20] hover:bg-[#8F1718]' : 'bg-[#4A2C1D] hover:bg-[#3B2114]' }} px-4 text-xs font-semibold text-white transition">
-                                <span>{{ $isSubmitted ? 'Lihat' : 'Kelola' }} Regu {{ $rg['label'] }}</span>
-                                <i data-lucide="arrow-right" class="h-3.5 w-3.5 text-[#FCD34D]"></i>
-                            </a>
-                        </div>
+                    <div class="mt-auto border-t border-[#EFE6DC] bg-[#FAF8F5] px-5 py-3.5 sm:px-6">
+                        <a href="{{ route('kwarcab.pendaftaran.regu', $rg['key']) }}" class="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-xl {{ $isPutri ? 'bg-[#B51F20] hover:bg-[#8F1718]' : 'bg-[#4A2C1D] hover:bg-[#3B2114]' }} px-4 text-xs font-semibold text-white transition">
+                            <span>{{ $isSubmitted ? 'Lihat' : 'Kelola' }} Regu {{ $rg['label'] }}</span>
+                            <i data-lucide="arrow-right" class="h-3.5 w-3.5 text-[#FCD34D]"></i>
+                        </a>
                     </div>
                 </div>
             @endforeach

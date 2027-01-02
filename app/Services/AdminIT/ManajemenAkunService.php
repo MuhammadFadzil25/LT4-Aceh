@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Services\Notifikasi\LogAktivitasService;
 use App\Services\Perlombaan\PapanSkorService;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 
 class ManajemenAkunService
 {
@@ -105,24 +106,31 @@ class ManajemenAkunService
                 'judges_count' => (int) $c->judge_assignments_count,
             ])->values()->all();
 
-        $divisionMemberCounts = User::whereIn('role', User::STAFF_ROLES)
-            ->whereNotNull('committee_division')
-            ->selectRaw('committee_division, count(*) as total')
-            ->groupBy('committee_division')
-            ->pluck('total', 'committee_division');
+        $hasCommitteeDivisionCol = Schema::hasColumn('users', 'committee_division');
+        $hasDivisionsTable = Schema::hasTable('committee_divisions');
 
-        $committeeDivisions = CommitteeDivision::orderBy('sort_order')
-            ->orderBy('name')
-            ->get()
-            ->map(fn (CommitteeDivision $d) => [
-                'id' => $d->id,
-                'name' => $d->name,
-                'structure_group' => $d->structure_group,
-                'description' => $d->description,
-                'sort_order' => (int) $d->sort_order,
-                'is_active' => (bool) $d->is_active,
-                'members_count' => (int) ($divisionMemberCounts[$d->name] ?? 0),
-            ])->values()->all();
+        $divisionMemberCounts = $hasCommitteeDivisionCol
+            ? User::whereIn('role', User::STAFF_ROLES)
+                ->whereNotNull('committee_division')
+                ->selectRaw('committee_division, count(*) as total')
+                ->groupBy('committee_division')
+                ->pluck('total', 'committee_division')
+            : collect();
+
+        $committeeDivisions = $hasDivisionsTable
+            ? CommitteeDivision::orderBy('sort_order')
+                ->orderBy('name')
+                ->get()
+                ->map(fn (CommitteeDivision $d) => [
+                    'id' => $d->id,
+                    'name' => $d->name,
+                    'structure_group' => $d->structure_group,
+                    'description' => $d->description,
+                    'sort_order' => (int) $d->sort_order,
+                    'is_active' => (bool) $d->is_active,
+                    'members_count' => (int) ($divisionMemberCounts[$d->name] ?? 0),
+                ])->values()->all()
+            : [];
 
         return [
             'kwardaUsers' => $kwardaUsers,
@@ -133,6 +141,7 @@ class ManajemenAkunService
             'competitions' => $competitions,
             'committeeDivisions' => $committeeDivisions,
             'committeeStructures' => User::COMMITTEE_STRUCTURES,
+            'divisionsTableReady' => $hasDivisionsTable && $hasCommitteeDivisionCol,
             'stats' => [
                 'kwarda_count' => count($kwardaUsers),
                 'panitia_count' => count($panitiaUsers),
@@ -210,7 +219,7 @@ class ManajemenAkunService
             default => $validated['role'],
         };
 
-        $account = User::create([
+        $userPayload = [
             'name' => $validated['name'],
             'email' => $validated['email'],
             'password' => Hash::make($plainPassword),
@@ -222,12 +231,19 @@ class ManajemenAkunService
             'assigned_post' => ($validated['assigned_post'] ?? null) ?: null,
             'unit_name' => ($validated['unit_name'] ?? null) ?: $defaultUnit,
             'committee_type' => $committeeType,
-            'committee_structure' => $validated['role'] === 'panitia' ? (($validated['committee_structure'] ?? null) ?: null) : null,
-            'committee_division' => $validated['role'] === 'panitia' ? (($validated['committee_division'] ?? null) ?: null) : null,
             'is_active' => true,
             'must_change_password' => $mustChangePassword,
             'permissions' => $permissions,
-        ]);
+        ];
+
+        if (Schema::hasColumn('users', 'committee_structure')) {
+            $userPayload['committee_structure'] = $validated['role'] === 'panitia' ? (($validated['committee_structure'] ?? null) ?: null) : null;
+        }
+        if (Schema::hasColumn('users', 'committee_division')) {
+            $userPayload['committee_division'] = $validated['role'] === 'panitia' ? (($validated['committee_division'] ?? null) ?: null) : null;
+        }
+
+        $account = User::create($userPayload);
 
         if ($targetComp) {
             $nextIndex = ((int) $targetComp->judgeAssignments->max('judge_index')) + 1;
@@ -323,7 +339,16 @@ class ManajemenAkunService
             'is_active' => $user->id === $actor->id ? true : $isActive,
         ];
 
+        $hasCommitteeStructure = Schema::hasColumn('users', 'committee_structure');
+        $hasCommitteeDivision = Schema::hasColumn('users', 'committee_division');
+
         foreach (['phone', 'identity_number', 'position', 'assigned_post', 'unit_name', 'committee_structure', 'committee_division'] as $optionalField) {
+            if ($optionalField === 'committee_structure' && ! $hasCommitteeStructure) {
+                continue;
+            }
+            if ($optionalField === 'committee_division' && ! $hasCommitteeDivision) {
+                continue;
+            }
             if (array_key_exists($optionalField, $validated)) {
                 $updatePayload[$optionalField] = ($validated[$optionalField] ?? null) ?: null;
             }
@@ -459,7 +484,7 @@ class ManajemenAkunService
             'is_active' => (bool) ($validated['is_active'] ?? true),
         ]);
 
-        if ($oldName !== $division->name) {
+        if ($oldName !== $division->name && Schema::hasColumn('users', 'committee_division')) {
             User::where('committee_division', $oldName)->update(['committee_division' => $division->name]);
         }
 
@@ -478,7 +503,9 @@ class ManajemenAkunService
     public function hapusBidang(CommitteeDivision $division, User $actor): void
     {
         $name = $division->name;
-        User::where('committee_division', $name)->update(['committee_division' => null]);
+        if (Schema::hasColumn('users', 'committee_division')) {
+            User::where('committee_division', $name)->update(['committee_division' => null]);
+        }
         $division->delete();
 
         $this->logAktivitasService->catatLog(

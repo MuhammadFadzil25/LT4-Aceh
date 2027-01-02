@@ -10,7 +10,6 @@ use App\Services\Administrasi\JadwalPendaftaranService;
 use App\Services\Administrasi\PendaftaranReguService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Validation\Rule;
 
 class PendaftaranReguController extends Controller
 {
@@ -133,9 +132,8 @@ class PendaftaranReguController extends Controller
 
         $validated = $request->validate([
             'full_name' => ['required', 'string', 'max:120'],
-            'nta_number' => ['required', 'string', 'max:40'],
+            'nta_number' => ['nullable', 'string', 'max:40'],
             'phone' => ['required', 'string', 'max:30'],
-            'qualification' => ['required', Rule::in(['KMD', 'KML', 'KPD', 'KPL'])],
             'bpjs_number' => ['required', 'digits:13'],
             'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);

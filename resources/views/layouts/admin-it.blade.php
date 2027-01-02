@@ -37,6 +37,7 @@
         $adminAkunActive = request()->routeIs('admin.akun.*');
         $adminPesertaActive = request()->routeIs('admin.peserta.*', 'admin.regu.*');
         $adminPendaftaranActive = request()->routeIs('admin.pendaftaran.*', 'admin.dokumen.*');
+        $adminFormActive = request()->routeIs('admin.form.*');
         $adminAdministrasiActive = request()->routeIs('panitia.administrasi*');
         $adminLombaActive = request()->routeIs('admin.lomba.*');
         $adminJadwalActive = request()->routeIs('admin.jadwal.*');
@@ -93,6 +94,16 @@
                     <span>Dashboard Admin IT</span>
                 </a>
 
+                <a href="{{ route('panitia.administrasi') }}"
+                    @if ($adminAdministrasiActive) aria-current="page" @endif
+                    class="{{ $navBase }} {{ $adminAdministrasiActive ? $navActive : $navInactive }}">
+                    @if ($adminAdministrasiActive)
+                        <span class="absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-[#4A2C1D]"></span>
+                    @endif
+                    <i data-lucide="file-check-2" class="{{ $iconBase }} {{ $adminAdministrasiActive ? $iconActive : $iconInactive }}"></i>
+                    <span>Administrasi</span>
+                </a>
+
                 <a href="{{ route('admin.log.index') }}"
                     @if ($adminLogActive) aria-current="page" @endif
                     class="{{ $navBase }} {{ $adminLogActive ? $navActive : $navInactive }}">
@@ -123,7 +134,7 @@
                         <span class="absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-[#4A2C1D]"></span>
                     @endif
                     <i data-lucide="clipboard-check" class="{{ $iconBase }} {{ $adminPesertaActive ? $iconActive : $iconInactive }}"></i>
-                    <span>Manajemen Peserta &amp; Regu</span>
+                    <span>Manajemen Regu</span>
                 </a>
 
                 <a href="{{ route('admin.pendaftaran.index') }}"
@@ -133,17 +144,17 @@
                         <span class="absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-[#4A2C1D]"></span>
                     @endif
                     <i data-lucide="folder-down" class="{{ $iconBase }} {{ $adminPendaftaranActive ? $iconActive : $iconInactive }}"></i>
-                    <span>Manajemen Pendaftaran</span>
+                    <span>Jadwal &amp; Template</span>
                 </a>
 
-                <a href="{{ route('panitia.administrasi') }}"
-                    @if ($adminAdministrasiActive) aria-current="page" @endif
-                    class="{{ $navBase }} {{ $adminAdministrasiActive ? $navActive : $navInactive }}">
-                    @if ($adminAdministrasiActive)
+                <a href="{{ route('admin.form.index') }}"
+                    @if ($adminFormActive) aria-current="page" @endif
+                    class="{{ $navBase }} {{ $adminFormActive ? $navActive : $navInactive }}">
+                    @if ($adminFormActive)
                         <span class="absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-[#4A2C1D]"></span>
                     @endif
-                    <i data-lucide="file-check-2" class="{{ $iconBase }} {{ $adminAdministrasiActive ? $iconActive : $iconInactive }}"></i>
-                    <span>Administrasi</span>
+                    <i data-lucide="file-text" class="{{ $iconBase }} {{ $adminFormActive ? $iconActive : $iconInactive }}"></i>
+                    <span>Form Pendaftaran</span>
                 </a>
 
                 <a href="{{ route('admin.lomba.index') }}"
@@ -265,7 +276,7 @@
         @if ($errors->any())
             <div class="px-4 pt-4 sm:px-6 lg:px-8">
                 <div role="alert" class="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-semibold text-red-700">
-                    <div class="mb-1.5 flex items-center gap-2 font-extrabold">
+                    <div class="mb-1.5 flex items-center gap-2 font-bold">
                         <i data-lucide="alert-circle" class="h-4 w-4"></i>
                         <span>Ada data yang perlu diperiksa:</span>
                     </div>

@@ -5,12 +5,12 @@ namespace App\Http\Controllers\Kwarcab;
 use App\Http\Controllers\Controller;
 use App\Models\Event;
 use App\Models\Team;
+use App\Services\Administrasi\FormPendaftaranService;
 use App\Services\Administrasi\IdentitasKontingenService;
 use App\Services\Administrasi\JadwalPendaftaranService;
 use App\Services\Administrasi\PendaftaranReguService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Validation\Rule;
 
 class BindampingKwarcabController extends Controller
 {
@@ -18,6 +18,7 @@ class BindampingKwarcabController extends Controller
         private readonly IdentitasKontingenService $identitasKontingenService,
         private readonly JadwalPendaftaranService $jadwalPendaftaranService,
         private readonly PendaftaranReguService $pendaftaranReguService,
+        private readonly FormPendaftaranService $formPendaftaranService,
     ) {}
 
     private function activeEvent(): Event
@@ -33,6 +34,9 @@ class BindampingKwarcabController extends Controller
         $putriData = $this->pendaftaranReguService->formatTeamData($ctx['teams']->get('putri'), $event, $ctx['kontingenDocs']);
         $initialTab = $request->query('tab') === 'putri' ? 'putri' : 'putra';
 
+        $formFields = $this->formPendaftaranService->fieldsForScope('bindamping');
+        $docMeta = $this->formPendaftaranService->activeDocMetaForScope('bindamping');
+
         return view('kwarcab.bindamping', [
             'user' => $ctx['user'],
             'activeEvent' => $event,
@@ -42,6 +46,8 @@ class BindampingKwarcabController extends Controller
             'window' => $ctx['window'],
             'putraData' => $putraData,
             'putriData' => $putriData,
+            'formFields' => $formFields,
+            'docMeta' => $docMeta,
             'initialTab' => $initialTab,
         ]);
     }
@@ -59,13 +65,18 @@ class BindampingKwarcabController extends Controller
             return back()->with('error', 'Data regu sudah dikunci. Data Pembina Pendamping tidak dapat diubah kecuali izin revisi dibuka Kwarda.');
         }
 
+        $formFields = $this->formPendaftaranService->fieldsForScope('bindamping');
+        $ruleFor = fn (string $key, array $extra): array => array_merge(
+            [(! empty($formFields[$key]['is_visible']) && ! empty($formFields[$key]['is_required'])) ? 'required' : 'nullable'],
+            $extra
+        );
+
         $validated = $request->validate([
-            'full_name' => ['required', 'string', 'max:120'],
-            'nta_number' => ['required', 'string', 'max:40'],
-            'phone' => ['required', 'string', 'max:30'],
-            'qualification' => ['required', Rule::in(['KMD', 'KML', 'KPD', 'KPL'])],
-            'bpjs_number' => ['required', 'digits:13'],
-            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'full_name' => $ruleFor('full_name', ['string', 'max:120']),
+            'nta_number' => $ruleFor('nta_number', ['string', 'max:40']),
+            'phone' => $ruleFor('phone', ['string', 'max:30']),
+            'bpjs_number' => $ruleFor('bpjs_number', ['digits:13']),
+            'photo' => $ruleFor('photo', ['image', 'mimes:jpg,jpeg,png,webp', 'max:2048']),
         ]);
 
         $this->pendaftaranReguService->simpanBindamping($team, $kwarcab, $validated, $request->file('photo'), Auth::user());

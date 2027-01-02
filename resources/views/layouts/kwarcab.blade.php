@@ -38,6 +38,7 @@
         $kwarcabPinkoncabActive = request()->routeIs('kwarcab.pinkoncab.*');
         $kwarcabPutraActive = request()->routeIs('kwarcab.pendaftaran.regu') && request()->route('gender') === 'putra';
         $kwarcabPutriActive = request()->routeIs('kwarcab.pendaftaran.regu') && request()->route('gender') === 'putri';
+        $adminRegActive = $kwarcabDataActive || $kwarcabBindampingActive || $kwarcabPinkoncabActive || $kwarcabPutraActive || $kwarcabPutriActive;
         $kwarcabLombaActive = request()->routeIs('kwarcab.lomba');
         $kwarcabTemplateActive = request()->routeIs('kwarcab.template');
         $profileActive = request()->routeIs('profile.*');
@@ -45,6 +46,7 @@
         $navBase = 'group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-semibold transition-all duration-200';
         $navInactive = 'text-slate-600 hover:bg-[#FAF8F5] hover:text-[#4A2C1D]';
         $navActive = 'bg-[#F5EFE9] text-[#4A2C1D] font-semibold';
+        $subNavBase = 'group relative flex items-center gap-2.5 rounded-lg px-3 py-2 text-[12.5px] font-semibold transition-all duration-200';
         $iconBase = 'h-[18px] w-[18px] shrink-0 transition-colors duration-200';
         $iconInactive = 'text-slate-400 group-hover:text-[#4A2C1D]';
         $iconActive = 'text-[#4A2C1D]';
@@ -86,58 +88,53 @@
                         <span class="absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-[#4A2C1D]"></span>
                     @endif
                     <i data-lucide="layout-dashboard" class="{{ $iconBase }} {{ $dashboardActive ? $iconActive : $iconInactive }}"></i>
-                    <span>Dashboard Kwarcab</span>
+                    <span>Dashboard</span>
                 </a>
 
-                <a href="{{ route('kwarcab.data.index') }}"
-                    @if ($kwarcabDataActive) aria-current="page" @endif
-                    class="{{ $navBase }} {{ $kwarcabDataActive ? $navActive : $navInactive }}">
-                    @if ($kwarcabDataActive)
-                        <span class="absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-[#4A2C1D]"></span>
-                    @endif
-                    <i data-lucide="building-2" class="{{ $iconBase }} {{ $kwarcabDataActive ? $iconActive : $iconInactive }}"></i>
-                    <span>Data Kwarcab</span>
-                </a>
+                {{-- Administrasi Pendaftaran (Selalu Terbuka) --}}
+                <div class="space-y-1 pt-2">
+                    <div class="flex items-center gap-3 px-3 py-1.5 text-[12px] font-semibold {{ $adminRegActive ? 'text-[#4A2C1D]' : 'text-slate-500' }}">
+                        <i data-lucide="clipboard-list" class="h-4 w-4 shrink-0 {{ $adminRegActive ? $iconActive : 'text-slate-400' }}"></i>
+                        <span>Administrasi Pendaftaran</span>
+                    </div>
 
-                <a href="{{ route('kwarcab.bindamping.index') }}"
-                    @if ($kwarcabBindampingActive) aria-current="page" @endif
-                    class="{{ $navBase }} {{ $kwarcabBindampingActive ? $navActive : $navInactive }}">
-                    @if ($kwarcabBindampingActive)
-                        <span class="absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-[#4A2C1D]"></span>
-                    @endif
-                    <i data-lucide="user-round-check" class="{{ $iconBase }} {{ $kwarcabBindampingActive ? $iconActive : $iconInactive }}"></i>
-                    <span>Data Bindamping</span>
-                </a>
+                    <div class="ml-3.5 space-y-0.5 border-l-2 border-[#E7DDD3] pl-3">
+                        <a href="{{ route('kwarcab.data.index') }}"
+                            @if ($kwarcabDataActive) aria-current="page" @endif
+                            class="{{ $subNavBase }} {{ $kwarcabDataActive ? $navActive : $navInactive }}">
+                            <i data-lucide="building-2" class="h-4 w-4 shrink-0 {{ $kwarcabDataActive ? $iconActive : $iconInactive }}"></i>
+                            <span>Data Kwarcab</span>
+                        </a>
 
-                <a href="{{ route('kwarcab.pinkoncab.index') }}"
-                    @if ($kwarcabPinkoncabActive) aria-current="page" @endif
-                    class="{{ $navBase }} {{ $kwarcabPinkoncabActive ? $navActive : $navInactive }}">
-                    @if ($kwarcabPinkoncabActive)
-                        <span class="absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-[#4A2C1D]"></span>
-                    @endif
-                    <i data-lucide="shield-check" class="{{ $iconBase }} {{ $kwarcabPinkoncabActive ? $iconActive : $iconInactive }}"></i>
-                    <span>Data Pinkoncab</span>
-                </a>
+                        <a href="{{ route('kwarcab.bindamping.index') }}"
+                            @if ($kwarcabBindampingActive) aria-current="page" @endif
+                            class="{{ $subNavBase }} {{ $kwarcabBindampingActive ? $navActive : $navInactive }}">
+                            <i data-lucide="user-round-check" class="h-4 w-4 shrink-0 {{ $kwarcabBindampingActive ? $iconActive : $iconInactive }}"></i>
+                            <span>Bindamping</span>
+                        </a>
 
-                <a href="{{ route('kwarcab.pendaftaran.regu', 'putra') }}"
-                    @if ($kwarcabPutraActive) aria-current="page" @endif
-                    class="{{ $navBase }} {{ $kwarcabPutraActive ? $navActive : $navInactive }}">
-                    @if ($kwarcabPutraActive)
-                        <span class="absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-[#4A2C1D]"></span>
-                    @endif
-                    <i data-lucide="users" class="{{ $iconBase }} {{ $kwarcabPutraActive ? $iconActive : $iconInactive }}"></i>
-                    <span>Regu Putra</span>
-                </a>
+                        <a href="{{ route('kwarcab.pinkoncab.index') }}"
+                            @if ($kwarcabPinkoncabActive) aria-current="page" @endif
+                            class="{{ $subNavBase }} {{ $kwarcabPinkoncabActive ? $navActive : $navInactive }}">
+                            <i data-lucide="shield-check" class="h-4 w-4 shrink-0 {{ $kwarcabPinkoncabActive ? $iconActive : $iconInactive }}"></i>
+                            <span>Pinkoncab</span>
+                        </a>
 
-                <a href="{{ route('kwarcab.pendaftaran.regu', 'putri') }}"
-                    @if ($kwarcabPutriActive) aria-current="page" @endif
-                    class="{{ $navBase }} {{ $kwarcabPutriActive ? $navActive : $navInactive }}">
-                    @if ($kwarcabPutriActive)
-                        <span class="absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-[#4A2C1D]"></span>
-                    @endif
-                    <i data-lucide="users" class="{{ $iconBase }} {{ $kwarcabPutriActive ? $iconActive : $iconInactive }}"></i>
-                    <span>Regu Putri</span>
-                </a>
+                        <a href="{{ route('kwarcab.pendaftaran.regu', 'putra') }}"
+                            @if ($kwarcabPutraActive) aria-current="page" @endif
+                            class="{{ $subNavBase }} {{ $kwarcabPutraActive ? $navActive : $navInactive }}">
+                            <i data-lucide="users" class="h-4 w-4 shrink-0 {{ $kwarcabPutraActive ? $iconActive : $iconInactive }}"></i>
+                            <span>Regu Putra</span>
+                        </a>
+
+                        <a href="{{ route('kwarcab.pendaftaran.regu', 'putri') }}"
+                            @if ($kwarcabPutriActive) aria-current="page" @endif
+                            class="{{ $subNavBase }} {{ $kwarcabPutriActive ? $navActive : $navInactive }}">
+                            <i data-lucide="users" class="h-4 w-4 shrink-0 {{ $kwarcabPutriActive ? $iconActive : $iconInactive }}"></i>
+                            <span>Regu Putri</span>
+                        </a>
+                    </div>
+                </div>
 
                 <a href="{{ route('kwarcab.lomba') }}"
                     @if ($kwarcabLombaActive) aria-current="page" @endif

@@ -46,7 +46,9 @@ class SyaratBerkasService
 
     public function ensureDocumentsForKwarcab(Kwarcab $kwarcab): void
     {
-        foreach (self::KONTINGEN_DOCS as $docType => $docLabel) {
+        $docMap = app(FormPendaftaranService::class)->activeDocMapForScope('kwarcab');
+
+        foreach ($docMap as $docType => $docLabel) {
             $kwarcab->documents()->firstOrCreate(
                 ['doc_type' => $docType],
                 [
@@ -74,7 +76,9 @@ class SyaratBerkasService
 
     public function ensureDocumentsForAdvisor(TeamAdvisor $advisor): void
     {
-        foreach (self::BINDAMPING_DOCS as $docType => $docLabel) {
+        $docMap = app(FormPendaftaranService::class)->activeDocMapForScope('bindamping');
+
+        foreach ($docMap as $docType => $docLabel) {
             $advisor->documents()->firstOrCreate(
                 ['doc_type' => $docType],
                 [
@@ -88,7 +92,9 @@ class SyaratBerkasService
 
     public function ensureDocumentsForPinkoncab(ContingentLeader $leader): void
     {
-        foreach (self::PINKONCAB_DOCS as $docType => $docLabel) {
+        $docMap = app(FormPendaftaranService::class)->activeDocMapForScope('pinkoncab');
+
+        foreach ($docMap as $docType => $docLabel) {
             $leader->documents()->firstOrCreate(
                 ['doc_type' => $docType],
                 [

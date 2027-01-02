@@ -1,7 +1,7 @@
 @extends('layouts.kwarcab')
 
-@section('title', 'Data Pinkoncab · ' . $kwarcabTitle)
-@section('page-heading', 'Data Pinkoncab')
+@section('title', 'Pinkoncab · ' . $kwarcabTitle)
+@section('page-heading', 'Pinkoncab')
 
 @section('content')
 @php
@@ -9,10 +9,24 @@
         'putra' => ['label' => 'Putra', 'data' => $pinkoncabData['putra'] ?? [], 'editable' => $putraEditable],
         'putri' => ['label' => 'Putri', 'data' => $pinkoncabData['putri'] ?? [], 'editable' => $putriEditable],
     ];
-    $putraUp = (int) ($pinkoncabData['putra']['summary']['uploaded'] ?? 0);
-    $putraTot = (int) ($pinkoncabData['putra']['summary']['total'] ?? 3);
-    $putriUp = (int) ($pinkoncabData['putri']['summary']['uploaded'] ?? 0);
-    $putriTot = (int) ($pinkoncabData['putri']['summary']['total'] ?? 3);
+    $activeDocKeys = array_keys($docMeta ?? []);
+    $putraSaved = ! empty($pinkoncabData['putra']['bio_saved']);
+    $putriSaved = ! empty($pinkoncabData['putri']['bio_saved']);
+    $putraDocsAll = collect($pinkoncabData['putra']['docs'] ?? [])
+        ->filter(fn ($d) => empty($activeDocKeys) || in_array($d['doc_type'], $activeDocKeys, true) || ! empty($d['file_path']));
+    $putriDocsAll = collect($pinkoncabData['putri']['docs'] ?? [])
+        ->filter(fn ($d) => empty($activeDocKeys) || in_array($d['doc_type'], $activeDocKeys, true) || ! empty($d['file_path']));
+    $putraTot = max(count($activeDocKeys), $putraDocsAll->count());
+    $putriTot = max(count($activeDocKeys), $putriDocsAll->count());
+    $putraUp = $putraDocsAll->filter(fn ($d) => ! empty($d['file_path']))->count();
+    $putriUp = $putriDocsAll->filter(fn ($d) => ! empty($d['file_path']))->count();
+    $allComplete = $putraSaved && $putriSaved && $putraUp >= $putraTot && $putriUp >= $putriTot;
+
+    $f = $formFields ?? [];
+    $fVisible = fn (string $k) => $f[$k]['is_visible'] ?? true;
+    $fReq = fn (string $k) => ! empty($f[$k]['is_required']);
+    $fLabel = fn (string $k, string $fallback) => $f[$k]['label'] ?? $fallback;
+    $fPh = fn (string $k, string $fallback = '') => $f[$k]['placeholder'] ?? $fallback;
 @endphp
 <div
     x-data="{
@@ -28,99 +42,150 @@
             this.$nextTick(() => window.refreshLucide?.());
         }
     }"
-    class="space-y-5 font-[Figtree]"
+    class="space-y-5 font-[Figtree] sm:space-y-6"
 >
 
-    {{-- HERO RINGKAS (TANPA SWITCHER PUTRA/PUTRI) --}}
+    {{-- HERO SERAGAM + 4 KARTU KPI TERPADU --}}
     <section class="overflow-hidden rounded-[24px] border border-black/[0.08] bg-gradient-to-br from-[#3B2114] via-[#4A2C1D] to-[#24130A] text-white shadow-[0_18px_45px_-26px_rgba(36,19,10,0.4)]">
         <div class="h-[3px] w-full" style="background: linear-gradient(90deg, #4A2C1D 0%, #B51F20 35%, #F59E0B 70%, #15803D 100%);"></div>
-        <div class="px-5 py-4 sm:px-6 sm:py-5">
-            <h2 class="font-display text-xl font-bold leading-tight tracking-tight text-white sm:text-2xl">
-                Data Pimpinan Kontingen
-            </h2>
-            <p class="mt-1 text-xs font-medium tabular-nums text-amber-100/85">
-                {{ $kwarcabTitle }} · Putra {{ $putraUp }}/{{ $putraTot }} berkas · Putri {{ $putriUp }}/{{ $putriTot }} berkas
-            </p>
+
+        <div class="px-5 py-5 sm:px-7 sm:py-6">
+            <div class="flex flex-col justify-between gap-4 border-b border-white/15 pb-4 lg:flex-row lg:items-center lg:pb-5">
+                <div class="min-w-0">
+                    <h2 class="font-display text-2xl font-bold leading-tight tracking-tight text-white sm:text-[1.95rem]">
+                        Data Pinkoncab
+                    </h2>
+                    <p class="mt-1.5 text-xs font-medium text-amber-100/85 sm:text-sm">
+                        {{ $kwarcabTitle }} · Lengkapi biodata dan berkas Pinkoncab Putra serta Putri.
+                    </p>
+                </div>
+                <span class="w-fit shrink-0 rounded-full px-3 py-1 text-[11px] font-semibold {{ $allComplete ? 'bg-emerald-500/20 text-emerald-200 ring-1 ring-emerald-400/35' : 'bg-amber-400/20 text-[#FCD34D] ring-1 ring-amber-300/35' }}">
+                    {{ $allComplete ? 'Lengkap' : 'Perlu Dilengkapi' }}
+                </span>
+            </div>
+
+            <div class="mt-4 grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
+                <div class="rounded-2xl border border-white/15 bg-[#2B170D]/80 px-4 py-3">
+                    <p class="text-[11px] font-medium text-amber-100/85">Pinkoncab Putra</p>
+                    <p class="mt-1 font-display text-xl font-bold leading-tight text-white sm:text-2xl">{{ $putraSaved ? 'Tersimpan' : 'Kosong' }}</p>
+                </div>
+                <div class="rounded-2xl border border-white/15 bg-[#2B170D]/80 px-4 py-3">
+                    <p class="text-[11px] font-medium text-amber-100/85">Berkas Putra</p>
+                    <p class="mt-1 font-display text-xl font-bold leading-tight tabular-nums text-[#FCD34D] sm:text-2xl">{{ $putraUp }} <span class="font-[Figtree] text-xs font-medium text-amber-100/75">/ {{ $putraTot }}</span></p>
+                </div>
+                <div class="rounded-2xl border border-white/15 bg-[#2B170D]/80 px-4 py-3">
+                    <p class="text-[11px] font-medium text-amber-100/85">Pinkoncab Putri</p>
+                    <p class="mt-1 font-display text-xl font-bold leading-tight text-white sm:text-2xl">{{ $putriSaved ? 'Tersimpan' : 'Kosong' }}</p>
+                </div>
+                <div class="rounded-2xl border border-white/15 bg-[#2B170D]/80 px-4 py-3">
+                    <p class="text-[11px] font-medium text-amber-100/85">Berkas Putri</p>
+                    <p class="mt-1 font-display text-xl font-bold leading-tight tabular-nums text-[#FCD34D] sm:text-2xl">{{ $putriUp }} <span class="font-[Figtree] text-xs font-medium text-amber-100/75">/ {{ $putriTot }}</span></p>
+                </div>
+            </div>
         </div>
     </section>
 
-    {{-- PUTRA & PUTRI BERDAMPINGAN (SERAGAM DENGAN BINDAMPING) --}}
-    <div class="grid grid-cols-1 gap-5 xl:grid-cols-2">
+    {{-- PUTRA & PUTRI: 2 KARTU TERPISAH DALAM GRID 4 KOLOM (PUTRA 2, PUTRI 2) --}}
+    <div class="grid grid-cols-1 gap-5 lg:grid-cols-4">
         @foreach ($blocks as $gKey => $block)
             @php
                 $pData = $block['data'];
                 $leader = $pData['model'] ?? null;
                 $editable = (bool) $block['editable'];
-                $docs = $pData['docs'] ?? [];
-                $docsTotal = (int) ($pData['summary']['total'] ?? 3);
-                $docsUploaded = (int) ($pData['summary']['uploaded'] ?? 0);
+                $docs = collect($pData['docs'] ?? [])
+                    ->filter(fn ($d) => empty($activeDocKeys) || in_array($d['doc_type'], $activeDocKeys, true) || ! empty($d['file_path']))
+                    ->values()
+                    ->all();
+                $docsTotal = max(count($activeDocKeys), count($docs));
+                $docsUploaded = collect($docs)->filter(fn ($d) => ! empty($d['file_path']))->count();
+                $bioSaved = ! empty($pData['bio_saved']);
+                $isComplete = $bioSaved && $docsUploaded >= $docsTotal;
                 $hasUploadableDocs = collect($docs)->contains(fn ($d) => ($d['status'] ?? '') !== 'valid' && ($editable || ($d['status'] ?? '') === 'tolak'));
                 $isPutri = $gKey === 'putri';
             @endphp
-            <section class="flex flex-col overflow-hidden rounded-[24px] border border-[#E7DDD3] bg-white shadow-xs">
+            <section class="flex flex-col overflow-hidden rounded-[24px] border border-[#E7DDD3] bg-white shadow-[0_12px_32px_-20px_rgba(46,26,15,0.18)] lg:col-span-2">
                 <div class="h-[3px] w-full {{ $isPutri ? 'bg-[#B51F20]' : 'bg-[#4A2C1D]' }}"></div>
 
-                <div class="flex items-center justify-between gap-2 border-b border-[#EFE6DC] bg-[#FAF8F5] px-5 py-3.5">
-                    <h3 class="font-display text-base font-bold text-[#3B2114]">Pimpinan Kontingen {{ $block['label'] }}</h3>
-                    <span class="rounded-full px-2.5 py-0.5 text-[11px] font-semibold {{ ! empty($pData['bio_saved']) ? 'bg-emerald-50 text-[#15803D] ring-1 ring-emerald-200' : 'bg-amber-50 text-[#92400E] ring-1 ring-amber-200' }}">
-                        {{ ! empty($pData['bio_saved']) ? 'Tersimpan' : 'Belum Lengkap' }}
+                <div class="flex items-center justify-between gap-3 border-b border-[#EFE6DC] bg-[#FAF8F5] px-5 py-4 sm:px-6">
+                    <div class="flex min-w-0 items-center gap-3">
+                        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl {{ $isPutri ? 'bg-[#B51F20]/10 text-[#B51F20]' : 'bg-[#4A2C1D]/10 text-[#4A2C1D]' }}">
+                            <i data-lucide="shield-check" class="h-5 w-5"></i>
+                        </div>
+                        <h3 class="truncate font-display text-base font-bold text-[#3B2114]">Pinkoncab {{ $block['label'] }}</h3>
+                    </div>
+                    <span class="shrink-0 rounded-full px-3 py-1 text-[11px] font-semibold {{ $isComplete ? 'bg-emerald-50 text-[#15803D] ring-1 ring-emerald-200' : ($bioSaved ? 'bg-sky-50 text-sky-700 ring-1 ring-sky-200' : 'bg-amber-50 text-[#92400E] ring-1 ring-amber-200') }}">
+                        {{ $isComplete ? 'Lengkap' : ($bioSaved ? 'Tersimpan' : 'Belum Diisi') }}
                     </span>
                 </div>
 
                 {{-- Form Biodata --}}
-                <form method="POST" action="{{ route('kwarcab.pinkoncab.save', $gKey) }}" enctype="multipart/form-data" x-data="{ bpjs: @js($leader?->bpjs_number ?? '') }" @submit.prevent="lt4ConfirmSubmit($event, { title: 'Simpan Data Pinkoncab?', text: 'Biodata Pimpinan Kontingen {{ $block['label'] }} akan disimpan.' })" class="p-5">
+                <form method="POST" action="{{ route('kwarcab.pinkoncab.save', $gKey) }}" enctype="multipart/form-data" x-data="{ bpjs: @js($leader?->bpjs_number ?? '') }" @submit.prevent="lt4ConfirmSubmit($event, { title: 'Simpan Pinkoncab?', text: 'Biodata Pinkoncab {{ $block['label'] }} akan disimpan.' })" class="flex flex-col">
                     @csrf
-                    <div class="mb-4 flex items-center gap-3.5 rounded-2xl border border-[#EFE6DC] bg-[#FAF8F5] p-3">
-                        <div class="h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-[#E7DDD3] bg-white">
-                            <img src="{{ $pData['photo_url'] ?? asset('images/avatars/pramuka-'.$gKey.'.svg') }}" alt="Foto Pinkoncab {{ $block['label'] }}" class="h-full w-full object-cover">
+                    <div class="p-5 sm:p-6">
+                        <div class="mb-4 flex items-center gap-3.5 rounded-2xl border border-[#EFE6DC] bg-[#FAF8F5]/80 p-3.5">
+                            <div class="h-14 w-14 shrink-0 overflow-hidden rounded-2xl border border-[#E7DDD3] bg-white shadow-xs">
+                                <img src="{{ $pData['photo_url'] ?? asset('images/avatars/pramuka-'.$gKey.'.svg') }}" alt="Foto Pinkoncab {{ $block['label'] }}" class="h-full w-full object-cover">
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p class="truncate text-sm font-semibold text-[#2E1A0F]">{{ $leader?->full_name ?: 'Belum diisi' }}</p>
+                                <p class="mt-0.5 truncate text-[11px] font-medium text-slate-600">NTA: {{ $leader?->nta_number ?: '—' }} · {{ $leader?->phone ?: '—' }}</p>
+                            </div>
                         </div>
-                        <div class="min-w-0">
-                            <p class="truncate text-sm font-semibold text-[#2E1A0F]">{{ $leader?->full_name ?: 'Belum diisi' }}</p>
-                            <p class="mt-0.5 text-[11px] font-medium text-slate-600">NTA: {{ $leader?->nta_number ?: '—' }} · {{ $leader?->phone ?: '—' }}</p>
-                        </div>
+
+                        <fieldset @disabled(! $editable) class="grid grid-cols-1 gap-3.5 text-xs sm:grid-cols-2">
+                            @if ($fVisible('full_name'))
+                                <div class="sm:col-span-2">
+                                    <label class="block font-semibold text-[#2E1A0F]">{{ $fLabel('full_name', 'Nama Lengkap Pimpinan Kontingen') }} @if ($fReq('full_name'))<span class="text-[#B51F20]">*</span>@endif</label>
+                                    <input name="full_name" value="{{ old('full_name', $leader?->full_name) }}" @required($fReq('full_name')) placeholder="{{ $fPh('full_name', 'Nama lengkap sesuai KTA/KTP') }}" class="mt-1 h-10 w-full rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] px-3 text-sm font-medium text-[#2E1A0F] focus:border-[#4A2C1D] focus:bg-white focus:outline-none">
+                                </div>
+                            @endif
+                            @if ($fVisible('nta_number'))
+                                <div>
+                                    <label class="block font-semibold text-[#2E1A0F]">{{ $fLabel('nta_number', 'Nomor NTA') }} @if ($fReq('nta_number'))<span class="text-[#B51F20]">*</span>@endif</label>
+                                    <input name="nta_number" value="{{ old('nta_number', $leader?->nta_number) }}" @required($fReq('nta_number')) placeholder="{{ $fPh('nta_number', 'Nomor Tanda Anggota') }}" class="mt-1 h-10 w-full rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] px-3 text-sm font-medium text-[#2E1A0F] focus:border-[#4A2C1D] focus:bg-white focus:outline-none">
+                                </div>
+                            @endif
+                            @if ($fVisible('phone'))
+                                <div>
+                                    <label class="block font-semibold text-[#2E1A0F]">{{ $fLabel('phone', 'No. HP / WhatsApp') }} @if ($fReq('phone'))<span class="text-[#B51F20]">*</span>@endif</label>
+                                    <input name="phone" value="{{ old('phone', $leader?->phone) }}" @required($fReq('phone')) placeholder="{{ $fPh('phone', '08xx-xxxx-xxxx') }}" class="mt-1 h-10 w-full rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] px-3 text-sm font-medium text-[#2E1A0F] focus:border-[#4A2C1D] focus:bg-white focus:outline-none">
+                                </div>
+                            @endif
+                            @if ($fVisible('bpjs_number'))
+                                <div>
+                                    <div class="flex items-center justify-between">
+                                        <label class="font-semibold text-[#2E1A0F]">{{ $fLabel('bpjs_number', 'No. BPJS (13 Digit)') }} @if ($fReq('bpjs_number'))<span class="text-[#B51F20]">*</span>@endif</label>
+                                        <span class="text-[10px] font-semibold tabular-nums" :class="bpjs.length === 13 ? 'text-[#15803D]' : 'text-[#92400E]'" x-text="bpjs.length + '/13'"></span>
+                                    </div>
+                                    <input name="bpjs_number" x-model="bpjs" @required($fReq('bpjs_number')) pattern="\d{13}" maxlength="13" inputmode="numeric" placeholder="{{ $fPh('bpjs_number', '13 digit angka BPJS') }}" class="mt-1 h-10 w-full rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] px-3 text-sm font-medium tabular-nums text-[#2E1A0F] focus:border-[#4A2C1D] focus:bg-white focus:outline-none">
+                                </div>
+                            @endif
+                            @if ($fVisible('photo'))
+                                <div>
+                                    <label class="block font-semibold text-[#2E1A0F]">{{ $fLabel('photo', 'Pas Foto Pinkoncab') }} @if ($fReq('photo'))<span class="text-[#B51F20]">*</span>@else<span class="font-normal text-slate-500">(Opsional)</span>@endif</label>
+                                    <input type="file" name="photo" accept="image/*" @required($fReq('photo') && ! $leader?->photo_path) onchange="window.lt4CompressFileInput?.(this)" class="mt-1 block w-full rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] p-1.5 text-xs font-medium text-slate-700 file:mr-2.5 file:rounded-lg file:border-0 file:bg-[#4A2C1D] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white">
+                                </div>
+                            @endif
+                        </fieldset>
+
+                        @if (! $editable)
+                            <p class="mt-4 rounded-xl bg-amber-50 px-3.5 py-2 text-xs font-medium text-[#92400E] ring-1 ring-amber-200">
+                                Data Pinkoncab {{ $block['label'] }} terkunci karena regu sudah dikirim ke Kwarda.
+                            </p>
+                        @endif
                     </div>
 
-                    <fieldset @disabled(! $editable) class="grid grid-cols-1 gap-3 text-xs sm:grid-cols-2">
-                        <div class="sm:col-span-2">
-                            <label class="block font-semibold text-[#2E1A0F]">Nama Lengkap Pimpinan Kontingen <span class="text-[#B51F20]">*</span></label>
-                            <input name="full_name" value="{{ old('full_name', $leader?->full_name) }}" required class="mt-1 h-10 w-full rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] px-3 text-sm font-medium text-[#2E1A0F] focus:border-[#4A2C1D] focus:bg-white focus:outline-none">
-                        </div>
-                        <div>
-                            <label class="block font-semibold text-[#2E1A0F]">Nomor NTA <span class="text-[#B51F20]">*</span></label>
-                            <input name="nta_number" value="{{ old('nta_number', $leader?->nta_number) }}" required class="mt-1 h-10 w-full rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] px-3 text-sm font-medium text-[#2E1A0F] focus:border-[#4A2C1D] focus:bg-white focus:outline-none">
-                        </div>
-                        <div>
-                            <label class="block font-semibold text-[#2E1A0F]">No. HP / WhatsApp <span class="text-[#B51F20]">*</span></label>
-                            <input name="phone" value="{{ old('phone', $leader?->phone) }}" required class="mt-1 h-10 w-full rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] px-3 text-sm font-medium text-[#2E1A0F] focus:border-[#4A2C1D] focus:bg-white focus:outline-none">
-                        </div>
-                        <div>
-                            <div class="flex items-center justify-between">
-                                <label class="font-semibold text-[#2E1A0F]">No. BPJS (13 Digit) <span class="text-[#B51F20]">*</span></label>
-                                <span class="text-[10px] font-semibold tabular-nums" :class="bpjs.length === 13 ? 'text-[#15803D]' : 'text-[#92400E]'" x-text="bpjs.length + '/13'"></span>
-                            </div>
-                            <input name="bpjs_number" x-model="bpjs" required pattern="\d{13}" maxlength="13" inputmode="numeric" class="mt-1 h-10 w-full rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] px-3 text-sm font-medium tabular-nums text-[#2E1A0F] focus:border-[#4A2C1D] focus:bg-white focus:outline-none">
-                        </div>
-                        <div>
-                            <label class="block font-semibold text-[#2E1A0F]">Pas Foto Pinkoncab <span class="font-normal text-slate-500">(Opsional)</span></label>
-                            <input type="file" name="photo" accept="image/*" onchange="window.lt4CompressFileInput?.(this)" class="mt-1 block w-full rounded-xl border border-[#D8C9BA] bg-[#FAF8F5] p-1.5 text-xs font-medium text-slate-700 file:mr-2.5 file:rounded-lg file:border-0 file:bg-[#4A2C1D] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white">
-                        </div>
-                    </fieldset>
-
                     @if ($editable)
-                        <div class="mt-4 flex justify-end border-t border-[#EFE6DC] pt-3.5">
+                        <div class="flex justify-end border-t border-[#EFE6DC] bg-[#FAF8F5]/70 px-5 py-3.5 sm:px-6">
                             <button type="submit" class="inline-flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-xl {{ $isPutri ? 'bg-[#B51F20] hover:bg-[#8F1718]' : 'bg-[#4A2C1D] hover:bg-[#3B2114]' }} px-5 text-xs font-semibold text-white transition sm:w-auto">
                                 <i data-lucide="save" class="h-4 w-4 text-[#FCD34D]"></i>
                                 <span>Simpan Pinkoncab {{ $block['label'] }}</span>
                             </button>
                         </div>
-                    @else
-                        <p class="mt-4 rounded-xl bg-amber-50 px-3.5 py-2 text-xs font-medium text-[#92400E] ring-1 ring-amber-200">
-                            Data Pinkoncab {{ $block['label'] }} terkunci karena regu sudah dikirim ke Kwarda.
-                        </p>
                     @endif
                 </form>
 
-                {{-- Dokumen Pinkoncab (Ringkas 2 Kolom) --}}
+                {{-- Dokumen Pinkoncab (Grid 2 Kolom + Unduh Template) --}}
                 <div
                     x-data="{
                         selectedCount: 0,
@@ -137,14 +202,45 @@
                     }"
                     class="flex flex-1 flex-col border-t border-[#EFE6DC]"
                 >
-                    <div class="flex items-center justify-between gap-2 bg-[#FAF8F5] px-5 py-3">
+                    <div class="flex items-center justify-between gap-2 bg-[#FAF8F5] px-5 py-3.5 sm:px-6">
                         <h4 class="font-display text-sm font-bold text-[#3B2114]">Dokumen Pinkoncab {{ $block['label'] }}</h4>
-                        <span class="text-[11px] font-semibold tabular-nums text-[#7A523B]">{{ $docsUploaded }}/{{ $docsTotal }} diunggah</span>
+                        <span class="shrink-0 rounded-full bg-[#F5EFE9] px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-[#4A2C1D]">{{ $docsUploaded }}/{{ $docsTotal }}</span>
                     </div>
 
                     @if (! $leader)
-                        <div class="px-5 py-7 text-center text-xs font-medium text-slate-500">
-                            Simpan biodata Pinkoncab {{ $block['label'] }} terlebih dahulu agar daftar dokumen muncul.
+                        <div class="flex flex-1 flex-col p-5 sm:p-6">
+                            <div class="mb-4 rounded-xl border border-amber-200 bg-amber-50/70 px-3.5 py-2.5 text-xs font-medium text-[#92400E]">
+                                Simpan biodata terlebih dahulu untuk mulai mengunggah berkas. Template dokumen sudah dapat diunduh sekarang.
+                            </div>
+                            <div class="grid flex-1 grid-cols-1 gap-3.5 sm:grid-cols-2">
+                                @forelse ($docMeta ?? [] as $docType => $meta)
+                                    <div class="flex flex-col justify-between rounded-2xl border border-[#E7DDD3] bg-[#FCFBF9] p-3.5 text-xs">
+                                        <div>
+                                            <div class="flex items-start justify-between gap-2">
+                                                <p class="text-sm font-bold leading-snug text-[#2E1A0F]">{{ $meta['doc_label'] ?? $docType }}</p>
+                                                <span class="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">Kosong</span>
+                                            </div>
+                                            @if (! empty($meta['description']))
+                                                <p class="mt-1 text-[11px] leading-snug text-slate-500">{{ $meta['description'] }}</p>
+                                            @endif
+                                            <p class="mt-1 text-[11px] text-[#92400E]">Belum diunggah</p>
+                                            @if (! empty($meta['template_url']))
+                                                <a href="{{ $meta['template_url'] }}" class="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-[#4A2C1D] underline decoration-[#D8C9BA] underline-offset-2 hover:text-[#B51F20]">
+                                                    <i data-lucide="download" class="h-3 w-3"></i>
+                                                    <span>Unduh Template</span>
+                                                </a>
+                                            @endif
+                                        </div>
+                                        <div class="mt-3">
+                                            <button type="button" disabled class="inline-flex h-9 w-full cursor-not-allowed items-center justify-center rounded-xl bg-slate-200 px-2.5 text-[11px] font-semibold text-slate-500">
+                                                Pilih File
+                                            </button>
+                                        </div>
+                                    </div>
+                                @empty
+                                    <p class="col-span-full py-6 text-center text-xs font-medium text-slate-500">Belum ada syarat dokumen Pinkoncab.</p>
+                                @endforelse
+                            </div>
                         </div>
                     @else
                         <form
@@ -155,15 +251,16 @@
                             class="flex flex-1 flex-col"
                         >
                             @csrf
-                            <div class="grid flex-1 grid-cols-1 gap-2.5 p-4 sm:grid-cols-2 sm:p-5">
+                            <div class="grid flex-1 grid-cols-1 gap-3.5 p-5 sm:grid-cols-2 sm:p-6">
                                 @foreach ($docs as $doc)
                                     @php
                                         $dv = ($doc['status'] ?? '') === 'valid';
                                         $dr = ($doc['status'] ?? '') === 'tolak';
                                         $hasDocFile = ! empty($doc['file_path']);
                                         $canInputDoc = ! $dv && ($editable || $dr);
+                                        $meta = $docMeta[$doc['doc_type']] ?? null;
                                         $previewItem = [
-                                            'doc_label' => $doc['doc_label'],
+                                            'doc_label' => $meta['doc_label'] ?? $doc['doc_label'],
                                             'owner_name' => $leader->full_name,
                                             'view_url' => $doc['view_url'],
                                             'download_url' => $doc['download_url'],
@@ -171,28 +268,37 @@
                                             'size_label' => $doc['file_info']['size_label'] ?? '-',
                                         ];
                                     @endphp
-                                    <div class="flex flex-col justify-between rounded-2xl border p-3 text-xs {{ $dr ? 'border-red-200 bg-red-50/40' : 'border-[#E7DDD3] bg-[#FCFBF9]' }}">
+                                    <div class="flex flex-col justify-between rounded-2xl border p-3.5 text-xs transition {{ $dr ? 'border-red-200 bg-red-50/40' : 'border-[#E7DDD3] bg-[#FCFBF9] hover:border-[#D8C9BA] hover:bg-white' }}">
                                         <div>
                                             <div class="flex items-start justify-between gap-2">
-                                                <p class="font-semibold leading-snug text-[#2E1A0F]">{{ $doc['doc_label'] }}</p>
+                                                <p class="text-sm font-bold leading-snug text-[#2E1A0F]">{{ $meta['doc_label'] ?? $doc['doc_label'] }}</p>
                                                 <span class="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold {{ $dv ? 'bg-emerald-50 text-[#15803D] ring-1 ring-emerald-200' : ($dr ? 'bg-red-50 text-[#B51F20] ring-1 ring-red-200' : ($hasDocFile ? 'bg-amber-50 text-[#92400E] ring-1 ring-amber-200' : 'bg-slate-100 text-slate-600')) }}">
                                                     {{ $dv ? '✓ Valid' : ($dr ? '✗ Perbaiki' : ($hasDocFile ? 'Proses' : 'Kosong')) }}
                                                 </span>
                                             </div>
+                                            @if (! empty($meta['description']))
+                                                <p class="mt-1 text-[11px] leading-snug text-slate-500">{{ $meta['description'] }}</p>
+                                            @endif
                                             <p class="mt-1 text-[11px] {{ $hasDocFile ? 'text-slate-600' : 'text-[#92400E]' }}">{{ $doc['file_info']['size_label'] ?? 'Belum diunggah' }}</p>
+                                            @if (! empty($meta['template_url']))
+                                                <a href="{{ $meta['template_url'] }}" class="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-[#4A2C1D] underline decoration-[#D8C9BA] underline-offset-2 hover:text-[#B51F20]">
+                                                    <i data-lucide="download" class="h-3 w-3"></i>
+                                                    <span>Unduh Template</span>
+                                                </a>
+                                            @endif
                                             <p x-show="fileNames[{{ $doc['id'] }}]" x-cloak class="mt-1 truncate text-[10px] font-semibold text-[#15803D]" x-text="'Siap: ' + (fileNames[{{ $doc['id'] }}] || '')"></p>
                                             @if (! empty($doc['note']))
                                                 <p class="mt-1 text-[10px] font-semibold text-[#B51F20]">{{ $doc['note'] }}</p>
                                             @endif
                                         </div>
 
-                                        <div class="mt-2.5 flex items-center gap-1.5">
+                                        <div class="mt-3 flex items-center gap-2">
                                             @if ($hasDocFile)
-                                                <button type="button" @click="openDocModal({{ Js::from($previewItem) }})" class="inline-flex h-8 flex-1 cursor-pointer items-center justify-center rounded-xl border border-[#D8C9BA] bg-white px-2.5 text-[11px] font-semibold text-[#4A2C1D] hover:bg-[#FAF8F5]">Lihat</button>
+                                                <button type="button" @click="openDocModal({{ Js::from($previewItem) }})" class="inline-flex h-9 flex-1 cursor-pointer items-center justify-center rounded-xl border border-[#D8C9BA] bg-white px-2.5 text-[11px] font-semibold text-[#4A2C1D] transition hover:bg-[#FAF8F5]">Lihat</button>
                                             @endif
                                             @if ($canInputDoc)
                                                 <label
-                                                    class="inline-flex h-8 flex-1 cursor-pointer items-center justify-center rounded-xl px-2.5 text-[11px] font-semibold transition {{ $hasDocFile ? 'border border-[#D8C9BA] bg-[#FAF8F5] text-[#4A2C1D] hover:bg-[#F1E8DE]' : 'bg-[#4A2C1D] text-white hover:bg-[#3B2114]' }}"
+                                                    class="inline-flex h-9 flex-1 cursor-pointer items-center justify-center rounded-xl px-2.5 text-[11px] font-semibold transition {{ $hasDocFile ? 'border border-[#D8C9BA] bg-[#FAF8F5] text-[#4A2C1D] hover:bg-[#F1E8DE]' : 'bg-[#4A2C1D] text-white hover:bg-[#3B2114]' }}"
                                                     :class="fileNames[{{ $doc['id'] }}] ? '!border-[#15803D] !bg-emerald-50 !text-[#15803D]' : ''"
                                                 >
                                                     <span x-text="fileNames[{{ $doc['id'] }}] ? 'Terpilih' : '{{ $hasDocFile ? 'Ganti' : 'Pilih File' }}'"></span>
@@ -205,9 +311,9 @@
                             </div>
 
                             @if ($hasUploadableDocs)
-                                <div class="mt-auto flex items-center justify-between gap-2 border-t border-[#EFE6DC] bg-[#FAF8F5] px-5 py-3">
+                                <div class="mt-auto flex items-center justify-between gap-2 border-t border-[#EFE6DC] bg-[#FAF8F5] px-5 py-3.5 sm:px-6">
                                     <span class="text-[11px] font-medium text-slate-500" x-text="selectedCount > 0 ? selectedCount + ' berkas dipilih' : 'PDF/JPG/PNG maks. 2 MB'"></span>
-                                    <button type="submit" :disabled="selectedCount === 0" class="inline-flex h-9 cursor-pointer items-center justify-center rounded-xl bg-[#4A2C1D] px-5 text-xs font-semibold text-white transition hover:bg-[#3B2114] disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500">
+                                    <button type="submit" :disabled="selectedCount === 0" class="inline-flex h-10 cursor-pointer items-center justify-center rounded-xl bg-[#4A2C1D] px-5 text-xs font-semibold text-white transition hover:bg-[#3B2114] disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500">
                                         Unggah Dokumen
                                     </button>
                                 </div>

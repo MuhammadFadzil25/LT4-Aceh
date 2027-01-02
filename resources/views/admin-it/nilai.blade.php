@@ -7,9 +7,9 @@
 <div x-data="adminNilaiManager()" x-init="init()" class="space-y-6">
 
     {{-- HERO MANAJEMEN NILAI --}}
-    <section class="overflow-hidden rounded-[26px] border border-black/[0.08] bg-gradient-to-br from-[#3B2114] via-[#4A2C1D] to-[#24130A] text-white shadow-[0_20px_50px_-28px_rgba(36,19,10,0.35)]">
+    <section class="overflow-hidden rounded-[24px] border border-black/[0.08] bg-gradient-to-br from-[#3B2114] via-[#4A2C1D] to-[#24130A] text-white shadow-[0_18px_45px_-26px_rgba(36,19,10,0.4)]">
         <div class="h-[3px] w-full" style="background: linear-gradient(90deg, #4A2C1D 0%, #B51F20 35%, #F59E0B 70%, #15803D 100%);"></div>
-        <div class="p-6 sm:p-7">
+        <div class="px-5 py-5 sm:px-7 sm:py-6">
             <div class="flex flex-col justify-between gap-4 border-b border-white/10 pb-5 lg:flex-row lg:items-center">
                 <div>
                     <h2 class="font-display text-2xl font-bold text-white sm:text-3xl">Manajemen Nilai</h2>

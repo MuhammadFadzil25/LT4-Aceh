@@ -598,7 +598,7 @@
                                     <div class="flex items-center justify-between gap-3 rounded-2xl border p-3 text-xs transition {{ $dr || $s2r ? 'border-red-200 bg-red-50/40' : 'border-[#E7DDD3] bg-[#FCFBF9] hover:bg-white' }}">
                                         <div class="min-w-0 flex-1">
                                             <div class="flex flex-wrap items-center gap-1.5">
-                                                <p class="truncate font-semibold text-[#2E1A0F]">{{ $doc['doc_label'] }}</p>
+                                                <p class="text-sm font-bold leading-snug text-[#2E1A0F]">{{ $doc['doc_label'] }}</p>
                                                 <span class="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold {{ $dv ? 'bg-emerald-50 text-[#15803D] ring-1 ring-emerald-200' : ($dr ? 'bg-red-50 text-[#B51F20] ring-1 ring-red-200' : ($hasDocFile ? 'bg-amber-50 text-[#92400E] ring-1 ring-amber-200' : 'bg-slate-100 text-slate-600')) }}">
                                                     {{ $dv ? '✓ Valid' : ($dr ? '✗ Perbaiki' : ($hasDocFile ? ($isDraftRegu ? 'Terunggah' : 'Proses') : 'Kosong')) }}
                                                 </span>
@@ -863,7 +863,7 @@
                                 <div class="flex items-center justify-between gap-3 rounded-2xl border p-3 text-xs transition {{ $dr || $s2r ? 'border-red-200 bg-red-50/40' : 'border-[#E7DDD3] bg-[#FCFBF9] hover:bg-white' }}">
                                     <div class="min-w-0 flex-1">
                                         <div class="flex flex-wrap items-center gap-1.5">
-                                            <p class="truncate font-semibold text-[#2E1A0F]">{{ $doc['doc_label'] }}</p>
+                                            <p class="text-sm font-bold leading-snug text-[#2E1A0F]">{{ $doc['doc_label'] }}</p>
                                             <span class="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold {{ $dv ? 'bg-emerald-50 text-[#15803D] ring-1 ring-emerald-200' : ($dr ? 'bg-red-50 text-[#B51F20] ring-1 ring-red-200' : ($hasDocFile ? 'bg-amber-50 text-[#92400E] ring-1 ring-amber-200' : 'bg-slate-100 text-slate-600')) }}">
                                                 {{ $dv ? '✓ Valid' : ($dr ? '✗ Perbaiki' : ($hasDocFile ? ($isDraftRegu ? 'Terunggah' : 'Proses') : 'Kosong')) }}
                                             </span>
